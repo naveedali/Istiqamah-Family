@@ -1,0 +1,63 @@
+package com.istiqamah.family.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.istiqamah.family.ui.approvals.ApprovalsScreen
+import com.istiqamah.family.ui.dashboard.DashboardScreen
+import com.istiqamah.family.ui.kid.KidTodayScreen
+import com.istiqamah.family.ui.setup.SetupScreen
+import com.istiqamah.family.ui.theme.IfColors
+import com.istiqamah.family.ui.theme.IstiqamahFamilyTheme
+import kotlinx.serialization.Serializable
+import org.koin.compose.viewmodel.koinViewModel
+
+@Serializable data object DashboardRoute
+@Serializable data object ApprovalsRoute
+@Serializable data class KidModeRoute(val childId: Long)
+
+@Composable
+fun App() {
+    IstiqamahFamilyTheme {
+        val root: RootViewModel = koinViewModel()
+        val state by root.state.collectAsStateWithLifecycle()
+        Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
+            when (state) {
+                RootState.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = IfColors.Emerald)
+                RootState.NEEDS_SETUP -> SetupScreen()
+                RootState.READY -> MainNav(verifyPin = root::verifyPin)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainNav(verifyPin: suspend (String) -> Boolean) {
+    val nav = rememberNavController()
+    NavHost(nav, startDestination = DashboardRoute) {
+        composable<DashboardRoute> {
+            DashboardScreen(
+                verifyPin = verifyPin,
+                onOpenKidMode = { nav.navigate(KidModeRoute(it)) },
+                onOpenApprovals = { nav.navigate(ApprovalsRoute) },
+            )
+        }
+        composable<KidModeRoute> { entry ->
+            val route = entry.toRoute<KidModeRoute>()
+            KidTodayScreen(childId = route.childId, verifyPin = verifyPin, onExit = { nav.popBackStack() })
+        }
+        composable<ApprovalsRoute> {
+            ApprovalsScreen(onBack = { nav.popBackStack() })
+        }
+    }
+}

@@ -1,0 +1,288 @@
+package com.istiqamah.family.ui.kid
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.data.ChildToday
+import com.istiqamah.family.data.LogResult
+import com.istiqamah.family.domain.Praise
+import com.istiqamah.family.domain.Prayer
+import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.ui.components.Lantern
+import com.istiqamah.family.ui.format.daysShort
+import com.istiqamah.family.ui.pin.PinDialog
+import com.istiqamah.family.ui.theme.IfColors
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+/**
+ * Little Lanterns kid mode. It cannot open settings, links or purchases; leaving it needs the parent PIN.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun KidTodayScreen(
+    childId: Long,
+    verifyPin: suspend (String) -> Boolean,
+    onExit: () -> Unit,
+    viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
+) {
+    val today by viewModel.today.collectAsStateWithLifecycle()
+    val celebration by viewModel.celebration.collectAsStateWithLifecycle()
+    var askingPin by remember { mutableStateOf(false) }
+    var choosingFor by remember { mutableStateOf<Prayer?>(null) }
+
+    BackHandler { askingPin = true }
+
+    val data = today ?: return
+    Column(Modifier.fillMaxSize().background(IfColors.Cream)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            KidHeader(data, onLock = { askingPin = true })
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                if (data.firstStarOfDay) IntentionCard()
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("My prayers", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text("${data.prayersDone} of ${data.child.targetPrayers.size} done", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Prayer.entries.forEach { prayer ->
+                        PrayerTile(
+                            prayer = prayer,
+                            data = data,
+                            modifier = Modifier.weight(1f),
+                            onClick = { if (data.logs[prayer] == null) choosingFor = prayer },
+                        )
+                    }
+                }
+                if (data.fullLanternWeek) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        "🏅 Full Lantern Week! MashaAllah!",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = IfColors.Emerald,
+                    )
+                }
+            }
+        }
+        StarsBar(data)
+    }
+
+    choosingFor?.let { prayer ->
+        AlertDialog(
+            onDismissRequest = { choosingFor = null },
+            containerColor = IfColors.Cream,
+            title = { Text("${prayer.displayName} prayer", style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KidChoice("I prayed 🤲") { viewModel.log(prayer, SalahStatus.PRAYED); choosingFor = null }
+                    KidChoice("With my family or at the masjid 🕌") { viewModel.log(prayer, SalahStatus.PRAYED_WITH_FAMILY); choosingFor = null }
+                    KidChoice("A little late ⏰") { viewModel.log(prayer, SalahStatus.PRAYED_LATE); choosingFor = null }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosingFor = null }) { Text("Not yet", color = IfColors.Emerald) } },
+        )
+    }
+
+    celebration?.let { result -> Celebration(result, data.child.name, onDone = viewModel::dismissCelebration) }
+
+    if (askingPin) {
+        PinDialog(
+            reason = "Leave kid mode",
+            verify = verifyPin,
+            onUnlocked = {
+                askingPin = false
+                onExit()
+            },
+            onDismiss = { askingPin = false },
+        )
+    }
+}
+
+@Composable
+private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            .background(IfColors.Emerald)
+            .statusBarsPadding()
+            .padding(20.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(48.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
+                Text(data.child.avatar.emoji, style = MaterialTheme.typography.titleLarge)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Little Lanterns", color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
+                Text("Hi ${data.child.name}!", color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+            }
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).border(1.dp, IfColors.Card.copy(alpha = 0.4f), CircleShape)
+                    .clickable(onClick = onLock).semantics { contentDescription = "Parent lock" },
+                contentAlignment = Alignment.Center,
+            ) { Text("🔒") }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("My lanterns this week", color = IfColors.Card.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            data.lanterns.forEachIndexed { i, day ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Lantern(lit = day.lit)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        daysShort[i],
+                        color = if (day.isToday) IfColors.Gold else IfColors.Card.copy(alpha = 0.8f),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntentionCard() {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.GoldSoft)
+            .border(1.dp, IfColors.Gold, RoundedCornerShape(18.dp)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("🤍")
+        Spacer(Modifier.width(10.dp))
+        Text(Praise.intention, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+    }
+}
+
+@Composable
+private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onClick: () -> Unit) {
+    val log = data.logs[prayer]
+    val isTarget = prayer in data.child.targetPrayers
+    val done = log != null && log.status.counts && log.approved
+    val waiting = log != null && !log.approved
+    val bg = when {
+        done -> IfColors.Emerald
+        waiting -> IfColors.GoldSoft
+        else -> IfColors.Card
+    }
+    val border = when {
+        done -> IfColors.Emerald
+        waiting -> IfColors.Gold
+        isTarget -> IfColors.Line
+        else -> IfColors.Line.copy(alpha = 0.5f)
+    }
+    Column(
+        modifier.aspectRatio(0.8f).clip(RoundedCornerShape(16.dp)).background(bg)
+            .border(1.5.dp, border, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            when {
+                done -> "✓"
+                waiting -> "…"
+                log?.status == SalahStatus.MISSED -> "·"
+                else -> "+"
+            },
+            color = if (done) IfColors.Card else IfColors.Emerald,
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            prayer.displayName,
+            color = if (done) IfColors.Card else IfColors.Ink.copy(alpha = if (isTarget) 1f else 0.5f),
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun StarsBar(data: ChildToday) {
+    val left = data.child.targetPrayers.count { p -> data.logs[p]?.let { it.approved && it.status.counts } != true }
+    Row(
+        Modifier.padding(16.dp).navigationBarsPadding().fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(IfColors.Emerald).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("★", color = IfColors.Gold, style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("${data.earnedToday} stars today", color = IfColors.Card, style = MaterialTheme.typography.titleLarge)
+            Text(
+                "${data.balance} saved · " + if (left == 0) "today's lantern is lit!" else "$left more prayer${if (left == 1) "" else "s"} light today's lantern",
+                color = IfColors.Card.copy(alpha = 0.75f),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun KidChoice(label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.Card).clickable(onClick = onClick).padding(16.dp),
+    ) { Text(label, style = MaterialTheme.typography.titleSmall) }
+}
+
+/** Praise first, then the stars. Waiting logs say a parent will check. */
+@Composable
+private fun Celebration(result: LogResult, name: String, onDone: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDone,
+        containerColor = IfColors.Cream,
+        title = { Text(result.praise, style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald, textAlign = TextAlign.Center) },
+        text = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                when {
+                    result.waitingForApproval -> Text("Sent to Baba or Mama to check, $name.", textAlign = TextAlign.Center)
+                    result.starsAwarded > 0 -> Text("+${result.starsAwarded} ★", style = MaterialTheme.typography.displaySmall, color = IfColors.Gold)
+                    result.cappedBy > 0 -> Text("You've collected all your stars for today!", textAlign = TextAlign.Center)
+                }
+                if (result.lanternLit) {
+                    Spacer(Modifier.height(12.dp))
+                    Lantern(lit = true, modifier = Modifier.size(width = 36.dp, height = 52.dp))
+                    Text("Today's lantern is lit!", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text("Alhamdulillah", color = IfColors.Emerald) } },
+    )
+}

@@ -1,0 +1,39 @@
+package com.istiqamah.family.data.db
+
+import androidx.room.ConstructedBy
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
+import androidx.room.TypeConverters
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+
+@Database(
+    entities = [FamilyEntity::class, ChildEntity::class, SalahLogEntity::class, StarLedgerEntity::class],
+    version = 1,
+    exportSchema = true,
+)
+@TypeConverters(Converters::class)
+@ConstructedBy(AppDatabaseConstructor::class)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun familyDao(): FamilyDao
+    abstract fun childDao(): ChildDao
+    abstract fun salahLogDao(): SalahLogDao
+    abstract fun starLedgerDao(): StarLedgerDao
+
+    companion object {
+        const val FILE_NAME = "istiqamah_family.db"
+    }
+}
+
+// Room generates the actual implementations of this object for every platform.
+@Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
+    override fun initialize(): AppDatabase
+}
+
+fun RoomDatabase.Builder<AppDatabase>.configured(): AppDatabase =
+    setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(Dispatchers.IO)
+        .build()
