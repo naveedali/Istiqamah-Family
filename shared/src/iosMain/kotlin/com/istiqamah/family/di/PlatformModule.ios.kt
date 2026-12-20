@@ -1,0 +1,29 @@
+package com.istiqamah.family.di
+
+import androidx.room.Room
+import com.istiqamah.family.data.db.AppDatabase
+import com.istiqamah.family.data.db.configured
+import kotlinx.cinterop.ExperimentalForeignApi
+import org.koin.core.module.Module
+import org.koin.dsl.module
+import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSUserDomainMask
+
+actual val platformModule: Module = module {
+    single<AppDatabase> {
+        Room.databaseBuilder<AppDatabase>(name = documentDirectory() + "/" + AppDatabase.FILE_NAME).configured()
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun documentDirectory(): String {
+    val url = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSDocumentDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null,
+    )
+    return requireNotNull(url?.path) { "No documents directory" }
+}

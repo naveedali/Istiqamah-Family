@@ -1,0 +1,95 @@
+package com.istiqamah.family.ui.dashboard
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.batoulapps.adhan2.CalculationMethod
+import com.istiqamah.family.data.ChildSummary
+import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.domain.LoggedBy
+import com.istiqamah.family.domain.Prayer
+import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.prayer.NextPrayer
+import com.istiqamah.family.prayer.PrayerTimesCalculator
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+data class DashboardState(
+    val date: LocalDate? = null,
+    val cityName: String = "",
+    val nextPrayer: NextPrayer? = null,
+    val minutesToNext: Long? = null,
+    val children: List<ChildSummary> = emptyList(),
+    val pendingCount: Int = 0,
+    val pendingSummary: String? = null,
+)
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class DashboardViewModel(
+    private val repository: FamilyRepository,
+    private val prayerTimes: PrayerTimesCalculator,
+) : ViewModel() {
+
+    /** Ticks every 30 seconds so the next-prayer countdown and the date stay current. */
+    private val now: Flow<Instant> = flow {
+        while (true) {
+            emit(Clock.System.now())
+            delay(30_000)
+        }
+    }
+
+    private val today: Flow<LocalDate> = now.map { repository.today() }.distinctUntilChanged()
+
+    val state: StateFlow<DashboardState> = combine(
+        repository.family,
+        now,
+        today.flatMapLatest { date -> repository.dashboard(date).map { date to it } },
+        repository.pendingApprovals,
+    ) { family, instant, (date, children), pending ->
+        val next = family?.let {
+            prayerTimes.nextPrayer(
+                now = instant,
+                timeZone = TimeZone.of(it.timeZoneId),
+                latitude = it.latitude,
+                longitude = it.longitude,
+                method = CalculationMethod.valueOf(it.calculationMethod),
+            )
+        }
+        DashboardState(
+            date = date,
+            cityName = family?.cityName.orEmpty(),
+            nextPrayer = next,
+            minutesToNext = next?.let { (it.at - instant).inWholeMinutes },
+            children = children,
+            pendingCount = pending.size,
+            pendingSummary = pending.firstOrNull()?.let { p ->
+                val more = if (pending.size > 1) " and ${pending.size - 1} more" else ""
+                "${p.child.name} asked to log ${p.log.prayer.displayName}$more"
+            },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardState())
+
+    fun log(childId: Long, prayer: Prayer, status: SalahStatus) {
+        viewModelScope.launch { repository.logSalah(childId, prayer, status, LoggedBy.PARENT) }
+    }
+
+    fun clear(childId: Long, prayer: Prayer) {
+        viewModelScope.launch { repository.clearSalah(childId, prayer) }
+    }
+
+    fun setSelfLogging(childId: Long, enabled: Boolean) {
+        viewModelScope.launch { repository.setSelfLogging(childId, enabled) }
+    }
+}
