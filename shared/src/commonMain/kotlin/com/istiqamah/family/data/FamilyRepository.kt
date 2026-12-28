@@ -195,7 +195,7 @@ class FamilyRepository(
 
     suspend fun approve(logId: Long) {
         db.useWriterConnection { tx ->
-            tx.immediateTransaction {
+            tx.immediateTransaction<Unit> {
                 val log = salahDao.get(logId) ?: return@immediateTransaction
                 salahDao.upsert(log.copy(approved = true))
                 award(log.childId, log.date, StarSource.SALAH, salahSourceId(log.date, log.prayer), rules.starsFor(log.status))

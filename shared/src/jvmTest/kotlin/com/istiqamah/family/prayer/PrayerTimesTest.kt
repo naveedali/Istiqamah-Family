@@ -19,7 +19,9 @@ class PrayerTimesTest {
         val times = Prayer.entries.map { day.times.getValue(it) }
         assertEquals(times.sorted(), times)
         val dhuhr = day.times.getValue(Prayer.DHUHR).toLocalDateTime(tz).time
-        assertEquals(11, dhuhr.hour) // solar noon in London in December is about 11:55
+        // Solar noon in London on 20 December is about 11:58; adhan adds a small safety margin.
+        val dhuhrMinutes = dhuhr.hour * 60 + dhuhr.minute
+        assertTrue(dhuhrMinutes in (11 * 60 + 50)..(12 * 60 + 10), "Dhuhr was $dhuhr")
         val maghrib = day.times.getValue(Prayer.MAGHRIB).toLocalDateTime(tz).time
         assertTrue(maghrib.hour == 15 || maghrib.hour == 16, "Maghrib was $maghrib")
     }
