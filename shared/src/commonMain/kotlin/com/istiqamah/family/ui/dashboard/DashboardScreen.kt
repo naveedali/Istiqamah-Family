@@ -71,7 +71,7 @@ fun DashboardScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state) }
+        item { Header(state, onRewards = { pinRequest = PinRequest("Open rewards", onOpenApprovals) }) }
         if (state.pendingCount > 0) {
             item {
                 ApprovalBanner(
@@ -131,7 +131,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun Header(state: DashboardState) {
+private fun Header(state: DashboardState, onRewards: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -140,7 +140,15 @@ private fun Header(state: DashboardState) {
             .padding(20.dp),
     ) {
         Text(state.date?.let(::formatDayHeader).orEmpty(), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
-        Text("Our family today", color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Our family today", Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                "Rewards ›",
+                Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onRewards).padding(horizontal = 10.dp, vertical = 6.dp),
+                color = IfColors.Gold,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
         Spacer(Modifier.height(14.dp))
         state.nextPrayer?.let { next ->
             Row(

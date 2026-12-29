@@ -44,6 +44,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(2).close()
         helper.runMigrationsAndValidate(3).close()
+        helper.runMigrationsAndValidate(4).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -72,6 +73,7 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(3).close()
+        helper.runMigrationsAndValidate(4).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -81,6 +83,28 @@ class MigrationTest {
             val journey = assertNotNull(seerah.journey(1, LocalDate(2026, 12, 20)).first())
             assertEquals(0, journey.heardCount)
             assertEquals(1, journey.nextLesson?.id)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun version3StarsAndSeerahSurviveAndRewardsStartEmpty() = runTest {
+        helper.createDatabase(3).apply {
+            execSQL(
+                "INSERT INTO child (id, name, avatar, birthYear, ageBand, tracks, targetPrayers, quranMode, colour, selfLogging, sortOrder) " +
+                    "VALUES (1, 'Ali', 'STAR', 2015, 'YOUNG_PRACTISER', 'SALAH,SEERAH', 'FAJR,DHUHR', 'HIFZ', 0, 0, 0)",
+            )
+            execSQL("INSERT INTO star_ledger (id, childId, date, source, sourceId, stars) VALUES (1, 1, '2026-12-20', 'SALAH', '2026-12-20:FAJR', 3)")
+            execSQL("INSERT INTO seerah_progress (childId, lessonId, heardOn, answeredOn, activityOn) VALUES (1, 8, '2026-12-20', NULL, NULL)")
+            close()
+        }
+        helper.runMigrationsAndValidate(4).close()
+
+        val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
+        try {
+            assertEquals(3, db.starLedgerDao().balance(1))
+            assertEquals(LocalDate(2026, 12, 20), db.seerahDao().progress(1, 8)?.heardOn)
+            assertEquals(0, db.rewardDao().observeRewards().first().size, "existing families get no rewards automatically")
         } finally {
             db.close()
         }

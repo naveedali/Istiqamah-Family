@@ -6,6 +6,7 @@ import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.FamilyEntity
 import com.istiqamah.family.data.db.QuranPlanEntity
+import com.istiqamah.family.data.db.RewardEntity
 import com.istiqamah.family.data.db.SalahLogEntity
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
@@ -16,6 +17,9 @@ import com.istiqamah.family.domain.Pin
 import com.istiqamah.family.domain.Praise
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
+import com.istiqamah.family.domain.RewardDraft
+import com.istiqamah.family.domain.RewardRules
+import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
@@ -63,6 +67,7 @@ class FamilyRepository(
     private val salahDao = db.salahLogDao()
     private val ledgerDao = db.starLedgerDao()
     private val quranDao = db.quranDao()
+    private val rewardDao = db.rewardDao()
     private val stars = StarAwarder(db, rules)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
@@ -75,7 +80,8 @@ class FamilyRepository(
 
     // ---- Setup -------------------------------------------------------------------------------
 
-    suspend fun completeSetup(pin: String, city: City, children: List<ChildDraft>) {
+    /** [rewards] come from the optional "First rewards" step; they are all shared or family goals. */
+    suspend fun completeSetup(pin: String, city: City, children: List<ChildDraft>, rewards: List<RewardDraft> = emptyList()) {
         require(Pin.isValidFormat(pin)) { "PIN must be ${Pin.LENGTH} digits" }
         require(children.size in 1..MAX_CHILDREN) { "Add between 1 and $MAX_CHILDREN children" }
         db.useWriterConnection { tx ->
@@ -92,6 +98,10 @@ class FamilyRepository(
                     ),
                 )
                 children.forEachIndexed { index, draft -> insertChild(draft, index) }
+                val now = clock.now().toEpochMilliseconds()
+                rewards.filter { it.scope != RewardScope.CHILD && it.title.isNotBlank() && RewardRules.isValidPrice(it.price) }.forEach {
+                    rewardDao.insertReward(RewardEntity(title = it.title.trim(), emoji = it.emoji, price = it.price, scope = it.scope, createdAt = now))
+                }
             }
         }
     }

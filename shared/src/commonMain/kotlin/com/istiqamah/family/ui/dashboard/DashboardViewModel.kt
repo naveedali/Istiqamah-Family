@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.istiqamah.family.data.RewardsRepository
+import com.istiqamah.family.data.pendingSummary
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
@@ -47,6 +49,7 @@ class DashboardViewModel(
     private val prayerTimes: PrayerTimesCalculator,
     private val quran: QuranRepository,
     private val seerah: SeerahRepository,
+    private val rewards: RewardsRepository,
 ) : ViewModel() {
 
     /** Ticks every 30 seconds so the next-prayer countdown and the date stay current. */
@@ -66,7 +69,7 @@ class DashboardViewModel(
         repository.family,
         now,
         today.flatMapLatest { date -> repository.dashboard(date).map { date to it } },
-        repository.pendingApprovals,
+        rewards.pending,
         learningLines,
     ) { family, instant, (date, children), pending, (quranLines, seerahLines) ->
         val next = family?.let {
@@ -87,10 +90,7 @@ class DashboardViewModel(
             pendingCount = pending.size,
             quranLines = quranLines,
             seerahLines = seerahLines,
-            pendingSummary = pending.firstOrNull()?.let { p ->
-                val more = if (pending.size > 1) " and ${pending.size - 1} more" else ""
-                "${p.child.name} asked to log ${p.log.prayer.displayName}$more"
-            },
+            pendingSummary = pendingSummary(pending),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardState())
 

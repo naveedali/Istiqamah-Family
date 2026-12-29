@@ -14,7 +14,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.istiqamah.family.ui.approvals.ApprovalsScreen
+import com.istiqamah.family.ui.kid.KidShopScreen
+import com.istiqamah.family.ui.rewards.RewardsScreen
 import com.istiqamah.family.ui.dashboard.DashboardScreen
 import com.istiqamah.family.ui.kid.KidTodayScreen
 import com.istiqamah.family.ui.quran.QuranPathScreen
@@ -30,6 +31,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data object DashboardRoute
 @Serializable data object ApprovalsRoute
 @Serializable data class KidModeRoute(val childId: Long)
+@Serializable data class KidShopRoute(val childId: Long)
 @Serializable data class QuranRoute(val childId: Long)
 @Serializable data class QuranPathRoute(val childId: Long)
 @Serializable data class SeerahRoute(val childId: Long)
@@ -90,6 +92,7 @@ private fun MainNav(
                 verifyPin = verifyPin,
                 onExit = leaveKidMode,
                 onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
+                onOpenShop = { nav.navigate(KidShopRoute(route.childId)) },
             )
         }
         composable<QuranRoute> { entry ->
@@ -123,7 +126,10 @@ private fun MainNav(
             )
         }
         composable<ApprovalsRoute> {
-            ApprovalsScreen(onBack = { nav.popBackStack() })
+            RewardsScreen(onBack = { nav.popBackStack() })
+        }
+        composable<KidShopRoute> { entry ->
+            KidShopScreen(entry.toRoute<KidShopRoute>().childId, onBack = { nav.popBackStack() })
         }
     }
 }

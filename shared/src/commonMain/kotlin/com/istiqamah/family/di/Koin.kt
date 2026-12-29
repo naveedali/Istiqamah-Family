@@ -3,10 +3,12 @@ package com.istiqamah.family.di
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.prayer.PrayerTimesCalculator
-import com.istiqamah.family.ui.approvals.ApprovalsViewModel
+import com.istiqamah.family.ui.kid.KidShopViewModel
+import com.istiqamah.family.ui.rewards.RewardsViewModel
 import com.istiqamah.family.ui.dashboard.DashboardViewModel
 import com.istiqamah.family.ui.kid.KidTodayViewModel
 import com.istiqamah.family.ui.quran.QuranViewModel
@@ -27,15 +29,17 @@ val sharedModule = module {
     single { QuranRepository(get()) }
     single { SeerahContent() }
     single { SeerahRepository(get(), get()) }
+    single { RewardsRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     single { KidModeLock(get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
-    viewModel { DashboardViewModel(get(), get(), get(), get()) }
+    viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
     viewModel { params -> QuranViewModel(params.get(), get(), get()) }
-    viewModel { ApprovalsViewModel(get()) }
+    viewModel { RewardsViewModel(get(), get()) }
+    viewModel { params -> KidShopViewModel(params.get(), get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {
