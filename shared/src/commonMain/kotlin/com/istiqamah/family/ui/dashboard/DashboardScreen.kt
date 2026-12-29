@@ -59,6 +59,7 @@ fun DashboardScreen(
     verifyPin: suspend (String) -> Boolean,
     onOpenKidMode: (Long) -> Unit,
     onOpenQuran: (Long) -> Unit,
+    onOpenSeerah: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -85,8 +86,10 @@ fun DashboardScreen(
                 summary = summary,
                 onPrayerTap = { prayer -> sheetFor = summary to prayer },
                 quranLine = state.quranLines[summary.child.id],
+                seerahLine = state.seerahLines[summary.child.id],
                 onKidMode = { onOpenKidMode(summary.child.id) },
                 onQuran = { onOpenQuran(summary.child.id) },
+                onSeerah = { onOpenSeerah(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
                     pinRequest = PinRequest(
                         if (enabled) "Let ${summary.child.name} log their own prayers" else "Turn off self logging",
@@ -181,8 +184,10 @@ private fun ChildCard(
     summary: ChildSummary,
     onPrayerTap: (Prayer) -> Unit,
     quranLine: String?,
+    seerahLine: String?,
     onKidMode: () -> Unit,
     onQuran: () -> Unit,
+    onSeerah: () -> Unit,
     onSelfLoggingChange: (Boolean) -> Unit,
 ) {
     val child = summary.child
@@ -219,15 +224,16 @@ private fun ChildCard(
                 )
                 TextButton(onClick = onKidMode) { Text("Kid mode ›", color = IfColors.Emerald) }
             }
-            if (Track.QURAN in child.tracks) {
+            val showQuran = Track.QURAN in child.tracks
+            val showSeerah = Track.SEERAH in child.tracks
+            if (showQuran || showSeerah) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        quranLine.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = IfColors.Muted,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onQuran) { Text("Quran ›", color = IfColors.Emerald) }
+                    Column(Modifier.weight(1f)) {
+                        if (showQuran) Text(quranLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                        if (showSeerah) Text(seerahLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    }
+                    if (showQuran) TextButton(onClick = onQuran) { Text("Quran ›", color = IfColors.Emerald) }
+                    if (showSeerah) TextButton(onClick = onSeerah) { Text("Seerah ›", color = IfColors.Emerald) }
                 }
             }
             if (child.ageBand.canSelfLog) {

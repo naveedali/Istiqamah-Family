@@ -75,6 +75,7 @@ fun QuranScreen(
 ) {
     val journey by viewModel.journey.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val plants by viewModel.gardenPlants.collectAsStateWithLifecycle()
     var pendingMode by remember { mutableStateOf<QuranMode?>(null) }
     var proposal by remember { mutableStateOf<RangeProposal?>(null) }
 
@@ -85,7 +86,7 @@ fun QuranScreen(
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ModeSwitch(data.mode, onPick = { if (it != data.mode) pendingMode = it })
                 when (data.mode) {
-                    QuranMode.HIFZ -> HifzContent(data, viewModel, onStartNext = { proposal = it }, onOpenPath = onOpenPath)
+                    QuranMode.HIFZ -> HifzContent(data, plants, viewModel, onStartNext = { proposal = it }, onOpenPath = onOpenPath)
                     QuranMode.QAIDA -> QaidaContent(data, viewModel)
                     QuranMode.READING -> ReadingContent(data, viewModel)
                 }
@@ -170,13 +171,13 @@ private fun ModeSwitch(current: QuranMode, onPick: (QuranMode) -> Unit) {
 // ---- Hifz ----------------------------------------------------------------------------------------
 
 @Composable
-private fun HifzContent(data: QuranJourney, viewModel: QuranViewModel, onStartNext: (RangeProposal) -> Unit, onOpenPath: () -> Unit) {
+private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewModel, onStartNext: (RangeProposal) -> Unit, onOpenPath: () -> Unit) {
     ProgressCard(
         value = data.memorisedSurahs,
         total = data.pathSize,
         title = "${data.memorisedSurahs} of ${data.pathSize} surahs",
         subtitle = if (data.isDefaultPath) "Juz Amma, from An-Nas upward" else "Your own path",
-        footer = "🌱 ${data.plantsThisMonth} garden plant${if (data.plantsThisMonth == 1) "" else "s"} grown this month",
+        footer = "🌱 $plants garden plant${if (plants == 1) "" else "s"} grown this month",
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionTitle("Due today", Modifier.weight(1f))

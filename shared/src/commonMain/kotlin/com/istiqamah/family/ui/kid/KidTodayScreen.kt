@@ -63,11 +63,13 @@ fun KidTodayScreen(
     childId: Long,
     verifyPin: suspend (String) -> Boolean,
     onExit: () -> Unit,
+    onOpenStory: (Int) -> Unit,
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     val celebration by viewModel.celebration.collectAsStateWithLifecycle()
     val learning by viewModel.learning.collectAsStateWithLifecycle()
+    val story by viewModel.story.collectAsStateWithLifecycle()
     var askingPin by remember { mutableStateOf(false) }
     var choosingFor by remember { mutableStateOf<Prayer?>(null) }
 
@@ -96,11 +98,19 @@ fun KidTodayScreen(
                     }
                 }
                 val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
-                if (task != null) {
+                val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
+                val storyTask = storyJourney?.kidStory
+                val storyLesson = storyJourney?.kidLessonId
+                if (task != null || storyTask != null) {
                     Spacer(Modifier.height(20.dp))
                     Text("Today's learning", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
-                    LearningRow(task, onClick = viewModel::logLearning)
+                    task?.let { LearningRow(it, icon = "📖", onClick = viewModel::logLearning) }
+                    if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
+                    if (storyTask != null && storyLesson != null) {
+                        // A heard story can still be opened to answer its questions or do its activity.
+                        LearningRow(storyTask, icon = "🌙", alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
+                    }
                 }
                 if (data.fullLanternWeek) {
                     Spacer(Modifier.height(16.dp))
@@ -245,16 +255,16 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
 }
 
 @Composable
-private fun LearningRow(task: KidTask, onClick: () -> Unit) {
+private fun LearningRow(task: KidTask, icon: String, alwaysOpen: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(if (task.doneToday) IfColors.Mint else IfColors.Card)
             .border(1.5.dp, if (task.doneToday) IfColors.Mint else IfColors.Line, RoundedCornerShape(18.dp))
-            .clickable(enabled = !task.doneToday, onClick = onClick).padding(14.dp),
+            .clickable(enabled = alwaysOpen || !task.doneToday, onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
-            Text("📖")
+            Text(icon)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

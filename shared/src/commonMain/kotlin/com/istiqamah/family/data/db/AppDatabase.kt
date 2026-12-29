@@ -13,11 +13,11 @@ import kotlinx.coroutines.IO
 @Database(
     entities = [
         FamilyEntity::class, ChildEntity::class, SalahLogEntity::class, StarLedgerEntity::class,
-        QuranPlanEntity::class, QuranRangeEntity::class, QuranSessionEntity::class,
+        QuranPlanEntity::class, QuranRangeEntity::class, QuranSessionEntity::class, SeerahProgressEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -27,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun salahLogDao(): SalahLogDao
     abstract fun starLedgerDao(): StarLedgerDao
     abstract fun quranDao(): QuranDao
+    abstract fun seerahDao(): SeerahDao
 
     companion object {
         const val FILE_NAME = "istiqamah_family.db"

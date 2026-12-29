@@ -6,6 +6,7 @@ import com.batoulapps.adhan2.CalculationMethod
 import com.istiqamah.family.data.ChildSummary
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
@@ -37,6 +38,7 @@ data class DashboardState(
     val pendingSummary: String? = null,
     /** One Quran line per child, such as "Quran: An-Naba 1-15 learning". */
     val quranLines: Map<Long, String> = emptyMap(),
+    val seerahLines: Map<Long, String> = emptyMap(),
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -44,6 +46,7 @@ class DashboardViewModel(
     private val repository: FamilyRepository,
     private val prayerTimes: PrayerTimesCalculator,
     private val quran: QuranRepository,
+    private val seerah: SeerahRepository,
 ) : ViewModel() {
 
     /** Ticks every 30 seconds so the next-prayer countdown and the date stay current. */
@@ -56,13 +59,16 @@ class DashboardViewModel(
 
     private val today: Flow<LocalDate> = now.map { repository.today() }.distinctUntilChanged()
 
+    private val learningLines: Flow<Pair<Map<Long, String>, Map<Long, String>>> =
+        combine(today.flatMapLatest { quran.summaries(it) }, seerah.summaries()) { q, s -> q to s }
+
     val state: StateFlow<DashboardState> = combine(
         repository.family,
         now,
         today.flatMapLatest { date -> repository.dashboard(date).map { date to it } },
         repository.pendingApprovals,
-        today.flatMapLatest { quran.summaries(it) },
-    ) { family, instant, (date, children), pending, quranLines ->
+        learningLines,
+    ) { family, instant, (date, children), pending, (quranLines, seerahLines) ->
         val next = family?.let {
             prayerTimes.nextPrayer(
                 now = instant,
@@ -80,6 +86,7 @@ class DashboardViewModel(
             children = children,
             pendingCount = pending.size,
             quranLines = quranLines,
+            seerahLines = seerahLines,
             pendingSummary = pending.firstOrNull()?.let { p ->
                 val more = if (pending.size > 1) " and ${pending.size - 1} more" else ""
                 "${p.child.name} asked to log ${p.log.prayer.displayName}$more"

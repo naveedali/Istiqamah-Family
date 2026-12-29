@@ -8,6 +8,7 @@ import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.HifzRange
+import com.istiqamah.family.domain.LessonProgress
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.QuranRules
@@ -155,3 +156,21 @@ data class QuranSessionEntity(
     val rangeId: Long? = null,
     val teacherNote: String = "",
 )
+
+/** A child's progress on one Seerah lesson. Each step's date is set once; stars come with it. */
+@Entity(
+    tableName = "seerah_progress",
+    primaryKeys = ["childId", "lessonId"],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class SeerahProgressEntity(
+    val childId: Long,
+    val lessonId: Int,
+    val heardOn: LocalDate? = null,
+    val answeredOn: LocalDate? = null,
+    val activityOn: LocalDate? = null,
+) {
+    fun toRule() = LessonProgress(lessonId, heardOn, answeredOn, activityOn)
+}
