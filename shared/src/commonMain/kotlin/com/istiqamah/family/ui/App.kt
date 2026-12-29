@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,23 +41,43 @@ fun App() {
         val root: RootViewModel = koinViewModel()
         val state by root.state.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
-            when (state) {
+            when (state.state) {
                 RootState.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = IfColors.Emerald)
                 RootState.NEEDS_SETUP -> SetupScreen()
-                RootState.READY -> MainNav(verifyPin = root::verifyPin)
+                RootState.READY -> MainNav(
+                    verifyPin = root::verifyPin,
+                    startInKidMode = state.kidModeChildId,
+                    onEnterKidMode = root::enterKidMode,
+                    onLeaveKidMode = root::leaveKidMode,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun MainNav(verifyPin: suspend (String) -> Boolean) {
+private fun MainNav(
+    verifyPin: suspend (String) -> Boolean,
+    startInKidMode: Long?,
+    onEnterKidMode: (Long) -> Unit,
+    onLeaveKidMode: () -> Unit,
+) {
     val nav = rememberNavController()
-    NavHost(nav, startDestination = DashboardRoute) {
+    // Kid mode left open (the app was closed from recents) reopens straight in kid mode.
+    val start: Any = remember { startInKidMode?.let { KidModeRoute(it) } ?: DashboardRoute }
+    val leaveKidMode = {
+        onLeaveKidMode()
+        // Kid mode may be the first screen after a restart, so go to the dashboard rather than back.
+        nav.navigate(DashboardRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+    }
+    NavHost(nav, startDestination = start) {
         composable<DashboardRoute> {
             DashboardScreen(
                 verifyPin = verifyPin,
-                onOpenKidMode = { nav.navigate(KidModeRoute(it)) },
+                onOpenKidMode = {
+                    onEnterKidMode(it)
+                    nav.navigate(KidModeRoute(it))
+                },
                 onOpenQuran = { nav.navigate(QuranRoute(it)) },
                 onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
                 onOpenApprovals = { nav.navigate(ApprovalsRoute) },
@@ -67,7 +88,7 @@ private fun MainNav(verifyPin: suspend (String) -> Boolean) {
             KidTodayScreen(
                 childId = route.childId,
                 verifyPin = verifyPin,
-                onExit = { nav.popBackStack() },
+                onExit = leaveKidMode,
                 onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
             )
         }

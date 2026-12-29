@@ -1,6 +1,7 @@
 package com.istiqamah.family.di
 
 import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
@@ -27,7 +28,8 @@ val sharedModule = module {
     single { SeerahContent() }
     single { SeerahRepository(get(), get()) }
     single { PrayerTimesCalculator() }
-    viewModel { RootViewModel(get()) }
+    single { KidModeLock(get()) }
+    viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get()) }
