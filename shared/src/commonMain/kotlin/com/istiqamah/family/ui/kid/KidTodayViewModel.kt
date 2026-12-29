@@ -7,6 +7,8 @@ import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.LogResult
 import com.istiqamah.family.data.QuranJourney
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.SeerahJourney
+import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
@@ -21,6 +23,7 @@ class KidTodayViewModel(
     childId: Long,
     private val repository: FamilyRepository,
     private val quran: QuranRepository,
+    seerah: SeerahRepository,
 ) : ViewModel() {
     private val id = childId
 
@@ -29,6 +32,10 @@ class KidTodayViewModel(
 
     /** Today's Quran task. Kid mode only logs practice; plans and memorising stay with parents. */
     val learning: StateFlow<QuranJourney?> = quran.journey(childId, repository.today())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Tonight's Seerah story. It opens the lesson screen in kid mode. */
+    val story: StateFlow<SeerahJourney?> = seerah.journey(childId, repository.today())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _celebration = MutableStateFlow<LogResult?>(null)
