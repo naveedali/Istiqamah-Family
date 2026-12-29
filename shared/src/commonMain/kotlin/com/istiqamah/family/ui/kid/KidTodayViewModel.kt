@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.istiqamah.family.data.ChildToday
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.LogResult
+import com.istiqamah.family.data.QuranJourney
+import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
@@ -15,10 +17,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class KidTodayViewModel(childId: Long, private val repository: FamilyRepository) : ViewModel() {
+class KidTodayViewModel(
+    childId: Long,
+    private val repository: FamilyRepository,
+    private val quran: QuranRepository,
+) : ViewModel() {
     private val id = childId
 
     val today: StateFlow<ChildToday?> = repository.childToday(childId, repository.today())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Today's Quran task. Kid mode only logs practice; plans and memorising stay with parents. */
+    val learning: StateFlow<QuranJourney?> = quran.journey(childId, repository.today())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _celebration = MutableStateFlow<LogResult?>(null)
@@ -27,6 +37,12 @@ class KidTodayViewModel(childId: Long, private val repository: FamilyRepository)
     fun log(prayer: Prayer, status: SalahStatus) {
         viewModelScope.launch {
             _celebration.value = repository.logSalah(id, prayer, status, LoggedBy.CHILD)
+        }
+    }
+
+    fun logLearning() {
+        viewModelScope.launch {
+            _celebration.value = quran.logKidLearning(id)
         }
     }
 

@@ -41,6 +41,7 @@ import com.istiqamah.family.data.ChildSummary
 import com.istiqamah.family.data.db.SalahLogEntity
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.domain.Track
 import com.istiqamah.family.ui.components.ChildAvatar
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Pill
@@ -57,6 +58,7 @@ private data class PinRequest(val reason: String, val action: () -> Unit)
 fun DashboardScreen(
     verifyPin: suspend (String) -> Boolean,
     onOpenKidMode: (Long) -> Unit,
+    onOpenQuran: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -82,7 +84,9 @@ fun DashboardScreen(
             ChildCard(
                 summary = summary,
                 onPrayerTap = { prayer -> sheetFor = summary to prayer },
+                quranLine = state.quranLines[summary.child.id],
                 onKidMode = { onOpenKidMode(summary.child.id) },
+                onQuran = { onOpenQuran(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
                     pinRequest = PinRequest(
                         if (enabled) "Let ${summary.child.name} log their own prayers" else "Turn off self logging",
@@ -176,7 +180,9 @@ private fun ApprovalBanner(count: Int, text: String, onReview: () -> Unit) {
 private fun ChildCard(
     summary: ChildSummary,
     onPrayerTap: (Prayer) -> Unit,
+    quranLine: String?,
     onKidMode: () -> Unit,
+    onQuran: () -> Unit,
     onSelfLoggingChange: (Boolean) -> Unit,
 ) {
     val child = summary.child
@@ -212,6 +218,17 @@ private fun ChildCard(
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onKidMode) { Text("Kid mode ›", color = IfColors.Emerald) }
+            }
+            if (Track.QURAN in child.tracks) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        quranLine.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IfColors.Muted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onQuran) { Text("Quran ›", color = IfColors.Emerald) }
+                }
             }
             if (child.ageBand.canSelfLog) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

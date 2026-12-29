@@ -6,6 +6,7 @@ import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.approvals.ApprovalsViewModel
 import com.istiqamah.family.ui.dashboard.DashboardViewModel
 import com.istiqamah.family.ui.kid.KidTodayViewModel
+import com.istiqamah.family.ui.quran.QuranViewModel
 import com.istiqamah.family.ui.setup.SetupViewModel
 import com.istiqamah.family.ui.RootViewModel
 import org.koin.core.KoinApplication
@@ -23,8 +24,9 @@ val sharedModule = module {
     single { PrayerTimesCalculator() }
     viewModel { RootViewModel(get()) }
     viewModel { SetupViewModel(get()) }
-    viewModel { DashboardViewModel(get(), get()) }
-    viewModel { params -> KidTodayViewModel(params.get(), get()) }
+    viewModel { DashboardViewModel(get(), get(), get()) }
+    viewModel { params -> KidTodayViewModel(params.get(), get(), get()) }
+    viewModel { params -> QuranViewModel(params.get(), get()) }
     viewModel { ApprovalsViewModel(get()) }
 }
 

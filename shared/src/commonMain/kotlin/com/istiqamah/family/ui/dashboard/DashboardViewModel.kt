@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.batoulapps.adhan2.CalculationMethod
 import com.istiqamah.family.data.ChildSummary
 import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
@@ -34,12 +35,15 @@ data class DashboardState(
     val children: List<ChildSummary> = emptyList(),
     val pendingCount: Int = 0,
     val pendingSummary: String? = null,
+    /** One Quran line per child, such as "Quran: An-Naba 1-15 learning". */
+    val quranLines: Map<Long, String> = emptyMap(),
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class DashboardViewModel(
     private val repository: FamilyRepository,
     private val prayerTimes: PrayerTimesCalculator,
+    private val quran: QuranRepository,
 ) : ViewModel() {
 
     /** Ticks every 30 seconds so the next-prayer countdown and the date stay current. */
@@ -57,7 +61,8 @@ class DashboardViewModel(
         now,
         today.flatMapLatest { date -> repository.dashboard(date).map { date to it } },
         repository.pendingApprovals,
-    ) { family, instant, (date, children), pending ->
+        today.flatMapLatest { quran.summaries(it) },
+    ) { family, instant, (date, children), pending, quranLines ->
         val next = family?.let {
             prayerTimes.nextPrayer(
                 now = instant,
@@ -74,6 +79,7 @@ class DashboardViewModel(
             minutesToNext = next?.let { (it.at - instant).inWholeMinutes },
             children = children,
             pendingCount = pending.size,
+            quranLines = quranLines,
             pendingSummary = pending.firstOrNull()?.let { p ->
                 val more = if (pending.size > 1) " and ${pending.size - 1} more" else ""
                 "${p.child.name} asked to log ${p.log.prayer.displayName}$more"
