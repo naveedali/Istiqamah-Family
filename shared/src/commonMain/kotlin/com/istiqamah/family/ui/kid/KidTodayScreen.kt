@@ -48,6 +48,7 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.ui.components.Lantern
+import com.istiqamah.family.ui.garden.BadgeCelebration
 import com.istiqamah.family.ui.format.daysShort
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.theme.IfColors
@@ -65,6 +66,7 @@ fun KidTodayScreen(
     onExit: () -> Unit,
     onOpenStory: (Int) -> Unit,
     onOpenShop: () -> Unit,
+    onOpenGarden: () -> Unit,
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
@@ -113,6 +115,8 @@ fun KidTodayScreen(
                         LearningRow(storyTask, icon = "🌙", alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
                     }
                 }
+                Spacer(Modifier.height(16.dp))
+                GardenEntry(onOpenGarden)
                 if (data.fullLanternWeek) {
                     Spacer(Modifier.height(16.dp))
                     Text(
@@ -125,6 +129,7 @@ fun KidTodayScreen(
         }
         StarsBar(data, onShop = onOpenShop)
     }
+    BadgeCelebration(childId)
 
     choosingFor?.let { prayer ->
         AlertDialog(
@@ -155,6 +160,23 @@ fun KidTodayScreen(
             },
             onDismiss = { askingPin = false },
         )
+    }
+}
+
+/** "My garden 🌱": the child's plants and badges. */
+@Composable
+private fun GardenEntry(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Mint).clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("🌱", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("My garden", style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
+            Text("See your plants and badges", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        }
+        Text("›", style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald)
     }
 }
 

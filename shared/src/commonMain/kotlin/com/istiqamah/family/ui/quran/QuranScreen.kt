@@ -72,6 +72,7 @@ fun QuranScreen(
     verifyPin: suspend (String) -> Boolean,
     onBack: () -> Unit,
     onOpenPath: () -> Unit,
+    onOpenGarden: () -> Unit,
     viewModel: QuranViewModel = koinViewModel(key = "quran-$childId") { parametersOf(childId) },
 ) {
     val journey by viewModel.journey.collectAsStateWithLifecycle()
@@ -92,7 +93,7 @@ fun QuranScreen(
                 ModeTabs(viewed = tab.viewed, plan = tab.plan, onView = { viewed = it })
                 PlanStatus(tab, data.child.name, onMakePlan = { confirmMode = tab.viewed })
                 when (tab.viewed) {
-                    QuranMode.HIFZ -> HifzContent(data, plants, viewModel, canLog = tab.canLog, onStartNext = { proposal = it }, onOpenPath = onOpenPath)
+                    QuranMode.HIFZ -> HifzContent(data, plants, viewModel, canLog = tab.canLog, onStartNext = { proposal = it }, onOpenPath = onOpenPath, onOpenGarden = onOpenGarden)
                     QuranMode.QAIDA -> QaidaContent(data, viewModel, canLog = tab.canLog)
                     QuranMode.READING -> ReadingContent(data, viewModel, canLog = tab.canLog)
                 }
@@ -225,13 +226,14 @@ private fun PlanStatus(tab: QuranTabState, childName: String, onMakePlan: () -> 
 // ---- Hifz ----------------------------------------------------------------------------------------
 
 @Composable
-private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewModel, canLog: Boolean, onStartNext: (RangeProposal) -> Unit, onOpenPath: () -> Unit) {
+private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewModel, canLog: Boolean, onStartNext: (RangeProposal) -> Unit, onOpenPath: () -> Unit, onOpenGarden: () -> Unit) {
     ProgressCard(
         value = data.memorisedSurahs,
         total = data.pathSize,
         title = "${data.memorisedSurahs} of ${data.pathSize} surahs",
         subtitle = if (data.isDefaultPath) "Juz Amma, from An-Nas upward" else "Your own path",
-        footer = "🌱 $plants garden plant${if (plants == 1) "" else "s"} grown this month",
+        footer = "🌱 $plants garden plant${if (plants == 1) "" else "s"} grown this month ›",
+        onFooterClick = onOpenGarden,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionTitle("Due today", Modifier.weight(1f))
@@ -373,7 +375,7 @@ private fun ReadingContent(data: QuranJourney, viewModel: QuranViewModel, canLog
 
 /** Emerald card with a gold progress ring, as in the key screen. */
 @Composable
-private fun ProgressCard(value: Int, total: Int, title: String, subtitle: String, footer: String) {
+private fun ProgressCard(value: Int, total: Int, title: String, subtitle: String, footer: String, onFooterClick: (() -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(IfColors.Emerald).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -384,7 +386,12 @@ private fun ProgressCard(value: Int, total: Int, title: String, subtitle: String
             Text(title, style = MaterialTheme.typography.titleLarge, color = IfColors.Card)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = IfColors.Card.copy(alpha = 0.75f))
             Spacer(Modifier.height(6.dp))
-            Text(footer, style = MaterialTheme.typography.labelMedium, color = IfColors.Gold)
+            Text(
+                footer,
+                if (onFooterClick != null) Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onFooterClick).padding(vertical = 6.dp) else Modifier,
+                style = MaterialTheme.typography.labelMedium,
+                color = IfColors.Gold,
+            )
         }
     }
 }

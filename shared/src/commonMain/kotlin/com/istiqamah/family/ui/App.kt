@@ -38,6 +38,7 @@ import com.istiqamah.family.ui.kid.KidShopScreen
 import com.istiqamah.family.ui.rewards.RewardsScreen
 import com.istiqamah.family.ui.dashboard.DashboardScreen
 import com.istiqamah.family.ui.kid.KidTodayScreen
+import com.istiqamah.family.ui.garden.GardenScreen
 import com.istiqamah.family.ui.quran.QuranPathScreen
 import com.istiqamah.family.ui.quran.QuranScreen
 import com.istiqamah.family.ui.seerah.SeerahLessonScreen
@@ -53,6 +54,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data class KidModeRoute(val childId: Long)
 @Serializable data class KidShopRoute(val childId: Long)
+@Serializable data class GardenRoute(val childId: Long, val kidMode: Boolean)
 @Serializable data class QuranRoute(val childId: Long)
 @Serializable data class QuranPathRoute(val childId: Long)
 @Serializable data class SeerahRoute(val childId: Long)
@@ -125,6 +127,7 @@ private fun MainNav(
                         nav.navigate(KidModeRoute(it))
                     },
                     onOpenQuran = { nav.navigate(QuranRoute(it)) },
+                    onOpenGarden = { nav.navigate(GardenRoute(it, kidMode = false)) },
                     onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
                     onOpenApprovals = { nav.navigate(ApprovalsRoute) },
                     onOpenReport = { nav.navigate(ReportRoute(it)) },
@@ -138,6 +141,7 @@ private fun MainNav(
                     onExit = leaveKidMode,
                     onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
                     onOpenShop = { nav.navigate(KidShopRoute(route.childId)) },
+                    onOpenGarden = { nav.navigate(GardenRoute(route.childId, kidMode = true)) },
                 )
             }
             composable<QuranRoute> { entry ->
@@ -147,6 +151,7 @@ private fun MainNav(
                     verifyPin = verifyPin,
                     onBack = { nav.popBackStack() },
                     onOpenPath = { nav.navigate(QuranPathRoute(route.childId)) },
+                    onOpenGarden = { nav.navigate(GardenRoute(route.childId, kidMode = false)) },
                 )
             }
             composable<QuranPathRoute> { entry ->
@@ -158,6 +163,7 @@ private fun MainNav(
                     childId = route.childId,
                     onBack = { nav.popBackStack() },
                     onOpenLesson = { nav.navigate(SeerahLessonRoute(route.childId, it, kidMode = false)) },
+                    onOpenGarden = { nav.navigate(GardenRoute(route.childId, kidMode = false)) },
                 )
             }
             composable<SeerahLessonRoute> { entry ->
@@ -176,6 +182,10 @@ private fun MainNav(
             composable<ApprovalsRoute> {
                 RewardsScreen(onBack = { nav.popBackStack() })
             }
+            composable<GardenRoute> { entry ->
+                val route = entry.toRoute<GardenRoute>()
+                GardenScreen(childId = route.childId, kidMode = route.kidMode, onBack = { nav.popBackStack() })
+            }
             composable<KidShopRoute> { entry ->
                 KidShopScreen(entry.toRoute<KidShopRoute>().childId, onBack = { nav.popBackStack() })
             }
@@ -189,6 +199,7 @@ private fun typedRoute(entry: NavBackStackEntry): Any? {
     return when {
         d.hasRoute<KidModeRoute>() -> entry.toRoute<KidModeRoute>()
         d.hasRoute<KidShopRoute>() -> entry.toRoute<KidShopRoute>()
+        d.hasRoute<GardenRoute>() -> entry.toRoute<GardenRoute>()
         d.hasRoute<SeerahLessonRoute>() -> entry.toRoute<SeerahLessonRoute>()
         else -> null
     }

@@ -1,6 +1,9 @@
 package com.istiqamah.family.di
 
 import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.GardenRepository
+import com.istiqamah.family.data.GardenSeenStore
+import com.istiqamah.family.ui.garden.GardenViewModel
 import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.domain.ParentUnlock
 import com.istiqamah.family.data.QuranRepository
@@ -35,6 +38,8 @@ val sharedModule = module {
     single { RewardsRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     single { KidModeLock(get()) }
+    single { GardenSeenStore(get()) }
+    single { GardenRepository(get(), get(), get()) }
     single { ParentUnlock() }
     single { ReportRepository(get()) }
     viewModel { RootViewModel(get(), get()) }
@@ -44,6 +49,7 @@ val sharedModule = module {
     viewModel { params -> SeerahViewModel(params.get(), get()) }
     viewModel { params -> QuranViewModel(params.get(), get(), get()) }
     viewModel { RewardsViewModel(get(), get()) }
+    viewModel { params -> GardenViewModel(params.get(), get()) }
     viewModel { params -> KidShopViewModel(params.get(), get()) }
     viewModel { params -> ReportViewModel(params.get(), get()) }
 }
