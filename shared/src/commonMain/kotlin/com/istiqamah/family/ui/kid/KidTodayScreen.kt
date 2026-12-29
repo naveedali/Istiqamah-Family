@@ -41,10 +41,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.ChildToday
+import com.istiqamah.family.data.KidTask
 import com.istiqamah.family.data.LogResult
 import com.istiqamah.family.domain.Praise
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.domain.Track
 import com.istiqamah.family.ui.components.Lantern
 import com.istiqamah.family.ui.format.daysShort
 import com.istiqamah.family.ui.pin.PinDialog
@@ -65,6 +67,7 @@ fun KidTodayScreen(
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     val celebration by viewModel.celebration.collectAsStateWithLifecycle()
+    val learning by viewModel.learning.collectAsStateWithLifecycle()
     var askingPin by remember { mutableStateOf(false) }
     var choosingFor by remember { mutableStateOf<Prayer?>(null) }
 
@@ -91,6 +94,13 @@ fun KidTodayScreen(
                             onClick = { if (data.logs[prayer] == null) choosingFor = prayer },
                         )
                     }
+                }
+                val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
+                if (task != null) {
+                    Spacer(Modifier.height(20.dp))
+                    Text("Today's learning", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(10.dp))
+                    LearningRow(task, onClick = viewModel::logLearning)
                 }
                 if (data.fullLanternWeek) {
                     Spacer(Modifier.height(16.dp))
@@ -230,6 +240,31 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
             color = if (done) IfColors.Card else IfColors.Ink.copy(alpha = if (isTarget) 1f else 0.5f),
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun LearningRow(task: KidTask, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(if (task.doneToday) IfColors.Mint else IfColors.Card)
+            .border(1.5.dp, if (task.doneToday) IfColors.Mint else IfColors.Line, RoundedCornerShape(18.dp))
+            .clickable(enabled = !task.doneToday, onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
+            Text("📖")
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(task.title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+            task.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted) }
+        }
+        Text(
+            if (task.doneToday) "✓" else "+2 ★",
+            style = MaterialTheme.typography.titleSmall,
+            color = IfColors.Emerald,
         )
     }
 }

@@ -1,10 +1,12 @@
 package com.istiqamah.family.di
 
 import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.approvals.ApprovalsViewModel
 import com.istiqamah.family.ui.dashboard.DashboardViewModel
 import com.istiqamah.family.ui.kid.KidTodayViewModel
+import com.istiqamah.family.ui.quran.QuranViewModel
 import com.istiqamah.family.ui.setup.SetupViewModel
 import com.istiqamah.family.ui.RootViewModel
 import org.koin.core.KoinApplication
@@ -18,11 +20,13 @@ expect val platformModule: Module
 
 val sharedModule = module {
     single { FamilyRepository(get()) }
+    single { QuranRepository(get()) }
     single { PrayerTimesCalculator() }
     viewModel { RootViewModel(get()) }
     viewModel { SetupViewModel(get()) }
-    viewModel { DashboardViewModel(get(), get()) }
-    viewModel { params -> KidTodayViewModel(params.get(), get()) }
+    viewModel { DashboardViewModel(get(), get(), get()) }
+    viewModel { params -> KidTodayViewModel(params.get(), get(), get()) }
+    viewModel { params -> QuranViewModel(params.get(), get()) }
     viewModel { ApprovalsViewModel(get()) }
 }
 

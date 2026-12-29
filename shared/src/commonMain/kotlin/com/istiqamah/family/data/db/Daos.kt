@@ -100,3 +100,48 @@ interface StarLedgerDao {
 }
 
 data class ChildBalance(val childId: Long, val balance: Int)
+
+@Dao
+interface QuranDao {
+    @Query("SELECT * FROM quran_plan WHERE childId = :childId")
+    fun observePlan(childId: Long): Flow<QuranPlanEntity?>
+
+    @Query("SELECT * FROM quran_plan")
+    fun observePlans(): Flow<List<QuranPlanEntity>>
+
+    @Query("SELECT * FROM quran_plan WHERE childId = :childId")
+    suspend fun plan(childId: Long): QuranPlanEntity?
+
+    @Upsert
+    suspend fun upsertPlan(plan: QuranPlanEntity)
+
+    @Query("SELECT * FROM quran_range WHERE childId = :childId ORDER BY pathOrder, surah, ayahFrom")
+    fun observeRanges(childId: Long): Flow<List<QuranRangeEntity>>
+
+    @Query("SELECT * FROM quran_range ORDER BY pathOrder, surah, ayahFrom")
+    fun observeAllRanges(): Flow<List<QuranRangeEntity>>
+
+    @Query("SELECT * FROM quran_range WHERE childId = :childId")
+    suspend fun ranges(childId: Long): List<QuranRangeEntity>
+
+    @Query("SELECT * FROM quran_range WHERE id = :id")
+    suspend fun range(id: Long): QuranRangeEntity?
+
+    @Insert
+    suspend fun insertRange(range: QuranRangeEntity): Long
+
+    @Update
+    suspend fun updateRange(range: QuranRangeEntity)
+
+    @Query("SELECT * FROM quran_session WHERE childId = :childId AND date = :date ORDER BY id")
+    fun observeSessionsOn(childId: Long, date: LocalDate): Flow<List<QuranSessionEntity>>
+
+    @Query("SELECT * FROM quran_session WHERE date = :date")
+    fun observeAllSessionsOn(date: LocalDate): Flow<List<QuranSessionEntity>>
+
+    @Query("SELECT * FROM quran_session WHERE childId = :childId AND date = :date AND type = :type LIMIT 1")
+    suspend fun session(childId: Long, date: LocalDate, type: com.istiqamah.family.domain.QuranSessionType): QuranSessionEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSession(session: QuranSessionEntity): Long
+}

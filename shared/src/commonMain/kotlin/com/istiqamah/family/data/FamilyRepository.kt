@@ -5,8 +5,8 @@ import androidx.room.useWriterConnection
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.FamilyEntity
+import com.istiqamah.family.data.db.QuranPlanEntity
 import com.istiqamah.family.data.db.SalahLogEntity
-import com.istiqamah.family.data.db.StarLedgerEntity
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.ChildColours
@@ -20,7 +20,6 @@ import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Track
-import com.istiqamah.family.domain.capStars
 import com.istiqamah.family.domain.isValidTarget
 import com.istiqamah.family.prayer.City
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +62,8 @@ class FamilyRepository(
     private val childDao = db.childDao()
     private val salahDao = db.salahLogDao()
     private val ledgerDao = db.starLedgerDao()
+    private val quranDao = db.quranDao()
+    private val stars = StarAwarder(db, rules)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
     fun currentYear(): Int = today().year
@@ -90,7 +91,7 @@ class FamilyRepository(
                         starCap = rules.dailyCap,
                     ),
                 )
-                children.forEachIndexed { index, draft -> childDao.insert(draft.toEntity(index)) }
+                children.forEachIndexed { index, draft -> insertChild(draft, index) }
             }
         }
     }
@@ -98,7 +99,14 @@ class FamilyRepository(
     suspend fun addChild(draft: ChildDraft): Long {
         val count = childDao.count()
         require(count < MAX_CHILDREN) { "A family can have up to $MAX_CHILDREN children" }
-        return childDao.insert(draft.toEntity(count))
+        return db.useWriterConnection { tx -> tx.immediateTransaction { insertChild(draft, count) } }
+    }
+
+    /** Every child gets a Quran plan from the start, in the mode chosen at setup. */
+    private suspend fun insertChild(draft: ChildDraft, index: Int): Long {
+        val id = childDao.insert(draft.toEntity(index))
+        quranDao.upsertPlan(QuranPlanEntity(childId = id, mode = draft.quranMode))
+        return id
     }
 
     suspend fun setSelfLogging(childId: Long, enabled: Boolean) {
@@ -195,7 +203,7 @@ class FamilyRepository(
 
     suspend fun approve(logId: Long) {
         db.useWriterConnection { tx ->
-            tx.immediateTransaction {
+            tx.immediateTransaction<Unit> {
                 val log = salahDao.get(logId) ?: return@immediateTransaction
                 salahDao.upsert(log.copy(approved = true))
                 award(log.childId, log.date, StarSource.SALAH, salahSourceId(log.date, log.prayer), rules.starsFor(log.status))
@@ -208,17 +216,8 @@ class FamilyRepository(
         salahDao.delete(logId)
     }
 
-    private suspend fun award(childId: Long, date: LocalDate, source: StarSource, sourceId: String, requested: Int): Int {
-        val cap = familyDao.get()?.starCap ?: rules.dailyCap
-        val elsewhere = ledgerDao.earnedOnExcluding(childId, date, source, sourceId)
-        val stars = capStars(requested, elsewhere, cap)
-        if (stars > 0) {
-            ledgerDao.put(StarLedgerEntity(childId = childId, date = date, source = source, sourceId = sourceId, stars = stars))
-        } else {
-            ledgerDao.removeEarning(childId, source, sourceId)
-        }
-        return stars
-    }
+    private suspend fun award(childId: Long, date: LocalDate, source: StarSource, sourceId: String, requested: Int): Int =
+        stars.award(childId, date, source, sourceId, requested)
 
     private suspend fun isLanternLit(child: ChildEntity, date: LocalDate): Boolean {
         val logs = salahDao.forChildOn(child.id, date)

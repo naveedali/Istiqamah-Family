@@ -16,6 +16,8 @@ import androidx.navigation.toRoute
 import com.istiqamah.family.ui.approvals.ApprovalsScreen
 import com.istiqamah.family.ui.dashboard.DashboardScreen
 import com.istiqamah.family.ui.kid.KidTodayScreen
+import com.istiqamah.family.ui.quran.QuranPathScreen
+import com.istiqamah.family.ui.quran.QuranScreen
 import com.istiqamah.family.ui.setup.SetupScreen
 import com.istiqamah.family.ui.theme.IfColors
 import com.istiqamah.family.ui.theme.IstiqamahFamilyTheme
@@ -25,6 +27,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data object DashboardRoute
 @Serializable data object ApprovalsRoute
 @Serializable data class KidModeRoute(val childId: Long)
+@Serializable data class QuranRoute(val childId: Long)
+@Serializable data class QuranPathRoute(val childId: Long)
 
 @Composable
 fun App() {
@@ -49,12 +53,25 @@ private fun MainNav(verifyPin: suspend (String) -> Boolean) {
             DashboardScreen(
                 verifyPin = verifyPin,
                 onOpenKidMode = { nav.navigate(KidModeRoute(it)) },
+                onOpenQuran = { nav.navigate(QuranRoute(it)) },
                 onOpenApprovals = { nav.navigate(ApprovalsRoute) },
             )
         }
         composable<KidModeRoute> { entry ->
             val route = entry.toRoute<KidModeRoute>()
             KidTodayScreen(childId = route.childId, verifyPin = verifyPin, onExit = { nav.popBackStack() })
+        }
+        composable<QuranRoute> { entry ->
+            val route = entry.toRoute<QuranRoute>()
+            QuranScreen(
+                childId = route.childId,
+                verifyPin = verifyPin,
+                onBack = { nav.popBackStack() },
+                onOpenPath = { nav.navigate(QuranPathRoute(route.childId)) },
+            )
+        }
+        composable<QuranPathRoute> { entry ->
+            QuranPathScreen(childId = entry.toRoute<QuranPathRoute>().childId, onBack = { nav.popBackStack() })
         }
         composable<ApprovalsRoute> {
             ApprovalsScreen(onBack = { nav.popBackStack() })

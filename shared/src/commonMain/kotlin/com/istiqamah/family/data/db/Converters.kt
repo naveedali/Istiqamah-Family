@@ -25,4 +25,10 @@ class Converters {
     @TypeConverter
     fun stringToTracks(value: String): Set<Track> =
         value.split(',').filter { it.isNotBlank() }.map { Track.valueOf(it) }.toSet()
+
+    @TypeConverter
+    fun intsToString(values: List<Int>): String = values.joinToString(",")
+
+    @TypeConverter
+    fun stringToInts(value: String): List<Int> = value.split(',').filter { it.isNotBlank() }.map { it.trim().toInt() }
 }

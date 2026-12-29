@@ -31,6 +31,7 @@ object IfColors {
 
 @Composable
 private fun nunito(): FontFamily {
+    @Composable
     fun w(weight: FontWeight) = Font(
         Res.font.nunito,
         weight = weight,
