@@ -27,6 +27,8 @@ import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.pendingSummary
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import com.istiqamah.family.domain.ReportReminder
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -41,6 +43,8 @@ data class DashboardState(
     /** One Quran line per child, such as "Quran: An-Naba 1-15 learning". */
     val quranLines: Map<Long, String> = emptyMap(),
     val seerahLines: Map<Long, String> = emptyMap(),
+    /** Sunday evening: 0 (this week). Monday: 1 (last week). Otherwise no report card. */
+    val reportWeeksBack: Int? = null,
 )
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -91,6 +95,7 @@ class DashboardViewModel(
             quranLines = quranLines,
             seerahLines = seerahLines,
             pendingSummary = pendingSummary(pending),
+            reportWeeksBack = ReportReminder.weeksBack(instant.toLocalDateTime(TimeZone.currentSystemDefault())),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardState())
 
