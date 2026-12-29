@@ -1,0 +1,1097 @@
+{
+  "units": [
+    {
+      "number": 1,
+      "title": "Makkah childhood"
+    },
+    {
+      "number": 2,
+      "title": "Revelation"
+    },
+    {
+      "number": 3,
+      "title": "Early Muslims"
+    },
+    {
+      "number": 4,
+      "title": "Ta'if"
+    },
+    {
+      "number": 5,
+      "title": "Hijrah"
+    },
+    {
+      "number": 6,
+      "title": "Madinah"
+    },
+    {
+      "number": 7,
+      "title": "Battles and treaties"
+    },
+    {
+      "number": 8,
+      "title": "Final years"
+    }
+  ],
+  "lessons": [
+    {
+      "id": 1,
+      "unit": 1,
+      "order": 1,
+      "title": "The Year of the Elephant",
+      "story": [
+        "Long, long ago, before the Prophet Muhammad ﷺ was born, the city of Makkah sat quietly among dry, rocky mountains. In the middle of the city stood the Kaaba, the House of Allah. The Prophet Ibrahim and his son Ismail had built it many, many years before, so that people would worship Allah alone. Families from all over Arabia came to visit it.",
+        "Far away in the south, in the land of Yemen, there was a ruler named Abrahah. He built a huge, fancy church and wanted everyone to travel to his building instead of to the Kaaba. But the people kept going to Makkah. This made Abrahah very angry, and he decided to march to Makkah and knock the Kaaba down.",
+        "Abrahah gathered a big army. With them came elephants, enormous animals that the people of Arabia had hardly ever seen. Can you imagine how strange and powerful they looked, swaying along the desert road? The people of Makkah knew they could not fight such an army. So they left the city and went up into the mountains, and they asked Allah to protect His House.",
+        "When Abrahah’s army came close to Makkah, something surprising happened. The great elephant at the front would not walk towards the Kaaba. The soldiers pushed and pulled, but it simply knelt down and stayed still. When they turned it in another direction, it would walk, but never towards the House of Allah. Many years later, the Prophet ﷺ himself said that the One who held back the elephant was Allah.",
+        "Then Allah sent flocks of small birds across the sky. Each bird carried little stones of baked clay, and they dropped them on the army. Allah tells us about this in the Quran, in Surah Al-Fil. The army that came to harm the Kaaba was stopped completely, and they could not do what they had planned. The Kaaba stood safe, just as before.",
+        "The people of Makkah came down from the mountains and saw that their city and the Kaaba were safe. They never forgot it. They even called that year “the Year of the Elephant”. And in that very same year, something even more special happened in Makkah: a baby was born who would become the last Messenger of Allah, Muhammad ﷺ. We will hear about that in our next story.",
+        "What can we learn? Abrahah had elephants and soldiers, but Allah is stronger than anything. When we feel small or worried, we can remember the little birds. We can make du’a, do what is right, and trust that Allah takes care of what belongs to Him, and of us too."
+      ],
+      "questions": [
+        "Who tried to destroy the Kaaba, and what did the elephant do?",
+        "How do you think the people of Makkah felt when they saw the Kaaba was safe?",
+        "What can we do when we feel small or worried?"
+      ],
+      "activity": {
+        "label": "Draw it",
+        "text": "Draw the Kaaba with a flock of little birds flying in the sky above it. As you draw, talk together about how Allah protects His House."
+      },
+      "source": "Surah Al-Fil (105); Sahih al-Bukhari 2731; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 2,
+      "unit": 1,
+      "order": 2,
+      "title": "The birth of the Prophet ﷺ",
+      "story": [
+        "Do you remember the Year of the Elephant, when Allah protected the Kaaba? In that same year, in the month of Rabi al-Awwal, a very special baby was born in Makkah. His name was Muhammad ﷺ, and one day he would become the Messenger of Allah to the whole world.",
+        "His mother was a kind and gentle lady named Aminah. His father was named Abdullah. Abdullah was a young man from a respected family, the family of Banu Hashim. But something sad had happened before the baby was born. Abdullah had gone on a journey with a trading caravan, and on the way back he became ill in the city of Yathrib, which we now call Madinah. He passed away there, and he never got to hold his little son.",
+        "Can you imagine how Aminah felt, waiting for her baby without her husband beside her? She was sad, but she was also full of hope. And when the baby arrived, her heart was filled with love. The baby was born on a Monday. Many years later, when someone asked the Prophet ﷺ why he fasted on Mondays, he said, “That is the day I was born.” Isn’t it lovely that he thanked Allah for his birthday by fasting?",
+        "Aminah sent a message to the baby’s grandfather, Abdul Muttalib. He was one of the leaders of Makkah, and he looked after the Kaaba and the visitors who came to it. When he heard the news, he hurried to see his grandson. He was overjoyed. He carried the baby gently to the Kaaba, thanked Allah, and made du’a for him.",
+        "Then Abdul Muttalib chose a name for the baby: Muhammad ﷺ. It was not a common name in Makkah at that time. It means “the one who is praised”. And truly, today millions and millions of people all around the world praise him and send blessings upon him every day.",
+        "The baby Muhammad ﷺ did not have a father, but Allah had a plan for him. Allah surrounded him with people who loved him: his mother, his grandfather, his uncles and, soon, a new family in the desert. Allah was taking care of him from the very first day.",
+        "What can we learn? Every baby is a gift from Allah, and so are you! When it is your birthday, or any ordinary Monday, you can say “Alhamdulillah” for your life. And whenever we hear the name of the Prophet ﷺ, we can say “sallallahu alayhi wa sallam”, sending him our love and blessings."
+      ],
+      "questions": [
+        "What were the names of the Prophet’s ﷺ mother and grandfather?",
+        "How do you think Abdul Muttalib felt when he held his new grandson?",
+        "What can we say every time we hear the Prophet’s ﷺ name?"
+      ],
+      "activity": {
+        "label": "Thank-you card",
+        "text": "Make a family ‘Alhamdulillah’ card listing things you are thankful for about each person in your home. This week, practise saying “sallallahu alayhi wa sallam” whenever you hear the Prophet’s ﷺ name."
+      },
+      "source": "Sahih Muslim 1162; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 3,
+      "unit": 1,
+      "order": 3,
+      "title": "With Halimah in the desert",
+      "story": [
+        "In Makkah long ago, families had a special custom. They sent their little babies to live with families in the desert for a few years. The desert air was fresh and clean, and the children grew up strong. They also learned to speak beautiful, pure Arabic. Women from the desert tribes came to Makkah to find babies to look after.",
+        "One year, a group of women from the tribe of Banu Sa’d came to Makkah. Among them was a lady named Halimah. It had been a very hard year with little rain. Halimah’s donkey was thin and slow, and her old camel gave hardly any milk. Even her own baby cried at night because he was hungry.",
+        "The women looked for babies whose families could pay them well. When they heard that baby Muhammad ﷺ had no father, many of them passed him by. Halimah also found no other baby to take. She said to her husband, “I don’t want to go home with empty arms. I will take that orphan boy.” And so she picked up baby Muhammad ﷺ and held him close.",
+        "Then something wonderful happened. As soon as Halimah took him, there was blessing everywhere! She had enough milk for him and for her own baby, and both slept peacefully. Their old camel suddenly had plenty of milk. On the way home, Halimah’s slow donkey walked so fast that the other women called out, “Slow down! Isn’t this the same donkey you came on?” Can you imagine their surprised faces?",
+        "Back home in the desert, Halimah’s sheep came home full and with lots of milk, even though the land was dry. Halimah and her family knew that this blessing, this barakah, had come with the little boy they were caring for. They loved him dearly.",
+        "Little Muhammad ﷺ grew up healthy and strong in the open desert. He played with his foster brothers and sisters, saw the wide sky full of stars, and helped look after the lambs. When it was time to return him to his mother, Halimah asked if he could stay a little longer, because she loved him so much and felt the blessing he brought.",
+        "What can we learn? Halimah chose the baby that others did not want, and Allah filled her home with blessing. When we are kind to someone that others leave out, like a new child at school or someone sitting alone, Allah sees it, and He can bring barakah into our lives too."
+      ],
+      "questions": [
+        "Why did the other women not choose baby Muhammad ﷺ?",
+        "How do you think Halimah felt when her donkey started racing ahead?",
+        "Who could we be kind to this week, even if others leave them out?"
+      ],
+      "activity": {
+        "label": "Kindness quest",
+        "text": "This week, look for someone who is left out, at school, at the masjid or in the park, and invite them to join in. Share at dinner what happened."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 4,
+      "unit": 1,
+      "order": 4,
+      "title": "An orphan cared for",
+      "story": [
+        "When the Prophet Muhammad ﷺ was about six years old, he was back in Makkah with his mother, Aminah. One day she decided to take him on a journey to Yathrib, the city we now call Madinah. They went to visit his relatives there and the place where his father, Abdullah, was buried. A kind helper named Umm Ayman came with them to look after the little boy.",
+        "They stayed in Yathrib for a while, and then they set off home across the desert. But on the way, Aminah became very ill. At a place called Abwa, she passed away. Can you imagine how the little boy felt? He had never known his father, and now his mother was gone too. Umm Ayman held him close and brought him gently back to Makkah. She cared for him like a mother, and he loved and honoured her all his life.",
+        "In Makkah, his grandfather, Abdul Muttalib, took him into his home. Abdul Muttalib was old and greatly respected. He had a special place to sit in the shade beside the Kaaba, and nobody else sat there, not even his own sons. But little Muhammad ﷺ would come and sit right beside him! When the uncles tried to move him away, the grandfather said, “Leave him. This boy of mine will have a great future.” And he would stroke his back lovingly.",
+        "Sadly, when the Prophet ﷺ was eight years old, his grandfather also passed away. Before he died, Abdul Muttalib asked his son Abu Talib to look after the boy. Abu Talib was the brother of the Prophet’s ﷺ father. He was not rich, and he had many children, but he loved his nephew even more than his own sons. He kept him close, took him along on his journeys, and protected him for many, many years.",
+        "Allah reminds the Prophet ﷺ of this in the Quran, in Surah Ad-Duha: “Did He not find you an orphan and give you shelter?” Allah never left him alone. Each time someone was taken away, Allah sent another loving person to care for him.",
+        "Many years later, when he was a grown man, the Prophet ﷺ visited his mother’s grave, and he cried. He never forgot her love. And he always taught people to be especially kind and gentle to orphans, children who have lost a parent.",
+        "What can we learn? Allah is always looking after us, even when sad things happen. We can thank the people who care for us, like our parents, grandparents, aunties and uncles. And we can be gentle and generous to children who have lost a mum or dad, just as the Prophet ﷺ taught us."
+      ],
+      "questions": [
+        "Who looked after the Prophet ﷺ after his mother passed away?",
+        "How do you think he felt sitting next to his grandfather by the Kaaba?",
+        "How can we help or be kind to children who have lost a parent?"
+      ],
+      "activity": {
+        "label": "Kindness quest",
+        "text": "As a family, choose a way to help orphans this week, such as putting some pocket money into a charity box for an orphan appeal. Then each person thanks someone who cares for them."
+      },
+      "source": "Surah Ad-Duha (93:6); Sahih Muslim 976; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 5,
+      "unit": 1,
+      "order": 5,
+      "title": "Al-Amin, the trustworthy",
+      "story": [
+        "As the Prophet Muhammad ﷺ grew older, he wanted to help his uncle Abu Talib, who had a big family and not much money. So he found work. One of his first jobs was looking after sheep. He took the sheep of the people of Makkah out to the hills to find grass, and they paid him a little for it.",
+        "Can you imagine spending all day with a flock of sheep? A shepherd must be patient. He must watch carefully so that no lamb wanders off or gets hurt. He must be gentle with the weak ones and find water and food for them all. Later, the Prophet ﷺ told his companions that every prophet Allah sent had looked after sheep at some time. It was Allah’s way of teaching them patience and care, so that one day they could look after people.",
+        "When he was older, the Prophet ﷺ became a trader. Traders took goods like cloth and leather to sell in faraway markets, and brought back other things to sell in Makkah. Many traders in those days told little lies to sell more. They might hide a problem with something, or say it was better than it really was. But the Prophet ﷺ never did that. He told the truth about everything he sold. He kept his promises, and he always paid back exactly what he owed.",
+        "People noticed. They began to call him by a special name: Al-Amin. It means “the trustworthy one”, someone you can trust completely. If people in Makkah needed someone to look after their money or their precious things while they travelled, they would leave them with Al-Amin. They knew everything would be safe and returned just as it was.",
+        "He was also known as As-Sadiq, “the truthful one”. Even people who did not agree with him later on still trusted him with their belongings. That is how honest he was, all his life.",
+        "Think about it: he was not famous yet, and he was not a king. He was a young man doing ordinary jobs, looking after sheep and selling in the market. Yet the whole city knew him for his honesty. His good character shone through in small, everyday things.",
+        "What can we learn? We can be like Al-Amin in our own lives. We can tell the truth even when it is hard. We can return things we borrow, look after things that belong to others, and keep our promises. Then people will trust us too, and Allah loves those who are honest."
+      ],
+      "questions": [
+        "What does “Al-Amin” mean?",
+        "How do you think people felt when they left their precious things with him?",
+        "What is one promise you can keep this week?"
+      ],
+      "activity": {
+        "label": "Trust jar",
+        "text": "Make a family ‘trust jar’. Each time someone tells the truth when it is hard, returns something borrowed, or keeps a promise this week, add a button or bead, and celebrate together when it fills up."
+      },
+      "source": "Sahih al-Bukhari 2262; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 6,
+      "unit": 1,
+      "order": 6,
+      "title": "Marriage to Khadijah",
+      "story": [
+        "In Makkah there lived a wonderful lady named Khadijah. She came from a noble family and she was a successful businesswoman. She sent caravans of camels loaded with goods to faraway markets, and she hired men to trade for her. She was wise, generous and well respected by everyone in Makkah.",
+        "Khadijah heard about a young man whom everyone called Al-Amin, the trustworthy one. That was the Prophet Muhammad ﷺ. She thought, “That is just the person I need to look after my goods.” So she asked him to take her goods to the markets of Sham, the land we now call Syria, and she offered to pay him more than she usually paid. She also sent her servant, Maysarah, to travel with him.",
+        "Can you imagine the long journey? Days and days of riding camels across the desert, camping under the stars, and then arriving at the busy markets full of noise and colour. The Prophet ﷺ traded honestly and carefully, and Allah blessed the trade. When they came back, Khadijah had made more profit than ever before.",
+        "But Maysarah had something even more important to tell her. He told Khadijah all about the young man’s beautiful character: how honest he was, how kind and polite, and how he never cheated anyone. Khadijah listened carefully. She was amazed by what she heard.",
+        "Khadijah had been married before, and her husband had passed away. Many important men of Makkah had wanted to marry her, but she had said no. Now she thought that this honest, gentle young man would make the best husband. So she sent a friend to ask him, very politely, whether he would like to marry her. The Prophet ﷺ agreed, and his uncles went to her family to arrange the marriage. The Prophet ﷺ was twenty-five years old, and Khadijah was older than him.",
+        "Their marriage was full of love, respect and kindness. Allah blessed them with children, including four daughters: Zainab, Ruqayyah, Umm Kulthum and Fatimah. Khadijah was a true friend to the Prophet ﷺ. She supported him in everything, and later she would be the very first person to believe in his message. Even many years after she passed away, he still spoke about her with great love.",
+        "What can we learn? Khadijah chose the Prophet ﷺ because of his good character, not because of money. Good character is the most beautiful thing a person can have. And in our families, we can be like them: kind, respectful and supportive of one another."
+      ],
+      "questions": [
+        "Why did Khadijah ask the Prophet ﷺ to trade for her?",
+        "What did Maysarah tell Khadijah, and how do you think she felt?",
+        "How can we show kindness and support to our family this week?"
+      ],
+      "activity": {
+        "label": "Act it out",
+        "text": "Act out the story: one person is Khadijah, one is Maysarah coming home from the journey, describing the honest young man. Then each family member says one kind thing about another."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 7,
+      "unit": 1,
+      "order": 7,
+      "title": "Rebuilding the Kaaba and the Black Stone",
+      "story": [
+        "When the Prophet Muhammad ﷺ was thirty-five years old, the Kaaba was old and weak. Heavy rains and floods had damaged its walls. The leaders of Makkah decided to take it down carefully and build it again, stronger than before. They agreed to use only money that had been earned honestly, from good and clean ways.",
+        "All the tribes of Makkah helped. Men carried heavy stones from the mountains, and the Prophet ﷺ worked alongside them, lifting and carrying stones too. Can you imagine everyone working together, passing stones from hand to hand, building the House of Allah? The honest money was not quite enough, so they built a slightly smaller Kaaba and marked the rest of the space with a low, curved wall.",
+        "Then came the most special moment. In one corner of the Kaaba there is a stone called the Black Stone, Al-Hajar Al-Aswad. It was time to put it back into its place. But every tribe wanted the honour of lifting it! “We should do it!” said one. “No, we should!” said another. They began to argue loudly. The argument grew bigger and bigger, and some were even ready to fight.",
+        "For several days they could not agree. Then a wise old man had an idea. He said, “Let the first person who walks through the gate of the Masjid tomorrow decide for us.” Everyone agreed and waited to see who would come.",
+        "The next morning, the first person to walk in was the Prophet Muhammad ﷺ! When they saw him, everyone cheered, “It is Al-Amin! We are happy for him to decide!” They all trusted him.",
+        "The Prophet ﷺ listened, and then he had a clever, fair idea. He asked for a large cloth and spread it on the ground. He placed the Black Stone in the middle with his own hands. Then he asked a leader from each tribe to hold an edge of the cloth. Together, they all lifted it up to the corner of the Kaaba. Then the Prophet ﷺ took the stone and set it in its place. Every tribe shared the honour, and nobody had to fight. Everyone went home happy.",
+        "What can we learn? When people argue, we can look for a fair way that lets everyone share. Next time you and your brother or sister both want the same thing, can you think of a solution like the Prophet’s ﷺ cloth, where everyone gets a turn and everyone feels included?"
+      ],
+      "questions": [
+        "How did the Prophet ﷺ solve the argument about the Black Stone?",
+        "How do you think the tribes felt when they all lifted the cloth together?",
+        "What fair solution could we use next time we argue over something?"
+      ],
+      "activity": {
+        "label": "Act it out",
+        "text": "Spread a blanket on the floor with a cushion in the middle as the Black Stone. Each family member holds one edge and lifts it together, then talk about a fair way to settle your next family disagreement."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 8,
+      "unit": 2,
+      "order": 8,
+      "title": "The cave of Hira",
+      "story": [
+        "As the Prophet Muhammad ﷺ grew older, he became more and more thoughtful. He saw the people of Makkah bowing down to idols made of stone and wood, idols that could not see, hear or help anyone. He saw some people being unkind to the poor and the weak. This made him sad, and he wanted to be close to the One who truly created everything.",
+        "Near Makkah there is a mountain called Jabal An-Nur, the Mountain of Light. High up near the top there is a small cave called Hira. The Prophet ﷺ loved to go there to be alone and quiet. He would take some food and water and stay for several nights, thinking and worshipping Allah. Then he would come home to Khadijah, take more food, and go back again.",
+        "Can you imagine sitting in that little cave? From its opening you can look out over the mountains. At night the sky is full of stars, and everything is so still. It was the perfect place to think about Allah, who made the sky, the mountains and every living thing.",
+        "Before this time, the Prophet ﷺ had started to see true dreams in his sleep. Whatever he dreamed would come true, as clear as the morning light. Allah was slowly preparing him for something very important.",
+        "When the Prophet ﷺ was forty years old, in the blessed month of Ramadan, he was in the cave of Hira when the angel Jibreel came to him. The angel said, “Read!” The Prophet ﷺ replied, “I am not one who can read.” The angel held him tightly and said again, “Read!” This happened three times. Then the angel recited the very first words of the Quran ever revealed:",
+        "“Read in the name of your Lord who created. He created man from a clinging clot. Read, and your Lord is the Most Generous, who taught by the pen, taught man what he did not know.” These are the first verses of Surah Al-Alaq.",
+        "From that moment, Muhammad ﷺ was the Messenger of Allah. The very first word Allah sent was “Read!” Isn’t that amazing? Allah chose to begin the Quran with reading, learning and the pen.",
+        "What can we learn? Allah loves learning. The first word of the Quran tells us to read, and to read in the name of Allah. Each time we open a book, learn a new verse, or practise our letters, we are following that first command. We can begin with “Bismillah” and ask Allah to teach us."
+      ],
+      "questions": [
+        "What was the very first word the angel Jibreel said to the Prophet ﷺ?",
+        "How do you think it felt to sit quietly in the cave of Hira at night?",
+        "What can we start reading or learning this week, beginning with Bismillah?"
+      ],
+      "activity": {
+        "label": "Draw it",
+        "text": "Draw a mountain with a small cave near the top and a sky full of stars. Write the word “Read!” (or “Iqra”) above it, and choose a book or a short surah to learn together this week."
+      },
+      "source": "Sahih al-Bukhari 3; Surah Al-Alaq (96:1-5); Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 9,
+      "unit": 2,
+      "order": 9,
+      "title": "Khadijah comforts him and Waraqah’s words",
+      "story": [
+        "After the angel Jibreel came to him in the cave of Hira, the Prophet Muhammad ﷺ hurried home. Something enormous had happened, and his heart was beating fast. He did not yet fully understand it. When he reached home, he said to his wife Khadijah, “Cover me! Cover me!” She wrapped him gently in a blanket and stayed beside him until he felt calm again.",
+        "Then he told her everything that had happened, and he said, “I was afraid for myself.” Can you imagine how much he needed a loving, calm voice at that moment? Khadijah gave him exactly that. She said, “Never! By Allah, Allah will never let you down. You are good to your relatives. You help those who are weak. You give to people who have nothing. You welcome guests, and you help people when troubles come to them.”",
+        "Isn’t that beautiful? Khadijah reminded him of all the good he did every day. She knew that Allah would not abandon someone with such a kind heart. Her words were like a warm hug.",
+        "Then Khadijah had an idea. She had a cousin named Waraqah ibn Nawfal. He was an old man who had become a Christian before Islam and had studied the earlier holy books. He knew about the prophets who had come before. He was very old by then and could no longer see. Khadijah took the Prophet ﷺ to visit him.",
+        "Khadijah said, “My cousin, listen to what your nephew has to say.” The Prophet ﷺ told Waraqah everything he had seen and heard. Waraqah listened carefully. Then he said that this was the same angel whom Allah had sent to the Prophet Musa. He understood that Muhammad ﷺ had been chosen as a prophet.",
+        "Waraqah also said something serious. He wished he were young and strong, so that he could help the Prophet ﷺ when his own people would drive him out. The Prophet ﷺ was surprised and asked, “Will they really drive me out?” Waraqah said yes: every man who came with a message like this had faced people who opposed him. But he promised that if he lived to see that day, he would support him with all his strength.",
+        "What can we learn? When someone we love is worried or upset, we can be like Khadijah. We can stay close, speak gently, and remind them of the good in them and of Allah’s care. Kind words at the right moment can make someone feel safe again."
+      ],
+      "questions": [
+        "What did Khadijah do when the Prophet ﷺ came home?",
+        "How do you think her kind words made him feel?",
+        "How can we comfort someone in our family when they are upset?"
+      ],
+      "activity": {
+        "label": "Kind words",
+        "text": "Each family member writes or says a ‘Khadijah message’ for someone else in the family, naming the good things that person does. Keep them somewhere you can read them on a hard day."
+      },
+      "source": "Sahih al-Bukhari 3; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 10,
+      "unit": 2,
+      "order": 10,
+      "title": "The first Muslims",
+      "story": [
+        "After the first revelation, Allah commanded the Prophet Muhammad ﷺ to call people to worship Allah alone. He began with the people closest to him, the ones who knew him best. Can you guess who the very first person to believe in him was? It was his wife, Khadijah! She had seen his honesty and kindness every day, and she believed in him straight away.",
+        "Living in the Prophet’s ﷺ home was his young cousin, Ali ibn Abi Talib, the son of his uncle Abu Talib. Ali was only a boy, about ten years old. The Prophet ﷺ had taken him into his home to help Abu Talib, who had many children to feed. Ali was the first child to accept Islam.",
+        "Also in the house was Zayd ibn Harithah. Zayd had once been a servant. The Prophet ﷺ had freed him and loved him like a son. Zayd loved the Prophet ﷺ so much that when his own father came to take him home, Zayd chose to stay with him. Zayd also believed straight away.",
+        "Outside his home, the Prophet’s ﷺ closest friend was Abu Bakr. He was a kind, gentle and honest merchant, well liked by everyone in Makkah. When the Prophet ﷺ told him about Islam, Abu Bakr believed without hesitating. He knew his friend had never told a lie.",
+        "Abu Bakr did not keep this good news to himself. He went to his friends and spoke to them about Islam. Because of him, several wonderful people became Muslim: Uthman ibn Affan, Az-Zubayr ibn Al-Awwam, Abdur-Rahman ibn Awf, Sa’d ibn Abi Waqqas and Talhah ibn Ubaydillah. Can you imagine how happy Abu Bakr felt each time one of his friends said yes?",
+        "Some of the earliest Muslims were poor or enslaved, like Bilal. The early Muslims were a very small group. One companion later remembered that at the beginning, there were only a handful of people with the Prophet ﷺ, including Abu Bakr. But this small group was full of faith, love and courage. They were like the first little seeds of a great garden that would one day spread across the whole world.",
+        "What can we learn? The first Muslims were the people who knew the Prophet ﷺ best, because his good character showed at home every day. Our best da’wah, our best way of inviting others to Islam, is our good behaviour. And like Abu Bakr, we can share good things with our friends, kindly and gently."
+      ],
+      "questions": [
+        "Who was the very first person to believe in the Prophet ﷺ?",
+        "How do you think Abu Bakr felt when his friends accepted Islam?",
+        "What good thing can we share with a friend this week?"
+      ],
+      "activity": {
+        "label": "Seed garden",
+        "text": "Plant a few seeds in a pot together and name each sprout after one of the first Muslims. As they grow, remember how a small group grew into millions of believers."
+      },
+      "source": "Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 11,
+      "unit": 2,
+      "order": 11,
+      "title": "Calling in secret and Dar al-Arqam",
+      "story": [
+        "At first, the Prophet Muhammad ﷺ did not tell everyone in Makkah about Islam. Many people in Makkah loved their idols and would be angry if they heard that someone was saying, “Worship Allah alone.” So, for about three years, the Prophet ﷺ invited people quietly, one by one, choosing people he trusted.",
+        "Can you imagine keeping something so precious, but having to be careful about who you told? The early Muslims had to be wise. When they wanted to pray, they sometimes went out to quiet valleys outside the city, where no one would see them and bother them.",
+        "But they needed a safe place where they could all meet, learn and pray together. One of the young Muslims was a man named Al-Arqam ibn Abi Al-Arqam. He had a house close to the hill of Safa, near the Kaaba. He opened his home to the Prophet ﷺ and the Muslims. This house became known as Dar al-Arqam, the House of Al-Arqam.",
+        "In Dar al-Arqam, the Muslims would gather quietly around the Prophet ﷺ. He would recite to them the new verses of the Quran that Allah had sent. He taught them how to pray, how to be kind and honest, and how to love Allah more than anything else. It was like a little school, the very first school of Islam!",
+        "Think about who sat in that house: young people, older people, rich and poor, free men and those who had been enslaved. In Dar al-Arqam, they were all brothers and sisters. Nobody was better than anyone else, except by their good deeds and their love of Allah. For many of them, it was the first time they had been treated with such respect.",
+        "New Muslims came to Dar al-Arqam to meet the Prophet ﷺ and learn about Islam. Slowly, quietly, the little group grew bigger. Even though they had to be careful, their hearts were full of peace, because they had found the truth.",
+        "What can we learn? Al-Arqam opened his home to help people learn about Allah. Our homes can be little Dar al-Arqams too! When we pray together, read Quran together, and learn about the Prophet ﷺ together, just like we are doing right now, our home becomes a place of light, learning and love."
+      ],
+      "questions": [
+        "Why did the Prophet ﷺ invite people quietly at first?",
+        "How do you think the early Muslims felt when they met together in Dar al-Arqam?",
+        "How can we make our home a place of learning and prayer?"
+      ],
+      "activity": {
+        "label": "Home circle",
+        "text": "Choose one evening this week for a family ‘Dar al-Arqam’ circle: sit together, recite a short surah, and share one thing each person has learned about Islam."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 12,
+      "unit": 2,
+      "order": 12,
+      "title": "The call from Mount Safa",
+      "story": [
+        "After about three years of inviting people quietly, Allah sent a new command to the Prophet Muhammad ﷺ. In Surah Ash-Shu’ara, Allah told him, “And warn your closest relatives.” It was time to call people openly.",
+        "So one morning, the Prophet ﷺ climbed up the small hill of Safa, right next to the Kaaba. In those days, when there was urgent news, someone would stand on a high place and call out loudly. The Prophet ﷺ called out to the tribes of Quraysh, one family after another, by name. People came hurrying from all over Makkah to hear what the important news was. Those who could not come sent someone to listen for them.",
+        "Can you imagine the crowd gathering at the foot of the hill, looking up and waiting? When they had gathered, the Prophet ﷺ asked them a question: “If I told you that there was an army in the valley behind this hill, about to attack you, would you believe me?”",
+        "They all answered, “Yes! We have never known you to tell a lie.” Everyone knew he was Al-Amin, the truthful and trustworthy one.",
+        "Then the Prophet ﷺ said, “Then I am a warner to you.” He told them, clearly and kindly, that he was the Messenger of Allah. He invited them to worship Allah alone and to leave the idols that could not help them. He wanted them to be safe and successful in this life and in the next.",
+        "But not everyone was happy. His own uncle, Abu Lahab, shouted angrily at him in front of everyone: “May you perish! Is this why you gathered us?” Then the crowd went away. How sad it must have been for the Prophet ﷺ to be treated like that by his own family. But Allah defended His Messenger. He revealed Surah Al-Masad, which tells us that it was Abu Lahab who lost out, not the Prophet ﷺ.",
+        "The Prophet ﷺ did not give up. He continued to call people to Allah with patience and kindness, year after year, even when people laughed at him or were unkind.",
+        "What can we learn? Because the Prophet ﷺ had always been honest, everyone agreed he never lied. Being truthful every day makes our words strong. And when we try to do what is right and someone is unkind, we can stay patient and gentle, keep going, and trust that Allah is with us."
+      ],
+      "questions": [
+        "What question did the Prophet ﷺ ask the people from Mount Safa?",
+        "How do you think he felt when his own uncle shouted at him?",
+        "How can we stay patient and kind when someone is unkind to us?"
+      ],
+      "activity": {
+        "label": "Act it out",
+        "text": "Stand on a step as Mount Safa and take turns being the Prophet’s ﷺ messenger calling the family together, then remind everyone why being truthful makes our words trusted. Talk about one way to stay calm when someone is unkind."
+      },
+      "source": "Sahih al-Bukhari 4770; Surah Ash-Shu’ara (26:214); Surah Al-Masad (111); Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 13,
+      "unit": 3,
+      "order": 13,
+      "title": "Bilal's patience",
+      "story": [
+        "Long ago in Makkah, there lived a man named Bilal. Bilal’s family came from Abyssinia, a land in Africa, and he was a slave. That means he belonged to another man, a rich and proud leader called Umayyah ibn Khalaf. Bilal had to work hard all day, and he was not free to go where he wanted.",
+        "One day, Bilal heard about the message of Prophet Muhammad ﷺ. The Prophet ﷺ taught that there is only one God, Allah, and that every person is equal in front of Him. It does not matter if you are rich or poor, or what colour your skin is. What matters is your heart and your good deeds. Can you imagine how Bilal felt when he heard this? His heart filled with light, and he became a Muslim.",
+        "But when Umayyah found out, he was very angry. He wanted Bilal to leave Islam and go back to worshipping idols. So he treated Bilal very unkindly. He took him out into the hot desert under the burning sun and hurt him, again and again. He told Bilal, “Give up your faith in Allah and this will stop.”",
+        "Bilal was in pain, but his heart was strong. He said just one word, over and over: “Ahad, Ahad.” It means “One, One.” Bilal was saying, “Allah is One. I will never worship anyone except Him.” No matter what Umayyah did, Bilal kept saying, “Ahad, Ahad.”",
+        "Abu Bakr, the kind friend of the Prophet ﷺ, saw what was happening to Bilal. His heart was sad, and he wanted to help. So Abu Bakr paid Umayyah and bought Bilal, and then he set him free. Now Bilal could worship Allah in peace. Later, Umar ibn al-Khattab would say that Abu Bakr was their master, and he had freed their master, meaning Bilal. That is how much the Muslims loved and respected him.",
+        "Do you know what happened to Bilal later? He became very close to the Prophet ﷺ. Bilal had a beautiful, strong voice, and he was chosen to call the adhan, inviting people to come and pray. The man who was once treated so badly became one of the most honoured people in Islam. Allah raised him up because of his patience and faith.",
+        "So the next time you hear the adhan, you can remember Bilal. And when something feels hard, or when someone teases you for doing the right thing, you can be like Bilal. Stay calm, stay patient, and keep your heart close to Allah. Just like Bilal, you can say in your heart, “Allah is One, and He is with me.”"
+      ],
+      "questions": [
+        "What word did Bilal keep saying, and what does it mean?",
+        "How do you think Bilal felt when Abu Bakr set him free?",
+        "What can we do when it is hard to do the right thing?"
+      ],
+      "activity": {
+        "label": "Little Bilal",
+        "text": "At the next prayer time, let your child softly call out “Allahu Akbar” like Bilal did, then pray together. Afterwards, talk about why Bilal was chosen to call the adhan."
+      },
+      "source": "Ar-Raheeq Al-Makhtum; Sahih al-Bukhari 3754",
+      "reviewed": false
+    },
+    {
+      "id": 14,
+      "unit": 3,
+      "order": 14,
+      "title": "The family of Yasir",
+      "story": [
+        "Today’s story is about a whole family who loved Allah: a father named Yasir, a mother named Sumayyah, and their son Ammar. They lived in Makkah. They were poor and did not have powerful relatives to protect them. When they heard the message of Prophet Muhammad ﷺ, they believed in Allah together, as a family. They were among the very first Muslims.",
+        "Some of the leaders of Makkah did not like this at all. One of the angriest was a man called Abu Jahl. Because Yasir’s family had no one strong to protect them, these leaders thought they could make them give up Islam. They took the family out into the hot sun of Makkah and treated them very unkindly. They hurt them and tried to frighten them, hoping they would say that the idols were better than Allah.",
+        "Can you imagine how hard that was? But Yasir, Sumayyah and Ammar held on to their faith. Their bodies were tired, but their hearts were full of love for Allah.",
+        "One day, the Prophet ﷺ passed by and saw them. His heart was very sad for them, because he loved them so much. He wanted to give them hope, so he said gentle words: “Be patient, O family of Yasir, for your promised meeting place is Paradise.” Imagine hearing that from the Prophet ﷺ himself! It was like a warm light in a dark time. It reminded them that this world is short, and that Allah has prepared something wonderful for those who are patient.",
+        "Sumayyah was very brave. She did not give up her faith, even when it cost her life. She became the first person ever to give her life for Islam. Muslims everywhere remember her with love and honour, and we make du’a for her. Her husband Yasir also passed away for the sake of Allah, and they went to meet their Lord, just as the Prophet ﷺ had promised them.",
+        "Their son Ammar lived on. He grew up to be a great companion of the Prophet ﷺ. When the Muslims later built the Prophet’s ﷺ masjid in Madinah, Ammar carried bricks with great energy. He spent his whole life serving Allah.",
+        "This story teaches us that families can help each other to be strong. Yasir, Sumayyah and Ammar held on to Allah together. In our family, we can help each other too: reminding one another to pray, being patient when things are hard, and saying kind words like the Prophet ﷺ did. A gentle word of hope can make someone’s heart much stronger."
+      ],
+      "questions": [
+        "What did the Prophet ﷺ tell the family of Yasir?",
+        "How do you think they felt when they heard his words?",
+        "How can our family help each other stay close to Allah?"
+      ],
+      "activity": {
+        "label": "Hope notes",
+        "text": "Each family member writes or draws a short note of hope for someone else in the family, like “Be patient, Allah is with you.” Hide the notes under pillows to be found at bedtime."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 15,
+      "unit": 3,
+      "order": 15,
+      "title": "Hijrah to Abyssinia and the just king An-Najashi",
+      "story": [
+        "As more people became Muslim in Makkah, some of the leaders became more and more unkind. Life was very hard for the believers. The Prophet ﷺ cared deeply about his companions, and he looked for a safe place for them. He told them about a land across the sea called Abyssinia, where there was a Christian king who was just and fair. His title was An-Najashi.",
+        "So a small group of Muslims set off quietly, and later a bigger group followed. Among them were Uthman ibn Affan and his wife Ruqayyah, the daughter of the Prophet ﷺ, and Ja’far ibn Abi Talib, the Prophet’s ﷺ cousin. They crossed the Red Sea by boat. Can you imagine leaving your home and everything you know, just so you can worship Allah in peace? This journey was a hijrah, which means moving for the sake of Allah.",
+        "In Abyssinia, the Muslims were safe at last. But the leaders of Makkah were not happy. They sent two clever men with lots of fine gifts for the king. The men said to An-Najashi, “These people have left the religion of their fathers. Send them back to us!”",
+        "But An-Najashi was a fair king. He would not hand them over until he heard from them himself. So he called the Muslims to his court. Ja’far stood up to speak for them. Calmly, he explained how they used to worship idols and treat people badly, until Allah sent them a Messenger ﷺ who taught them to worship Allah alone, to tell the truth, to be kind to relatives and neighbours, and to pray and give charity.",
+        "The king asked if they had anything that came from Allah. Ja’far recited the beginning of Surah Maryam, about Maryam and the birth of Prophet Isa. As An-Najashi listened, he cried so much that his beard became wet, and the bishops around him cried too. He said that this message and the message of Isa came from the same source of light. Then he gave the Makkan men their gifts back. The Muslims could stay safely in his land.",
+        "Years later, when An-Najashi passed away, the Prophet ﷺ told his companions the news and prayed the funeral prayer for him, because An-Najashi had believed and had protected the Muslims.",
+        "This story teaches us two beautiful things. First, being fair is very important, like An-Najashi, who listened to both sides before deciding. Second, speaking calmly and truthfully, like Ja’far, can open people’s hearts. When there is a disagreement at home or at school, we can try to listen to everyone first, and then speak the truth gently."
+      ],
+      "questions": [
+        "Which surah did Ja’far recite to the king?",
+        "How do you think the Muslims felt when the king said they could stay?",
+        "How can we be fair when two people disagree?"
+      ],
+      "activity": {
+        "label": "Act it out",
+        "text": "Act out the king’s court: one person is An-Najashi, one is Ja’far, and others are the visitors from Makkah. Practise how Ja’far spoke calmly and how the king listened to both sides before deciding."
+      },
+      "source": "Musnad Ahmad (narration of Umm Salamah); Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 16,
+      "unit": 3,
+      "order": 16,
+      "title": "Hamzah and Umar accept Islam",
+      "story": [
+        "In the early days of Islam, the Muslims in Makkah were few, and many of them were weak and poor. The Prophet ﷺ was patient, and he made du’a to Allah to make Islam strong. Allah answered in a wonderful way, by guiding two of the strongest men in Makkah.",
+        "The first was Hamzah ibn Abdul-Muttalib, the Prophet’s ﷺ uncle. Hamzah was brave and strong, and he loved hunting. One day, Abu Jahl spoke very rudely to the Prophet ﷺ and insulted him. The Prophet ﷺ did not answer back; he stayed calm. When Hamzah came home from hunting with his bow on his shoulder, a woman who had seen everything told him what had happened.",
+        "Hamzah became very upset. He went straight to Abu Jahl, who was sitting with the leaders near the Ka’bah, and stood up firmly for his nephew in front of everyone. He said, “Will you insult him when I follow his religion too?” Then Allah opened Hamzah’s heart fully to Islam, and he became a true believer. The Muslims were so happy. The Prophet ﷺ now had a brave uncle standing beside him, who would later be called “the Lion of Allah.”",
+        "The second man was Umar ibn al-Khattab. At first, Umar was very strict against Islam. But the Prophet ﷺ made a special du’a: “O Allah, make Islam strong through the one of these two men who is more beloved to You: Abu Jahl or Umar ibn al-Khattab.” Can you guess which one Allah chose?",
+        "Allah answered that du’a. Not long after Hamzah, Umar came to the house where the Prophet ﷺ was sitting with his companions. The companions were worried at first, because Umar had been so hard on the Muslims. But Umar had not come to fight. He had come to say that he believed in Allah and His Messenger ﷺ. The Muslims were so happy that they called out “Allahu Akbar!”",
+        "After Umar became Muslim, things changed. Before, the Muslims had prayed in secret. Now they could pray openly at the Ka’bah. The companion Abdullah ibn Mas’ud said, “We have been strong ever since Umar accepted Islam.”",
+        "This story shows us that Allah can change any heart. Umar was once against Islam, and he became one of its greatest heroes. So we should never give up on anyone, and we should keep making du’a for people. Who would you like to make du’a for today, asking Allah to guide them and fill their heart with goodness?"
+      ],
+      "questions": [
+        "Who were the two strong men who became Muslim?",
+        "How do you think the Muslims felt when Umar joined them?",
+        "Who can we make du’a for today?"
+      ],
+      "activity": {
+        "label": "Du'a circle",
+        "text": "Sit together in a circle and let each person name someone they would like to make du’a for. Then make a short du’a together, asking Allah to guide them and fill their hearts with goodness."
+      },
+      "source": "Jami' at-Tirmidhi 3681; Sahih al-Bukhari 3684; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 17,
+      "unit": 3,
+      "order": 17,
+      "title": "The years of the boycott",
+      "story": [
+        "Even after Hamzah and Umar became Muslim, the leaders of Makkah still did not want the Prophet ﷺ to share his message. They tried many things to stop him. Then they came up with a new plan. It was a very unkind plan, and it was called a boycott.",
+        "The leaders wrote an agreement and hung it inside the Ka’bah. It said that no one in Makkah should buy from, sell to, marry, or make friends with the Prophet’s ﷺ family, the Banu Hashim and the Banu Muttalib, until they handed the Prophet ﷺ over. But his family stood by him, even those who were not Muslim, like his uncle Abu Talib. So the whole family had to move into a small valley near the town, called the valley of Abu Talib.",
+        "Can you imagine living in a valley for three whole years? There were no shops and very little food. The children were often hungry, and sometimes the families had only leaves to eat. People outside the valley could hear the children crying from hunger. It was a very hard time. But the Prophet ﷺ, his wife Khadijah and the believers stayed patient. They kept praying, kept trusting Allah, and kept sharing whatever little they had.",
+        "Not everyone in Makkah agreed with the boycott. Some kind people felt sorry for the families in the valley. A few of them, like Hakim ibn Hizam, the nephew of Khadijah, and a man named Hisham ibn Amr, secretly sent food into the valley at night. Even in hard times, there are always good people who choose to help.",
+        "After about three years, some men of Makkah decided the boycott was wrong and must end. At the same time, Allah told the Prophet ﷺ something amazing: termites had eaten the agreement hanging in the Ka’bah! Only the words “In Your name, O Allah” were left. Abu Talib told the leaders, and when they went to check, they found it was true, just as the Prophet ﷺ had said. The agreement was torn up, the boycott came to an end, and the families could come home.",
+        "Think about how the Prophet ﷺ behaved during those years. He did not complain or give up. He kept caring for the people around him, and he trusted that Allah would make a way out. And Allah did.",
+        "This story teaches us about patience and sharing. When the families had very little, they still shared. And the people who sent food in secret showed that kindness can be brave. This week, think about someone who might need help, maybe a friend who forgot their lunch or a neighbour who is alone. You can be like the kind people who sent food to the valley."
+      ],
+      "questions": [
+        "Where did the Prophet’s ﷺ family have to live during the boycott?",
+        "How do you think the children in the valley felt?",
+        "Who could we share food or kindness with this week?"
+      ],
+      "activity": {
+        "label": "Kindness quest",
+        "text": "This week, pack an extra snack or make a small food parcel together and give it to someone who might need it, like a neighbour, a friend, or a local food bank."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 18,
+      "unit": 3,
+      "order": 18,
+      "title": "The Year of Sorrow",
+      "story": [
+        "Soon after the boycott ended, the Prophet ﷺ had a very sad year. It was so sad that it became known as the Year of Sorrow. In this year, two of the people he loved most in the whole world passed away.",
+        "The first was his uncle Abu Talib. Abu Talib had looked after Muhammad ﷺ since he was a little boy. When the Prophet ﷺ began to share Islam, Abu Talib protected him from the angry leaders of Makkah, even though Abu Talib did not become Muslim himself. He stayed with him through the hard years of the boycott. By then Abu Talib was old and weak, and he became very ill and passed away. The Prophet ﷺ was very sad, because he loved his uncle and had always hoped he would believe in Allah.",
+        "Not long after that, the Prophet’s ﷺ dear wife Khadijah also passed away. Khadijah was the very first person to believe in the Prophet’s ﷺ message. When he came home from the cave of Hira, shaken after meeting the angel Jibreel, it was Khadijah who comforted him and reminded him how good and kind he was. She used her wealth to help the Muslims, and she stayed patient through the long boycott. She was his closest friend and his biggest supporter.",
+        "Can you imagine losing two people you love so much in one year? The Prophet ﷺ felt deep sadness. But he did not lose hope, and he did not stop trusting Allah. He was patient, and he kept going with his mission.",
+        "The Prophet ﷺ never forgot Khadijah. Many years later, he still spoke about her with love, and he would send gifts to her old friends. Allah honoured Khadijah too. The angel Jibreel once told the Prophet ﷺ to give Khadijah greetings of peace from her Lord, and good news of a beautiful house in Paradise, a peaceful place with no noise and no tiredness.",
+        "Sometimes we feel sad too. Maybe a grandparent has passed away, or a friend has moved far away. It is okay to feel sad and even to cry. The Prophet ﷺ felt sad, and that is part of having a loving heart. But like him, we can turn to Allah, make du’a, and remember that Allah is always with us.",
+        "We can also keep the love for people we have lost alive. We can make du’a for them, speak about them kindly, and do good things they would be proud of, just as the Prophet ﷺ kept honouring Khadijah all his life."
+      ],
+      "questions": [
+        "Which two people did the Prophet ﷺ lose in the Year of Sorrow?",
+        "How do you feel when you miss someone you love?",
+        "What can we do for people we love who have passed away?"
+      ],
+      "activity": {
+        "label": "Love jar",
+        "text": "Together, write the names of loved ones who have passed away, or who live far away, on small pieces of paper and put them in a jar. Each night this week, pick one name and make a du’a for that person."
+      },
+      "source": "Sahih al-Bukhari 3820; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 19,
+      "unit": 4,
+      "order": 19,
+      "title": "The journey to Ta'if",
+      "story": [
+        "After the Year of Sorrow, life in Makkah became even harder for the Prophet ﷺ. Without his uncle Abu Talib to protect him, the leaders of Makkah became more unkind than before. So the Prophet ﷺ hoped that the people of another town might listen to the message of Allah.",
+        "He decided to go to Ta’if, a town in the mountains, a long walk from Makkah. Ta’if was green and cool, with gardens full of fruit. The Prophet ﷺ walked there with his helper Zaid ibn Harithah, whom he loved like a son. Can you imagine walking along rocky mountain paths for days, hoping to share something good with people?",
+        "When he arrived, the Prophet ﷺ went to the leaders of Ta’if. He spoke to them kindly and invited them to worship Allah alone. But they would not listen. They answered him rudely and told him to leave. The Prophet ﷺ stayed in Ta’if for some days, speaking to people, but no one accepted his message.",
+        "Then, as he was leaving, the leaders told some people of the town to chase him away. They shouted at him and threw stones. The Prophet ﷺ was hurt, and Zaid tried his very best to protect him. Years later, the Prophet ﷺ told his wife Aisha that this was one of the hardest days he had ever faced.",
+        "Sad and tired, the Prophet ﷺ walked on. When he looked up, he saw a cloud giving him shade. In it was the angel Jibreel, who told him that Allah had heard what the people had said. With Jibreel was the angel in charge of the mountains, who said that, if the Prophet ﷺ wished, he would bring the mountains down upon those people.",
+        "What do you think the Prophet ﷺ said? He could have said yes. But his heart was full of mercy. He said no, and explained, “I hope that Allah will bring from their children people who will worship Allah alone and not join anything with Him.” And that is just what happened! In later years, the people of Ta’if became Muslim.",
+        "This is the mercy of our Prophet ﷺ. Even when people hurt him, he did not want them harmed. He hoped for good for them and for their children. When someone is unkind to us, it can be hard not to want to get back at them. But we can try to be like the Prophet ﷺ: walk away calmly, forgive, and make du’a that Allah guides them and fills their hearts with kindness."
+      ],
+      "questions": [
+        "Who went with the Prophet ﷺ to Ta’if?",
+        "How do you think the Prophet ﷺ felt when the people chased him away?",
+        "What can we do when someone is unkind to us?"
+      ],
+      "activity": {
+        "label": "Mercy du'a",
+        "text": "Think of someone who was unkind to you recently. Together, practise saying a gentle du’a for them, like “O Allah, guide them and make their heart kind,” and try to say it whenever you remember them this week."
+      },
+      "source": "Sahih al-Bukhari 3231; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 20,
+      "unit": 4,
+      "order": 20,
+      "title": "Addas and the grapes",
+      "story": [
+        "Do you remember how the Prophet ﷺ left Ta’if, tired and hurt? Let’s hear what happened next. After walking away from the town, the Prophet ﷺ and Zaid ibn Harithah came to a garden full of grapevines. It belonged to two rich brothers from Makkah, Utbah and Shaybah, the sons of Rabi’ah. The Prophet ﷺ sat down in the shade of a vine to rest.",
+        "There, the Prophet ﷺ turned to Allah in du’a, sharing his sadness and asking for His help. The two brothers saw him from far away. They were not Muslims, but they felt sorry for him. So they called their servant, a man named Addas, and said, “Take a bunch of these grapes on a plate to that man.”",
+        "Addas carried the grapes to the Prophet ﷺ. The Prophet ﷺ reached out his hand and said, “Bismillah,” before he began to eat. Addas was very surprised. He said, “The people of this land do not say these words.”",
+        "The Prophet ﷺ asked him kindly where he was from and what his religion was. Addas said, “I am a Christian, and I am from a town called Nineveh.” The Prophet ﷺ said, “The town of the good man Yunus, the son of Matta?” Addas was amazed. “How do you know about Yunus?” he asked.",
+        "The Prophet ﷺ answered, “He is my brother. He was a prophet, and I am a prophet.” Can you imagine how Addas felt? Here was a man who knew about the prophet from his own home town far away! Addas’s heart was filled with love and respect. He bent down and kissed the Prophet’s ﷺ head and hands.",
+        "The two brothers watched from a distance and were not pleased. When Addas came back, they told him not to let this man turn him away from his religion. But Addas replied, “There is nothing on earth better than this man. He told me something that only a prophet would know.”",
+        "Isn’t this a beautiful moment? On one of the hardest days of his life, the Prophet ﷺ still spoke gently, still remembered Allah by saying Bismillah, and still shared something good with a stranger. And Allah sent him a little comfort through a plate of grapes and a kind man named Addas.",
+        "We can learn so much from this. Saying Bismillah before we eat is a small thing, but it shows who we are and Whom we remember. And even when we are sad, we can still be kind and gentle to others. Today, try saying Bismillah at every meal, and Alhamdulillah when you finish!"
+      ],
+      "questions": [
+        "What did the Prophet ﷺ say before eating the grapes?",
+        "How do you think Addas felt when the Prophet ﷺ knew about Prophet Yunus?",
+        "What can we remember to say before and after we eat?"
+      ],
+      "activity": {
+        "label": "Draw it",
+        "text": "Draw a big bunch of grapes and write “Bismillah” on the grapes. Hang the picture near your table as a reminder to say Bismillah before every meal and Alhamdulillah after it."
+      },
+      "source": "Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 21,
+      "unit": 4,
+      "order": 21,
+      "title": "Al-Isra and Al-Mi'raj, the gift of Salah",
+      "story": [
+        "After the sad Year of Sorrow and the hard day at Ta’if, Allah gave the Prophet ﷺ a very special gift. It happened in one night, and it was one of the most amazing journeys ever. It is called Al-Isra and Al-Mi’raj. Allah tells us about it in the Quran: “Glory be to the One who took His servant by night from Al-Masjid Al-Haram to Al-Masjid Al-Aqsa.”",
+        "One night, the angel Jibreel came to the Prophet ﷺ in Makkah. He brought a white riding animal called Al-Buraq, which could travel very, very fast. In one night, the Prophet ﷺ travelled from Makkah all the way to Masjid Al-Aqsa in Jerusalem, and there he led the other prophets in prayer. This part of the journey is called Al-Isra, the night journey.",
+        "Then came Al-Mi’raj, the rising up. With Jibreel, the Prophet ﷺ was taken up through the seven heavens. In the heavens he met some of the prophets who came before him, like Adam, Isa, Yusuf, Musa and Ibrahim, and they welcomed him warmly. Can you imagine being greeted by so many prophets? Then he was taken higher still, to a place no one else had reached.",
+        "There, Allah gave the Prophet ﷺ a gift for all the Muslims: Salah, the prayer. At first, Allah made it fifty prayers every day and night. On his way back, the Prophet ﷺ met Prophet Musa, who asked what Allah had commanded. When he heard fifty, Musa said, “Your people will not be able to do that. Go back and ask your Lord to make it lighter.”",
+        "So the Prophet ﷺ went back and asked, and Allah made it fewer. Musa gave the same advice, and again the Prophet ﷺ went back. This happened again and again, until there were only five prayers a day. Then Allah, in His great mercy, made these five count like fifty! Isn’t that wonderful? We pray five times, but Allah gives us the reward of fifty.",
+        "In the morning, the Prophet ﷺ told the people of Makkah about his journey. Many did not believe him, but the true believers did, because they knew that Allah can do anything.",
+        "Salah is not a chore. It is a gift that came straight from Allah, above the seven heavens. When we pray, we are talking to Allah, and He is listening. Five times a day, Allah invites us to come close to Him. So next time it is time to pray, you can think, “I am going to open my special gift from Allah.”"
+      ],
+      "questions": [
+        "How many prayers did Allah first give, and how many do we pray now?",
+        "How does it feel to know that Salah is a gift from Allah?",
+        "How can we get ready for our next Salah with a happy heart?"
+      ],
+      "activity": {
+        "label": "Gift of Salah",
+        "text": "Wrap a prayer mat like a present and let your child unwrap it before the next prayer, as a reminder that Salah is a gift. Then pray together and talk about how five prayers are rewarded like fifty."
+      },
+      "source": "Surah Al-Isra 17:1; Sahih al-Bukhari 3207; Sahih Muslim",
+      "reviewed": false
+    },
+    {
+      "id": 22,
+      "unit": 4,
+      "order": 22,
+      "title": "The pledges of Aqabah",
+      "story": [
+        "Every year, during the season of Hajj, people came to Makkah from many different towns. The Prophet ﷺ used to visit their camps and invite them to worship Allah alone. Most people turned away. But one year, he met a small group of six men from a town called Yathrib. They listened carefully, and their hearts opened. They became Muslim and went home to tell their people about Islam.",
+        "The next year, twelve people from Yathrib came to meet the Prophet ﷺ at a quiet place near Makkah called Aqabah. There, they made a promise to him, called a pledge. One of them, Ubadah ibn as-Samit, later told us what they promised: to worship Allah alone and never join anything with Him, not to steal, not to harm their children, not to tell lies about others, and to obey the Prophet ﷺ in every good thing. This is called the First Pledge of Aqabah.",
+        "The Prophet ﷺ sent a young companion named Mus’ab ibn Umair back with them to Yathrib, to teach them the Quran and how to pray. Mus’ab was gentle and wise, and he taught with patience and kindness. Can you imagine one young teacher helping a whole town learn about Allah? Soon, many families in Yathrib became Muslim.",
+        "The year after that, a bigger group came to Hajj from Yathrib: more than seventy men and two women. They met the Prophet ﷺ secretly at Aqabah in the middle of the night, so the leaders of Makkah would not find out. This time they made an even bigger promise. They promised to welcome the Prophet ﷺ and the Muslims to their town, and to protect them as they protected their own families. This is called the Second Pledge of Aqabah.",
+        "The Prophet’s ﷺ uncle Al-Abbas, who was there with him, wanted to be sure the people of Yathrib really meant it. They told him they did. They knew it would not be easy, but they loved Allah and His Messenger ﷺ, and they were ready to help.",
+        "This was a turning point. After so many hard years in Makkah, Allah had opened a door. Soon the Muslims would move to Yathrib, which would become known as Madinah, the city of the Prophet ﷺ. The believers of Madinah would be called the Ansar, which means the helpers.",
+        "This story teaches us about keeping promises. The people of Yathrib made a promise, and they kept it, even when it was hard. When we make a promise, to our parents, to our friends, or to Allah, we should try our very best to keep it. A promise is a trust. What is one good promise you could make, and keep, this week?"
+      ],
+      "questions": [
+        "What did the people of Yathrib promise the Prophet ﷺ?",
+        "How do you think the Prophet ﷺ felt when they promised to help him?",
+        "What is one good promise we can make and keep this week?"
+      ],
+      "activity": {
+        "label": "Promise chart",
+        "text": "Each family member makes one good promise for the week, like helping with dinner or praying on time. Write them on a chart and tick each day the promise is kept."
+      },
+      "source": "Sahih al-Bukhari 18; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 23,
+      "unit": 5,
+      "order": 23,
+      "title": "The plan to leave Makkah",
+      "story": [
+        "For thirteen years the Prophet Muhammad ﷺ had called the people of Makkah to worship Allah alone. Some people listened and became Muslims, but many leaders of Quraysh grew angrier and angrier. Little by little, the Muslims began to move quietly to a city in the north called Yathrib, where new friends were waiting to welcome them. Later, that city would be called Madinah.",
+        "One day the leaders of Quraysh met together and made a very bad plan. They decided to stop the Prophet ﷺ for good. But they forgot something important: Allah sees every plan. Allah sent the angel Jibril to tell the Prophet ﷺ about their plan, and to tell him that it was now time to leave Makkah. In the Quran Allah says that they make plans, and Allah also plans, and Allah is the best of planners.",
+        "Can you imagine what the Prophet ﷺ did next? He did not panic. He walked calmly to the house of his best friend, Abu Bakr, in the middle of the day, when the sun was hot and the streets were empty. Abu Bakr’s daughter Aisha later remembered that he never usually came at that time. The Prophet ﷺ said, “Allah has given me permission to leave.” Abu Bakr asked, “May I come with you?” The Prophet ﷺ said, “Yes.” Abu Bakr was so happy that he cried tears of joy. He had already prepared two camels, just waiting for this day.",
+        "They also hired a guide who knew the desert paths very well. The plan was to travel in secret, and to take a road that people would not expect.",
+        "There was one more special job. The people of Makkah trusted the Prophet ﷺ so much that they kept their precious things with him, even people who did not believe in his message! He would not leave without making sure everything was returned. So he asked his young cousin Ali to stay behind, to sleep in his bed that night wrapped in his green cloak, and then to give back every single thing to its owner. Ali was brave and agreed.",
+        "That night, the Prophet ﷺ slipped out of his house, and Allah kept him safe. He met Abu Bakr, and the two friends set off quietly into the dark, trusting Allah with every step.",
+        "What can we learn? The Prophet ﷺ made a careful plan, and he also trusted Allah completely. And even when he was leaving, he made sure to give back what belonged to others. We can be like that too: we plan our best, we trust Allah, and we always return what we borrow."
+      ],
+      "questions": [
+        "Who did the Prophet ﷺ choose to travel with him?",
+        "How do you think Abu Bakr felt when the Prophet ﷺ said “Yes”?",
+        "Is there something we have borrowed that we should give back this week?"
+      ],
+      "activity": {
+        "label": "Return it",
+        "text": "Look around the house for anything borrowed from a friend, neighbour or the library, and return it together this week with a kind thank-you. Talk about how the Prophet ﷺ made sure every trust was returned."
+      },
+      "source": "Sahih al-Bukhari 3905; Surah Al-Anfal 8:30; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 24,
+      "unit": 5,
+      "order": 24,
+      "title": "In the cave of Thawr",
+      "story": [
+        "When the Prophet Muhammad ﷺ and Abu Bakr left Makkah, they did not go straight north towards Madinah. Instead, they went south, to a tall, rocky mountain called Thawr. High up on that mountain there was a small cave. The two friends climbed up and went inside to rest and hide for a while.",
+        "They stayed in that cave for three nights. Can you imagine how quiet it was? Just two friends, the rocks, the stars outside, and their prayers to Allah.",
+        "Abu Bakr’s whole family helped them. His son Abdullah was a clever young man. In the daytime he stayed in Makkah and listened carefully to what Quraysh were saying. Then at night he climbed up to the cave to tell them the news, and he went back down before the morning light so nobody would notice. Abu Bakr’s helper, Amir ibn Fuhayrah, looked after sheep. In the evening he brought the sheep near the cave so the Prophet ﷺ and Abu Bakr could drink fresh milk, and the sheep’s footsteps covered Abdullah’s tracks in the sand.",
+        "Abu Bakr’s daughter Asma prepared food for the journey. When she could not find anything to tie the food bag with, she took her own belt, cut it into two pieces, and used one to tie the bag. Because of this she was given a special name: Dhat an-Nitaqayn, “the one with the two belts.”",
+        "Meanwhile, the men of Quraysh were searching everywhere. One day, some of them came right up to the mountain, very close to the cave. Abu Bakr could see their feet! He whispered, “O Messenger of Allah ﷺ, if one of them just looked down at his feet, he would see us.” Abu Bakr was not worried for himself. He was worried for the Prophet ﷺ, because he loved him so much.",
+        "The Prophet ﷺ answered him gently and calmly: “What do you think of two, when Allah is the third with them?” And he told him, “Do not be sad. Allah is with us.” Allah loved these words so much that He put them in the Quran, in Surah At-Tawbah.",
+        "And just as the Prophet ﷺ said, the searchers did not look in. They turned around and went away. Allah kept His Messenger ﷺ and his friend safe.",
+        "What can we learn? Sometimes we feel worried or scared, maybe in the dark, or before a test, or when we are somewhere new. At those times we can remember the words of the Prophet ﷺ: “Do not be sad, Allah is with us.” We are never really alone."
+      ],
+      "questions": [
+        "What did the Prophet ﷺ say to Abu Bakr when he was worried?",
+        "How do you think Abu Bakr felt when he heard those words?",
+        "What can we say to ourselves next time we feel scared?"
+      ],
+      "activity": {
+        "label": "Draw it",
+        "text": "Draw the mountain of Thawr at night with a starry sky, and write “Do not be sad, Allah is with us” across the top. Put it somewhere you will see it before bed."
+      },
+      "source": "Sahih al-Bukhari 3653; Sahih al-Bukhari 3905; Surah At-Tawbah 9:40",
+      "reviewed": false
+    },
+    {
+      "id": 25,
+      "unit": 5,
+      "order": 25,
+      "title": "Suraqah’s chase",
+      "story": [
+        "After three nights in the cave, the Prophet Muhammad ﷺ and Abu Bakr came down from the mountain. Their guide was waiting with the camels, and they set off along a quiet road near the sea, towards Madinah. Back in Makkah, the leaders of Quraysh were very upset that they could not find them. So they announced a huge prize: anyone who brought back the Prophet ﷺ or Abu Bakr would get one hundred camels! That was a lot of camels, and many people went out looking.",
+        "One of them was a strong horse rider called Suraqah ibn Malik. Someone told him that they had seen riders far away by the coast. Suraqah guessed who it was, but he pretended it was nobody, because he wanted the prize all for himself. Then he quietly got on his fast horse and galloped off after them.",
+        "Can you imagine Abu Bakr turning around and seeing a rider coming closer and closer? Abu Bakr kept looking back, worried. But the Prophet ﷺ did not turn around at all. He kept riding calmly and reciting the Quran, trusting Allah.",
+        "As Suraqah came near, something strange happened. His horse stumbled, and he fell off. He climbed back on and rode again. Then the front legs of his horse sank deep into the sand, right up to its knees, and it could not move! When the horse finally pulled its legs out, a cloud of dust rose up like smoke.",
+        "Suraqah understood that this was no ordinary day. Allah was protecting these travellers. He called out to them and asked for safety. The Prophet ﷺ stopped and let him come near. Suraqah told them about the prize and the people searching, and he offered them food and supplies. They did not take anything. They only asked him to keep their journey a secret. Suraqah asked for a written promise of safety, and Amir ibn Fuhayrah wrote one for him.",
+        "The Prophet ﷺ then told Suraqah something amazing: one day he would wear the bracelets of Kisra, the great king of Persia! It sounded impossible. But years later, after the Prophet ﷺ had passed away, in the time of the khalifah Umar, those very bracelets were brought to Madinah, and Umar put them on Suraqah’s arms, just as the Prophet ﷺ had said.",
+        "On his way home, Suraqah told every searcher he met, “There is nobody that way,” and sent them back. The man who came to catch them ended up protecting them!",
+        "What can we learn? Even when someone is chasing us or being unkind, we can stay calm, trust Allah, and be gentle. Kindness can turn a rival into a friend."
+      ],
+      "questions": [
+        "What happened to Suraqah’s horse?",
+        "How do you think Suraqah felt when the Prophet ﷺ forgave him?",
+        "How can we be kind to someone who was not kind to us?"
+      ],
+      "activity": {
+        "label": "Act it out",
+        "text": "Act out the chase: one person is Suraqah on a galloping horse that gets stuck, and others are the calm travellers. Finish the scene with Suraqah asking for safety and being forgiven."
+      },
+      "source": "Sahih al-Bukhari 3906; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 26,
+      "unit": 5,
+      "order": 26,
+      "title": "Arriving in Quba and Madinah",
+      "story": [
+        "In Madinah, the Muslims had heard that the Prophet Muhammad ﷺ had left Makkah and was on his way to them. They were so excited! Every morning, they walked out to the edge of the city, onto the hot, rocky ground, and they waited and waited, looking far into the desert. When the midday sun became too hot, they went home, hoping that tomorrow would be the day.",
+        "Can you imagine waiting like that, every single day, for someone you love so much?",
+        "One day, after the people had gone home, a man standing on top of a tall building looked out and saw travellers dressed in white, coming closer through the shimmering heat. He shouted at the top of his voice, “He has come! The one you have been waiting for has come!” The Muslims rushed out to welcome the Prophet ﷺ, full of joy.",
+        "The Prophet ﷺ first stopped at a village just outside Madinah called Quba. He stayed there for some days, and while he was there he built a masjid with his companions. It was the very first masjid built in Islam, and Allah praises it in the Quran as a masjid built on taqwa, on being mindful of Him.",
+        "Then, on a Friday, the Prophet ﷺ rode into Madinah itself. On the way he led the very first Jumu’ah prayer. As he entered the city, everyone came out. Grown-ups and children were happy and saying, “The Messenger of Allah ﷺ has come!” Everybody wanted him to stay at their house. They held the camel’s reins and said, “Stay with us! Stay with us!”",
+        "The Prophet ﷺ answered kindly, “Let her go, for she is under Allah’s command.” His camel, Qaswa, walked on through the streets while everyone watched. Then she knelt down on an open piece of land. That land would become the place of the Prophet’s ﷺ Masjid. The house closest to it belonged to a kind man called Abu Ayyub al-Ansari. Abu Ayyub happily carried the Prophet’s ﷺ bags into his home, and the Prophet ﷺ stayed with him until his own home was ready.",
+        "The journey from Makkah was over. This journey is called the Hijrah, and it was so important that the Islamic calendar begins from it.",
+        "What can we learn? The people of Madinah welcomed their guest with open hearts. When a guest comes to our home, or a new child joins our class, we can welcome them warmly too, with a smile, a kind word and a place to sit."
+      ],
+      "questions": [
+        "Where did the Prophet’s ﷺ camel kneel down?",
+        "How do you think the people of Madinah felt when they finally saw the Prophet ﷺ?",
+        "How can we welcome a guest or a new friend this week?"
+      ],
+      "activity": {
+        "label": "Welcome guest",
+        "text": "Plan how your family will welcome the next guest: who opens the door, who offers water, who makes them feel at home. Then try it when someone visits this week."
+      },
+      "source": "Sahih al-Bukhari 3906; Surah At-Tawbah 9:108; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 27,
+      "unit": 6,
+      "order": 27,
+      "title": "Building the Prophet’s Masjid",
+      "story": [
+        "Now that the Prophet Muhammad ﷺ had arrived in Madinah, the Muslims needed a special place where they could pray together, learn together, and meet together. So the first big job was to build a masjid.",
+        "Do you remember where the Prophet’s ﷺ camel knelt down? That piece of land was used for drying dates, and it belonged to two orphan boys, children whose fathers had passed away. The Prophet ﷺ called the boys and asked to buy the land. They said, “No, we will give it to you as a gift!” But the Prophet ﷺ did not want to take something from orphans for free. He insisted on paying them a fair price for it.",
+        "Then the building began. Can you imagine it? There were no big machines, no cranes and no trucks. The companions made bricks out of mud and left them in the sun to dry. They used the trunks of palm trees as pillars, and palm branches to make the roof. The floor was simple sand and small stones.",
+        "And here is something beautiful: the Prophet ﷺ did not just sit and give orders. He worked with everyone, carrying bricks with his own hands, just like his companions. When they saw him working so hard, they worked even harder and happier.",
+        "While they worked, they sang together, and the Prophet ﷺ joined in. They said words like, “O Allah, the real good life is the life of the Hereafter, so forgive the Ansar and the Muhajirun.” Singing helped the heavy work feel lighter, and it reminded them why they were building.",
+        "The masjid was very simple. But it was full of light and love. It became the heart of the whole city. People prayed there five times a day. They learned the Quran there. Poor people found help there. Visitors came there to meet the Prophet ﷺ. Beside the masjid, small rooms were built for the Prophet’s ﷺ family to live in.",
+        "Today, the Prophet’s ﷺ Masjid in Madinah is huge, and millions of people visit it. But it all started with mud bricks, palm trees, and friends working side by side.",
+        "What can we learn? The Prophet ﷺ was the leader, but he still helped with the hard work, and he was fair to the orphans. At home we can be like that too: everyone helps, even with the jobs that are tiring, and we are always fair to others."
+      ],
+      "questions": [
+        "What did the companions use to build the masjid?",
+        "How do you think the companions felt working next to the Prophet ﷺ?",
+        "What job at home can we all do together this week?"
+      ],
+      "activity": {
+        "label": "Build it",
+        "text": "Build a little model of the first masjid using cardboard, sticks or building blocks, with palm-tree pillars and a leafy roof. Work on it together, and share the jobs just like the companions did."
+      },
+      "source": "Sahih al-Bukhari 428; Sahih al-Bukhari 3906; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 28,
+      "unit": 6,
+      "order": 28,
+      "title": "Brothers: the Ansar and the Muhajirun",
+      "story": [
+        "When the Muslims of Makkah moved to Madinah, they left almost everything behind: their homes, their shops, their money and sometimes even their families. They were called the Muhajirun, which means “the ones who made Hijrah.” Can you imagine arriving in a new city with nearly nothing? The Muslims who already lived in Madinah were called the Ansar, which means “the helpers.” And they truly were helpers!",
+        "The Prophet Muhammad ﷺ had a beautiful idea. He gathered the Muhajirun and the Ansar together and made pairs of them brothers. Each man from Makkah was joined with a man from Madinah, as brothers in Islam. They promised to help each other, care for each other, and stand by each other, just like real family.",
+        "One famous pair was Abdur-Rahman ibn Awf, from Makkah, and Sa’d ibn ar-Rabi’, from Madinah. Sa’d was a kind and generous man. He said to his new brother, “I have more wealth than most people here. Let me divide it into two halves, and you take one half.” Wasn’t that incredibly generous?",
+        "But Abdur-Rahman did not want to be a burden on anyone. He smiled and said, “May Allah bless you in your family and your wealth. Just show me the way to the market.” So Sa’d showed him the market, and Abdur-Rahman started buying and selling. He worked hard and honestly, and soon Allah blessed him, and he became able to look after himself and to help many others.",
+        "Look at both brothers. Sa’d was ready to give. Abdur-Rahman was ready to work. Both of them were thinking about the other person, not just about themselves.",
+        "Allah praised the Ansar in the Quran. He said that they love those who came to them, and they put others before themselves even when they themselves are in need. What a beautiful description from Allah!",
+        "Because of this brotherhood, Madinah became a city where people looked after one another. Nobody was left alone.",
+        "What can we learn? We can be like the Ansar by sharing what we have and making new people feel at home. And we can be like Abdur-Rahman by working hard and not wanting to trouble others. In our family, brothers and sisters can be helpers to each other every day."
+      ],
+      "questions": [
+        "What did Sa’d offer to his new brother Abdur-Rahman?",
+        "How do you think Abdur-Rahman felt when Sa’d offered to share everything?",
+        "How can we be a helper to a brother, sister or friend this week?"
+      ],
+      "activity": {
+        "label": "Helper pairs",
+        "text": "Make helper pairs in the family for this week, and each person secretly does one kind thing for their partner every day. At the end of the week, guess what your helper did for you."
+      },
+      "source": "Sahih al-Bukhari 2048; Surah Al-Hashr 59:9; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 29,
+      "unit": 6,
+      "order": 29,
+      "title": "The first adhan and Bilal’s voice",
+      "story": [
+        "Now the Muslims of Madinah had a masjid. But there was a little problem. How would everyone know when it was time to pray? There were no clocks on the wall and no phones that could ring. People had to guess the time and come to the masjid, and sometimes they waited a long time.",
+        "So the Prophet Muhammad ﷺ talked about it with his companions. Some said, “Let us ring a bell, like the Christians do.” Others said, “Let us blow a horn, like the Jews do.” Umar ibn al-Khattab suggested, “Why not send a man to call people to the prayer?” The Prophet ﷺ listened carefully to all their ideas.",
+        "Then one night, a companion called Abdullah ibn Zayd had a special dream. In his dream, he heard someone teaching him beautiful words to call people to prayer: “Allahu Akbar, Allahu Akbar… Ash-hadu an la ilaha illallah… Hayya ‘alas-salah… Hayya ‘alal-falah…” These are the words of the adhan that we still hear today!",
+        "In the morning, Abdullah hurried to tell the Prophet ﷺ about his dream. The Prophet ﷺ said, “It is a true dream, in sha Allah.” Then he said, “Go to Bilal and teach him the words, because his voice is stronger than yours.” And when Umar heard the adhan, he came and said that he had seen the very same thing in his own dream!",
+        "Do you know who Bilal was? Bilal ibn Rabah was once a slave in Makkah. When he became Muslim, his master was very cruel to him and tried to make him leave Islam. But Bilal stayed strong and kept saying, “Ahad, Ahad,” which means “Allah is One, Allah is One.” Abu Bakr then freed him.",
+        "Now, the same man who had said “Allah is One” when times were hard was chosen to call the whole city to Allah. Can you imagine Bilal climbing up high and his strong, beautiful voice ringing out over Madinah for the very first time? People stopped what they were doing and came to pray.",
+        "Since that day, the adhan has been called five times every day, all around the world. As the sun moves across the earth, there is always somewhere where the adhan is being called.",
+        "What can we learn? When we hear the adhan, it is Allah calling us to something good. We can stop what we are doing, listen quietly, repeat the words, and get ready to pray, just like the people of Madinah."
+      ],
+      "questions": [
+        "Who was chosen to call the first adhan?",
+        "How do you think Bilal felt being chosen for such a special job?",
+        "What can we do when we hear the adhan?"
+      ],
+      "activity": {
+        "label": "Adhan stop",
+        "text": "This week, whenever the adhan is called (or the prayer time arrives), everyone pauses, listens and repeats the words softly. Give a little star to whoever remembers first."
+      },
+      "source": "Sahih al-Bukhari 604; Sunan Abi Dawud 499; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 30,
+      "unit": 6,
+      "order": 30,
+      "title": "The change of the Qiblah",
+      "story": [
+        "When we pray, which way do we face? Yes, towards the Ka’bah in Makkah! That direction is called the Qiblah. But did you know that for a time, the Muslims faced a different direction? When the Prophet Muhammad ﷺ first came to Madinah, Allah commanded the Muslims to face Bayt al-Maqdis, the blessed masjid in Jerusalem, when they prayed. So for about sixteen or seventeen months, that is how they prayed.",
+        "But the Prophet ﷺ loved the Ka’bah very much. It was the House of Allah, built long ago by Prophet Ibrahim and his son Isma’il. In his heart, the Prophet ﷺ hoped that Allah would let the Muslims face the Ka’bah. He did not complain. He waited patiently, and he often looked up towards the sky, hoping for Allah’s command.",
+        "Allah saw this. And Allah sent down a verse of the Quran. Allah said that He had seen the Prophet ﷺ turning towards the heavens, and that He would turn him to a Qiblah that would please him: “So turn your face towards al-Masjid al-Haram.” From then on, the Muslims would face the Ka’bah in Makkah.",
+        "Now here is an amazing part of the story. One of the companions who had prayed with the Prophet ﷺ towards the Ka’bah went out and passed by another masjid. The people there were in the middle of their prayer, still facing Jerusalem. He called out to them, “I bear witness by Allah that I have prayed with the Messenger of Allah ﷺ facing Makkah!”",
+        "Can you imagine what they did? They did not finish the prayer first and then ask questions. They did not say, “Let us think about it.” Right there, in the middle of their prayer, they all turned around together to face the Ka’bah! They obeyed Allah straight away.",
+        "Some people complained and asked why the Muslims had changed direction. But the believers knew the answer: east and west both belong to Allah, and we face wherever Allah tells us to face.",
+        "Today, more than a billion Muslims all over the world face the same Ka’bah when they pray. Every prayer, we are all turned towards one place, like one big family.",
+        "What can we learn? The companions listened to Allah quickly and happily. When our parents call us, or when it is time to pray, we can try to answer straight away, without “in a minute!”"
+      ],
+      "questions": [
+        "Which direction did the Muslims face before the Qiblah changed?",
+        "How do you think the Prophet ﷺ felt when Allah turned the Qiblah to the Ka’bah?",
+        "What can we do straight away when it is time to pray?"
+      ],
+      "activity": {
+        "label": "Find Qiblah",
+        "text": "Use a compass or a Qiblah app together to find the direction of the Ka’bah from your home. Make a small arrow sign and place it in your prayer corner."
+      },
+      "source": "Surah Al-Baqarah 2:144; Sahih al-Bukhari 40; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 31,
+      "unit": 6,
+      "order": 31,
+      "title": "People of the Suffah and caring for the poor",
+      "story": [
+        "At the back of the Prophet’s ﷺ Masjid in Madinah, there was a shaded area with a roof made of palm branches. It was called the Suffah. Who lived there? Some of the Muslims who had come to Madinah had no house, no family nearby, and no money at all. So they stayed in the Suffah. They were called Ahl as-Suffah, the People of the Suffah.",
+        "The People of the Suffah spent their days close to the Prophet Muhammad ﷺ. They listened to him, learned the Quran, and many of them became great teachers later on. One of them was Abu Hurairah, who remembered and shared thousands of the Prophet’s ﷺ sayings.",
+        "But they were often very hungry. The Prophet ﷺ cared about them deeply. Whenever someone gave him a gift of food, he would share it with the People of the Suffah. He called them the guests of Islam. And he encouraged the companions to take some of them home to eat with their families. He taught, “Food for two is enough for three, and food for three is enough for four.”",
+        "One day, Abu Hurairah was very, very hungry. The Prophet ﷺ saw him, smiled, and understood. At home there was just one bowl of milk that someone had given as a gift. The Prophet ﷺ said, “Go and call the People of the Suffah.” Abu Hurairah thought, “This little bowl will not be enough for everyone! I wish I could drink first.” But he obeyed and called them.",
+        "Can you imagine what happened? The Prophet ﷺ asked Abu Hurairah to pass the bowl to each person, one by one. Each person drank until they were full and gave it back. Then the next, and the next. By Allah’s blessing, everyone drank until they were full! Then the Prophet ﷺ gave the bowl to Abu Hurairah and said, “Drink.” He drank and drank, until he said, “I cannot drink any more!” Last of all, the Prophet ﷺ himself praised Allah and drank what was left.",
+        "Did you notice who drank last? The leader, the Messenger of Allah ﷺ. He made sure everyone else was looked after first.",
+        "What can we learn? Allah puts blessing in food that is shared. In our home, we can make sure others have enough before we take more, and we can share with people who have less than us. Sharing never makes us poorer; it fills our hearts and brings Allah’s blessing."
+      ],
+      "questions": [
+        "What happened with the one bowl of milk?",
+        "How do you think Abu Hurairah felt when he was finally given the bowl?",
+        "Who can our family share food with this week?"
+      ],
+      "activity": {
+        "label": "Share a meal",
+        "text": "Cook or pack a little extra food this week and share it with a neighbour, a lonely relative or a local food bank. Let the children help choose and carry it."
+      },
+      "source": "Sahih al-Bukhari 6452; Sahih al-Bukhari 5392; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 32,
+      "unit": 7,
+      "order": 32,
+      "title": "Badr",
+      "story": [
+        "Can you imagine being part of a very small group, walking far from home, and finding out that a much bigger group is coming towards you? That is what happened to the Prophet Muhammad ﷺ and his companions in the second year after they moved to Madinah, in the blessed month of Ramadan.",
+        "The people of Quraysh in Makkah had been unkind to the Muslims for many years. They had pushed them out of their homes and taken what they owned. Now a large army of about a thousand men marched out of Makkah. The Muslims were only about three hundred and thirteen. They had very few horses and only some camels, and they took turns riding them.",
+        "The Prophet ﷺ did not decide alone. He asked his companions, “What do you think we should do?” One after another they stood up and said kind, brave words. One of the Ansar of Madinah said, “We believe in you. Go wherever Allah tells you, and we will be with you.” The Prophet ﷺ was very happy with their loyalty.",
+        "The night before Badr, Allah sent down soft rain. It made the sandy ground firm under their feet, and it helped the Muslims feel calm and rested. Allah also sent a peaceful sleep over them, so their hearts were not afraid.",
+        "But the Prophet ﷺ himself stayed awake. He stood in prayer and raised his hands to Allah, making dua again and again: “O Allah, give us the help You promised us.” He asked so sincerely and for so long that Abu Bakr gently came to comfort him and said that Allah would surely keep His promise.",
+        "And Allah did. In the Quran, Allah tells us that He answered their call and sent angels, one after another, to help them. The small group of believers won that day, not because they were many or strong, but because they trusted Allah, made dua, and stood together. That is why the day of Badr is remembered as a day when Allah showed that help comes from Him alone.",
+        "After it was over, the Prophet ﷺ treated the prisoners kindly. Some of them were even freed in return for teaching Muslim children how to read and write. Even on a hard day, he ﷺ made room for mercy and for learning.",
+        "Sometimes we feel small too, maybe facing a hard test at school or something that scares us. The lesson of Badr is this: do your best, stay together with good people, and ask Allah for help with your whole heart. Allah hears every dua, even the quiet ones you whisper at night."
+      ],
+      "questions": [
+        "How many Muslims were at Badr, a big group or a small group?",
+        "How do you think the companions felt when the soft rain came at night?",
+        "What is something hard you can ask Allah to help you with tonight?"
+      ],
+      "activity": {
+        "label": "Dua jar",
+        "text": "Write or draw small duas on slips of paper and put them in a jar. Each night this week, pick one out and make that dua together as a family."
+      },
+      "source": "Surah Al-Anfal 8:9-11; Sahih Muslim; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 33,
+      "unit": 7,
+      "order": 33,
+      "title": "Uhud and the archers",
+      "story": [
+        "Have you ever been asked to stay in one place, like “Wait right here by the door,” and then you really wanted to move? Today’s story is about a group of people who were given a very important instruction, and what happened when some of them did not follow it.",
+        "One year after Badr, the people of Quraysh came back with an even bigger army. They camped near a mountain called Uhud, just outside Madinah. The Prophet Muhammad ﷺ went out with his companions to protect their city.",
+        "Near the battlefield there was a small hill. The Prophet ﷺ chose about fifty archers, people who were good with bows and arrows, and placed them on that hill with a leader named Abdullah ibn Jubayr. He ﷺ gave them a very clear instruction: “Stay in your place. Do not leave it, whatever you see, until I send for you.” Their job was to guard the Muslims from behind.",
+        "At first, things went very well for the Muslims. The army of Quraysh began to move back. Some of the archers looked down and thought, “We have won! Let us go down and collect the things left behind.” Their leader reminded them, “Did the Prophet ﷺ not tell us to stay?” But most of them went down anyway. Only a few stayed in their place.",
+        "Because the hill was now almost empty, the other army was able to come around from behind. The day became very difficult for the Muslims. The Prophet ﷺ himself was hurt, and many of the companions were very sad. Some brave companions stood close around him ﷺ to protect him, and he stayed patient and kept trusting Allah.",
+        "Allah talks about this day in the Quran, in Surah Al Imran. He reminds the believers that things changed when some of them disagreed and did not obey. And then Allah says something beautiful: He forgave them. Allah is always ready to forgive those who turn back to Him.",
+        "The Prophet ﷺ did not shout at his companions or stop loving them. He forgave them too, and they learned a lesson that they never forgot.",
+        "What can we learn from Uhud? Sometimes the people who love us, like our parents and teachers, give us instructions that we do not fully understand. Listening to them, even when something exciting is pulling us away, keeps us and others safe. And when we do make a mistake, we can say sorry, learn from it, and try again, just like the companions did."
+      ],
+      "questions": [
+        "What did the Prophet ﷺ tell the archers on the hill to do?",
+        "How do you think the archers felt when they realised their mistake?",
+        "What is one instruction at home you can try hard to follow this week?"
+      ],
+      "activity": {
+        "label": "Stay in place",
+        "text": "Play a family game where one person is the ‘archer’ who must stay on a cushion while others try to tempt them away with funny distractions. Afterwards, talk about why staying in place mattered at Uhud."
+      },
+      "source": "Surah Al Imran 3:152-155; Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 34,
+      "unit": 7,
+      "order": 34,
+      "title": "The Trench",
+      "story": [
+        "Can you imagine your whole town working together on one giant project, everyone digging side by side, even the leader? That is exactly what happened in Madinah in the fifth year after the Hijrah.",
+        "News came that many tribes had joined together to march against Madinah. Their army was very large, around ten thousand people. The Muslims were far fewer. The Prophet Muhammad ﷺ gathered his companions and asked, “How should we protect our city?”",
+        "A companion named Salman al-Farisi, who had come from Persia, had an idea. He said that in his land, when people were worried about an army, they dug a deep, wide ditch, called a trench, around their city so that horses could not cross it. The Prophet ﷺ liked this idea very much, and everyone got to work.",
+        "It was cold, and food was very short. The companions dug and dug, carrying baskets of earth on their shoulders. And the Prophet ﷺ did not just stand and give orders. He dug with them and carried earth with them, working just as hard as everyone else. When they came to a very hard rock that no one could break, they called him ﷺ, and he struck it until it broke apart.",
+        "While they worked, they sang together to keep their spirits up. They would say, “O Allah, there is no true life except the life of the Hereafter, so forgive the Ansar and the Muhajirin.” And the Prophet ﷺ would sing along with them. Can you imagine how much stronger they felt, working and singing together with their beloved Prophet ﷺ?",
+        "When the big army arrived, they were very surprised to see the trench. They could not cross it. They waited outside the city for many days, and the Muslims stayed patient and kept making dua.",
+        "Then Allah sent His help. In Surah Al-Ahzab, Allah tells us that He sent a strong, cold wind and soldiers that the people could not see. The wind blew over the enemy camp at night, and the tribes gave up and went home. Madinah was safe.",
+        "The Trench teaches us that a good idea can come from anyone, that the best leaders work alongside others, and that teamwork makes hard jobs lighter. At home, when there is tidying or cooking to do, we can all join in together, just like the companions and the Prophet ﷺ did."
+      ],
+      "questions": [
+        "Whose idea was it to dig a trench around Madinah?",
+        "How do you think the companions felt when the Prophet ﷺ dug next to them?",
+        "What job at home could our family do together this week?"
+      ],
+      "activity": {
+        "label": "Team job",
+        "text": "Choose one family job this week, like tidying the garden or a messy cupboard, and do it all together. Try making up a little work song or dua to say while you work."
+      },
+      "source": "Surah Al-Ahzab 33:9-10; Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 35,
+      "unit": 7,
+      "order": 35,
+      "title": "The Treaty of Hudaybiyah",
+      "story": [
+        "Have you ever really wanted something, and then had to wait, even though waiting felt hard? Today’s story is about a time when the Muslims had to be very patient, and that patience turned out to be a great victory.",
+        "In the sixth year after the Hijrah, the Prophet Muhammad ﷺ saw in a dream that the Muslims would visit the Kaaba in peace. So he set out with about fourteen hundred companions to perform Umrah. They did not come to fight. They wore simple white clothes of Ihram and brought animals to offer as a gift for Allah.",
+        "When they came near Makkah, at a place called Hudaybiyah, the Prophet’s ﷺ camel, Al-Qaswa, knelt down and would not go further. The Prophet ﷺ said that the One who once stopped an army from entering Makkah was stopping her now. He ﷺ said he would accept any plan that kept peace and respected the sacred places.",
+        "The Prophet ﷺ sent Uthman ibn Affan to speak with Quraysh. When Uthman was away for a long time, the companions gathered under a tree and promised the Prophet ﷺ that they would stand by him. Allah was so pleased with them that He mentioned this promise in the Quran.",
+        "Then Quraysh sent a man named Suhayl ibn Amr to make an agreement. The rules seemed unfair to many companions. The Muslims had to go home without visiting the Kaaba that year and come back the next year. When Ali began writing, “In the name of Allah, the Most Merciful,” Suhayl objected, and when Ali wrote “Muhammad, the Messenger of Allah,” Suhayl said, “Write ‘Muhammad, son of Abdullah’ instead.” The Prophet ﷺ calmly agreed, for the sake of peace.",
+        "Some companions, like Umar, felt upset. They could not understand why. But the Prophet ﷺ stayed calm and patient, because he trusted Allah’s plan. The two sides agreed to stop fighting for ten years.",
+        "On the way home, Allah sent down Surah Al-Fath, which begins, “Indeed, We have given you a clear victory.” A victory? Yes! Because there was peace, people could travel and talk freely, and many more people learned about Islam and became Muslim in the next two years than ever before.",
+        "Hudaybiyah teaches us that being patient and choosing peace can be a kind of winning. When we feel something is unfair, we can stay calm, speak gently, and trust that Allah knows what is best for us, even when we cannot see it yet."
+      ],
+      "questions": [
+        "Why did the Muslims travel towards Makkah?",
+        "How do you think Umar felt about the agreement at first?",
+        "When something feels unfair, what can you do to stay calm?"
+      ],
+      "activity": {
+        "label": "Peace treaty",
+        "text": "Write a small ‘peace treaty’ with a brother, sister or friend, with a few kind rules you both agree on, like taking turns. Sign it and keep it somewhere you can see it."
+      },
+      "source": "Surah Al-Fath 48:1, 48:18; Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 36,
+      "unit": 7,
+      "order": 36,
+      "title": "The conquest of Makkah and forgiveness",
+      "story": [
+        "Think about someone who has been unkind to you. Now imagine that one day you have the chance to pay them back. What would you do? The Prophet Muhammad ﷺ faced exactly this choice, and his answer is one of the most beautiful moments in all of history.",
+        "Two years after Hudaybiyah, Quraysh and their friends broke the peace agreement by attacking a tribe that was allied with the Muslims. So in the eighth year after the Hijrah, the Prophet ﷺ set out towards Makkah with about ten thousand believers.",
+        "The Prophet ﷺ wanted to enter Makkah without fighting. He announced that anyone who stayed in their own home and closed the door would be safe, anyone who went into the Masjid al-Haram would be safe, and anyone who entered the house of Abu Sufyan, a leader of Quraysh, would be safe too.",
+        "The Prophet ﷺ entered the city he had been forced to leave, not proudly, but humbly, thanking Allah. He went to the Kaaba and removed the idols that people had placed around it, reciting the words of the Quran: “Truth has come, and falsehood has vanished.” Then Bilal, who had once been hurt in Makkah for saying “Allah is One,” climbed up and called the adhan for everyone to hear.",
+        "Then the people of Quraysh gathered. These were the very people who had laughed at the Prophet ﷺ, hurt his companions, and driven them from their homes. They were worried. What would he do to them now?",
+        "The Prophet ﷺ asked them, “What do you think I will do with you?” They said, “Good. You are a kind brother, and the son of a kind brother.” And he ﷺ said, “No blame on you today. Go, you are free.” He forgave them all.",
+        "Can you imagine how they felt? Many of them had expected punishment, and instead they received mercy. Hearts that had been hard for years became soft, and many people of Makkah accepted Islam. Allah later sent Surah An-Nasr, which speaks of Allah’s help and victory, and of people entering His religion in crowds.",
+        "Forgiving is not always easy. But the Prophet ﷺ showed us that forgiveness is strong, not weak. When someone hurts our feelings and then is sorry, we can choose to forgive, just as we hope Allah will forgive us."
+      ],
+      "questions": [
+        "What did the Prophet ﷺ say to the people of Makkah?",
+        "How do you think they felt when he ﷺ forgave them?",
+        "Is there someone you can forgive this week?"
+      ],
+      "activity": {
+        "label": "Forgive & free",
+        "text": "Draw a picture of a closed fist opening into a hand with a heart in it. This week, when someone upsets you, try saying ‘I forgive you’ and talk about how it felt."
+      },
+      "source": "Surah Al-Isra 17:81; Surah An-Nasr (110); Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 37,
+      "unit": 8,
+      "order": 37,
+      "title": "The year of delegations",
+      "story": [
+        "Have you ever had guests come to your home from far away? Maybe you tidied up, made something tasty, and greeted them with a big welcome. Can you imagine group after group of guests arriving, one after another, for a whole year? That is what happened in Madinah after the conquest of Makkah.",
+        "Once Makkah had opened its doors to Islam, the tribes all across Arabia began to think, “If the people of Makkah have accepted Islam, maybe we should learn about it too.” And so, in the ninth year after the Hijrah, so many groups came to visit the Prophet Muhammad ﷺ that this year became known as the Year of Delegations. A delegation is a group of people sent to speak for their tribe.",
+        "The Prophet ﷺ welcomed every group warmly. When one delegation, from the tribe of Abdul Qays, arrived, he greeted them with happy words: “Welcome to the people who have come without shame or regret.” He made them feel honoured and at ease.",
+        "The guests sat with him ﷺ and asked many questions. He answered patiently and taught them about Allah, the prayer, fasting, charity and good manners. Many of them accepted Islam and went home to teach their families and tribes what they had learned.",
+        "The Prophet ﷺ also sent teachers to different lands. When he ﷺ sent Muadh ibn Jabal and Abu Musa to Yemen, he gave them beautiful advice: “Make things easy, and do not make them hard. Give good news, and do not drive people away.” What a wonderful way to teach!",
+        "Allah had promised this in Surah An-Nasr: “When the help of Allah and the victory come, and you see the people entering the religion of Allah in crowds, then glorify the praises of your Lord and ask for His forgiveness.” The Prophet ﷺ saw this promise come true with his own eyes, and he kept thanking Allah and asking His forgiveness.",
+        "Think about how the Prophet ﷺ treated people who were new and curious. He did not make them feel silly for not knowing. He smiled, welcomed them, and made learning easy.",
+        "We can do the same. When a new child joins your class, or a guest comes to your home, you can greet them warmly, help them feel comfortable, and be patient with their questions. A warm welcome can open someone’s heart."
+      ],
+      "questions": [
+        "What is a delegation?",
+        "How do you think the guests felt when the Prophet ﷺ welcomed them?",
+        "How can you welcome a new friend or guest this week?"
+      ],
+      "activity": {
+        "label": "Warm welcome",
+        "text": "Plan a small welcome for a guest or a new child at school or the masjid this week, like a friendly greeting, a smile, or sharing a snack. Afterwards, share how it went."
+      },
+      "source": "Surah An-Nasr (110); Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 38,
+      "unit": 8,
+      "order": 38,
+      "title": "The Farewell Hajj",
+      "story": [
+        "Have you ever seen a crowd so big you could not see where it ended? Picture a huge sea of people, all dressed in simple white, all saying the same words together: “Labbayk Allahumma labbayk, here I am, O Allah, here I am.” This is the story of the Prophet Muhammad’s ﷺ only Hajj, which we call the Farewell Hajj.",
+        "In the tenth year after the Hijrah, the Prophet ﷺ announced that he would go for Hajj. People came from everywhere to join him. More than one hundred thousand Muslims travelled with him ﷺ to Makkah. They all wanted to learn how to do Hajj by watching him, and he told them, “Take your Hajj rituals from me.”",
+        "On the Day of Arafah, the Prophet ﷺ spoke to the great crowd. His words were so important that people repeated them loudly so that those far away could hear. He ﷺ taught them that every person’s life, belongings and honour are precious and must be respected, just as that sacred day and that sacred place are precious.",
+        "He ﷺ reminded them to be kind and fair to women, and to fear Allah in how they treat their families. He taught that all people come from Adam, and no one is better than another because of colour or tribe, only because of their goodness and their closeness to Allah.",
+        "Then he ﷺ said, “I am leaving behind something with you. If you hold on to it, you will never go astray: the Book of Allah.” And he asked the crowd, “Have I passed on the message?” They all answered, “Yes!” Then he ﷺ raised his finger towards the sky and said, “O Allah, be a witness. O Allah, be a witness.”",
+        "On that same day at Arafah, Allah revealed a very special verse in Surah Al-Ma’idah: “Today I have perfected your religion for you, completed My favour upon you, and chosen Islam as your way of life.” Islam was now complete.",
+        "Some of the companions felt something in their hearts that day. The Prophet ﷺ had said, “Perhaps I will not meet you again after this year.” They listened very carefully, holding on to every word.",
+        "The Farewell Hajj teaches us that every person matters, and that we should treat others with respect and fairness, whoever they are. Today you can be fair to everyone you meet, at school, at the park, and at home, and hold on to the Quran, just as the Prophet ﷺ asked."
+      ],
+      "questions": [
+        "What did the people say together while going for Hajj?",
+        "How do you think the companions felt listening to the Prophet ﷺ at Arafah?",
+        "How can you treat everyone fairly this week, whoever they are?"
+      ],
+      "activity": {
+        "label": "Hajj march",
+        "text": "Wear something white, walk around the room together saying ‘Labbayk Allahumma labbayk’, and then sit down while a parent shares one teaching from the Farewell Sermon."
+      },
+      "source": "Surah Al-Ma’idah 5:3; Sahih Muslim; Sahih al-Bukhari; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 39,
+      "unit": 8,
+      "order": 39,
+      "title": "His illness and passing",
+      "story": [
+        "Today’s story is a tender one. It may make us feel a little sad, and that is okay. Even the companions felt sad. But it is also a story full of love, comfort and hope, so let us sit close together as we hear it.",
+        "A few months after the Farewell Hajj, in the eleventh year after the Hijrah, the Prophet Muhammad ﷺ became ill. He had a fever and felt very weak. He asked his wives if he could stay in the home of Aishah while he was unwell, and they all kindly agreed.",
+        "Even when he ﷺ was too weak to go to the masjid, he still cared about the prayer of his community. He asked that Abu Bakr lead the people in Salah. So Abu Bakr stood in his place and led the prayers.",
+        "One morning, during the Fajr prayer, the Prophet ﷺ lifted the curtain of his room, which opened onto the masjid. He looked at the rows of Muslims standing together in prayer, and he was so happy to see them that he smiled. The companions were filled with joy, thinking he was getting better.",
+        "During those days, the Prophet ﷺ gave one last piece of advice that he repeated again and again: “The prayer, the prayer, and be good to those in your care.” He wanted us to hold on to Salah and to be kind to those who depend on us. Then, in Aishah’s home, he ﷺ said, “With the highest companions,” choosing to return to Allah. And so the Prophet ﷺ passed away.",
+        "The companions were heartbroken. Some could not believe it. Then Abu Bakr came and spoke to the people with calm, wise words: “Whoever worshipped Muhammad ﷺ, Muhammad ﷺ has passed away. But whoever worships Allah, Allah is Ever-Living and will never die.” Then he recited a verse from Surah Al Imran, reminding everyone that Muhammad ﷺ was a messenger, and messengers before him had also passed on.",
+        "When the people heard this, their hearts became steady. They understood that the message the Prophet ﷺ brought, the Quran and the way of Islam, was still with them, and that Allah is always with us.",
+        "When we miss someone we love, it is okay to feel sad. The Prophet ﷺ is not with us in this world, but we can still love him, send salawat upon him, and follow his advice. And the best way to start is with his very last advice: keep praying, and be kind to those around you. In sha Allah, we hope to meet him one day in Jannah."
+      ],
+      "questions": [
+        "What did the Prophet ﷺ see when he lifted the curtain during Fajr?",
+        "How do you think the companions felt, and what helped their hearts?",
+        "What was his last advice, and how can we follow it today?"
+      ],
+      "activity": {
+        "label": "Salawat circle",
+        "text": "Sit together as a family and say salawat upon the Prophet ﷺ, then choose one prayer each day this week to pray together on time."
+      },
+      "source": "Surah Al Imran 3:144; Sahih al-Bukhari; Sunan Abi Dawud; Ar-Raheeq Al-Makhtum",
+      "reviewed": false
+    },
+    {
+      "id": 40,
+      "unit": 8,
+      "order": 40,
+      "title": "His character, our example",
+      "story": [
+        "If someone asked you, “What was the Prophet Muhammad ﷺ like?” what would you say? Long after he passed away, someone asked his wife Aishah this very question. She gave a short, beautiful answer: “His character was the Quran.” That means everything good that Allah teaches in the Quran, he ﷺ lived it every single day.",
+        "Allah Himself praised him in the Quran, saying, “And indeed, you are of a great moral character.” And Allah told us that in the Messenger of Allah ﷺ we have the best example to follow. So let us look at a few of the ways he ﷺ behaved, so that we can copy them.",
+        "He was kind to children. When he ﷺ passed by children, he would greet them with salaam first. He played with them, gave them nicknames, and was gentle with them. A boy named Anas served him for ten years, and Anas said that in all that time, the Prophet ﷺ never once said “uff” to him, not even when Anas made mistakes.",
+        "He was kind to animals. He ﷺ told the story of a man who saw a thirsty dog, climbed down into a well, filled his shoe with water and gave the dog a drink. Allah was so pleased that He forgave the man. The Prophet ﷺ taught that there is reward in being kind to every living creature.",
+        "He cared about neighbours. He ﷺ said that the angel Jibril kept reminding him to be good to neighbours so often that he thought neighbours might even be given a share of inheritance! He taught that a true believer makes sure his neighbour is safe from his harm.",
+        "He smiled. One companion said that every time the Prophet ﷺ saw him, he smiled. He ﷺ also taught that smiling at your brother or sister is a charity. Imagine that, a reward just for a smile!",
+        "And he helped at home. When Aishah was asked what he did at home, she said he ﷺ would help his family with the housework, and when it was time to pray, he would go out to pray. The leader of all the believers still helped with chores!",
+        "We have learned so many stories about the Prophet ﷺ. Now it is our turn to live them. Choose one of his beautiful habits today, a smile, a salaam, a kind word, or helping at home, and do it because you love him ﷺ and you love Allah."
+      ],
+      "questions": [
+        "What did Aishah say the Prophet’s ﷺ character was?",
+        "Which of his habits do you love the most, and why?",
+        "Which one habit will you practise every day this week?"
+      ],
+      "activity": {
+        "label": "Sunnah chart",
+        "text": "Make a chart with five of the Prophet’s ﷺ habits: smiling, saying salaam, kindness to animals, helping a neighbour and helping at home. Tick each one off as your family does it this week."
+      },
+      "source": "Surah Al-Qalam 68:4; Surah Al-Ahzab 33:21; Sahih Muslim; Sahih al-Bukhari; Jami at-Tirmidhi",
+      "reviewed": false
+    }
+  ]
+}

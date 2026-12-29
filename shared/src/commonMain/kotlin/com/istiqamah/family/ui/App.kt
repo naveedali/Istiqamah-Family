@@ -19,6 +19,8 @@ import com.istiqamah.family.ui.dashboard.DashboardScreen
 import com.istiqamah.family.ui.kid.KidTodayScreen
 import com.istiqamah.family.ui.quran.QuranPathScreen
 import com.istiqamah.family.ui.quran.QuranScreen
+import com.istiqamah.family.ui.seerah.SeerahLessonScreen
+import com.istiqamah.family.ui.seerah.SeerahLibraryScreen
 import com.istiqamah.family.ui.setup.SetupScreen
 import com.istiqamah.family.ui.theme.IfColors
 import com.istiqamah.family.ui.theme.IstiqamahFamilyTheme
@@ -30,6 +32,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data class KidModeRoute(val childId: Long)
 @Serializable data class QuranRoute(val childId: Long)
 @Serializable data class QuranPathRoute(val childId: Long)
+@Serializable data class SeerahRoute(val childId: Long)
+@Serializable data class SeerahLessonRoute(val childId: Long, val lessonId: Int, val kidMode: Boolean)
 
 @Composable
 fun App() {
@@ -75,12 +79,18 @@ private fun MainNav(
                     nav.navigate(KidModeRoute(it))
                 },
                 onOpenQuran = { nav.navigate(QuranRoute(it)) },
+                onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
                 onOpenApprovals = { nav.navigate(ApprovalsRoute) },
             )
         }
         composable<KidModeRoute> { entry ->
             val route = entry.toRoute<KidModeRoute>()
-            KidTodayScreen(childId = route.childId, verifyPin = verifyPin, onExit = leaveKidMode)
+            KidTodayScreen(
+                childId = route.childId,
+                verifyPin = verifyPin,
+                onExit = leaveKidMode,
+                onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
+            )
         }
         composable<QuranRoute> { entry ->
             val route = entry.toRoute<QuranRoute>()
@@ -93,6 +103,24 @@ private fun MainNav(
         }
         composable<QuranPathRoute> { entry ->
             QuranPathScreen(childId = entry.toRoute<QuranPathRoute>().childId, onBack = { nav.popBackStack() })
+        }
+        composable<SeerahRoute> { entry ->
+            val route = entry.toRoute<SeerahRoute>()
+            SeerahLibraryScreen(
+                childId = route.childId,
+                onBack = { nav.popBackStack() },
+                onOpenLesson = { nav.navigate(SeerahLessonRoute(route.childId, it, kidMode = false)) },
+            )
+        }
+        composable<SeerahLessonRoute> { entry ->
+            val route = entry.toRoute<SeerahLessonRoute>()
+            SeerahLessonScreen(
+                childId = route.childId,
+                lessonId = route.lessonId,
+                kidMode = route.kidMode,
+                verifyPin = verifyPin,
+                onBack = { nav.popBackStack() },
+            )
         }
         composable<ApprovalsRoute> {
             ApprovalsScreen(onBack = { nav.popBackStack() })

@@ -145,3 +145,18 @@ interface QuranDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSession(session: QuranSessionEntity): Long
 }
+
+@Dao
+interface SeerahDao {
+    @Query("SELECT * FROM seerah_progress WHERE childId = :childId")
+    fun observeProgress(childId: Long): Flow<List<SeerahProgressEntity>>
+
+    @Query("SELECT * FROM seerah_progress")
+    fun observeAllProgress(): Flow<List<SeerahProgressEntity>>
+
+    @Query("SELECT * FROM seerah_progress WHERE childId = :childId AND lessonId = :lessonId")
+    suspend fun progress(childId: Long, lessonId: Int): SeerahProgressEntity?
+
+    @Upsert
+    suspend fun upsert(progress: SeerahProgressEntity)
+}
