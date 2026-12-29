@@ -64,6 +64,7 @@ fun KidTodayScreen(
     verifyPin: suspend (String) -> Boolean,
     onExit: () -> Unit,
     onOpenStory: (Int) -> Unit,
+    onOpenShop: () -> Unit,
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
@@ -122,7 +123,7 @@ fun KidTodayScreen(
                 }
             }
         }
-        StarsBar(data)
+        StarsBar(data, onShop = onOpenShop)
     }
 
     choosingFor?.let { prayer ->
@@ -280,7 +281,7 @@ private fun LearningRow(task: KidTask, icon: String, alwaysOpen: Boolean = false
 }
 
 @Composable
-private fun StarsBar(data: ChildToday) {
+private fun StarsBar(data: ChildToday, onShop: () -> Unit) {
     val left = data.child.targetPrayers.count { p -> data.logs[p]?.let { it.approved && it.status.counts } != true }
     Row(
         Modifier.padding(16.dp).navigationBarsPadding().fillMaxWidth().clip(RoundedCornerShape(20.dp))
@@ -297,6 +298,12 @@ private fun StarsBar(data: ChildToday) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        Text(
+            "Shop",
+            Modifier.clip(RoundedCornerShape(50)).background(IfColors.Gold).clickable(onClick = onShop).padding(horizontal = 16.dp, vertical = 10.dp),
+            color = IfColors.Emerald,
+            style = MaterialTheme.typography.titleSmall,
+        )
     }
 }
 

@@ -29,6 +29,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,6 +49,7 @@ import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
+import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.prayer.Cities
 import com.istiqamah.family.ui.components.IfCard
@@ -77,6 +79,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
                 )
             }
             SetupStep.CHILDREN -> ChildrenStep(state, viewModel)
+            SetupStep.REWARDS -> RewardsStep(state, viewModel)
         }
     }
 }
@@ -183,7 +186,51 @@ private fun ChildrenStep(state: SetupState, viewModel: SetupViewModel) {
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp)) }
         Spacer(Modifier.height(16.dp))
         if (!editing) {
-            PrimaryButton(if (state.saving) "Saving…" else "Finish setup", enabled = !state.saving && state.children.isNotEmpty(), onClick = viewModel::finish)
+            PrimaryButton("Next", enabled = state.children.isNotEmpty(), onClick = viewModel::toRewards)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun RewardsStep(state: SetupState, viewModel: SetupViewModel) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Text("First rewards", style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
+        Text(
+            "Optional. Children save stars and ask; nothing is spent until you approve. You can change these any time.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = IfColors.Muted,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+        )
+        state.rewards.forEachIndexed { index, choice ->
+            IfCard(Modifier.padding(bottom = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(choice.draft.emoji, style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(choice.draft.title, style = MaterialTheme.typography.titleSmall)
+                        if (choice.draft.scope == RewardScope.FAMILY_GOAL) {
+                            Text("Family goal: everyone adds stars", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                        }
+                    }
+                    OutlinedTextField(
+                        value = if (choice.draft.price == 0) "" else choice.draft.price.toString(),
+                        onValueChange = { v -> viewModel.setRewardPrice(index, v.filter(Char::isDigit).take(4).toIntOrNull() ?: 0) },
+                        modifier = Modifier.width(76.dp),
+                        enabled = choice.selected,
+                        singleLine = true,
+                        suffix = { Text("★") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                    Switch(choice.selected, onCheckedChange = { viewModel.toggleReward(index) }, Modifier.padding(start = 8.dp))
+                }
+            }
+        }
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp)) }
+        Spacer(Modifier.height(16.dp))
+        PrimaryButton(if (state.saving) "Saving…" else "Finish setup", enabled = !state.saving, onClick = { viewModel.finish() })
+        TextButton(onClick = viewModel::skipRewards, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
+            Text("Skip for now", color = IfColors.Muted)
         }
         Spacer(Modifier.height(24.dp))
     }
