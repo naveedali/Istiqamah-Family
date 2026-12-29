@@ -7,8 +7,12 @@ import androidx.room.PrimaryKey
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.LoggedBy
+import com.istiqamah.family.domain.HifzRange
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
+import com.istiqamah.family.domain.QuranRules
+import com.istiqamah.family.domain.QuranSessionType
+import com.istiqamah.family.domain.RangeStage
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Track
@@ -86,4 +90,68 @@ data class StarLedgerEntity(
     val source: StarSource,
     val sourceId: String,
     val stars: Int,
+)
+
+/** A child's Quran plan. Created at setup; [mode] mirrors [ChildEntity.quranMode]. */
+@Entity(
+    tableName = "quran_plan",
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class QuranPlanEntity(
+    @PrimaryKey val childId: Long,
+    val mode: QuranMode,
+    /** Reading mode: pages a day. */
+    val dailyGoal: Int = QuranRules.DEFAULT_DAILY_PAGES,
+    /** Qaida mode: the current Noorani Qaida lesson, 1 to 17. */
+    val qaidaLesson: Int = 1,
+    /** Hifz mode: surah numbers in the order the child will learn them. */
+    val hifzPath: List<Int> = QuranRules.DEFAULT_HIFZ_PATH,
+)
+
+/** A span of ayahs being learnt or already memorised. */
+@Entity(
+    tableName = "quran_range",
+    indices = [Index("childId"), Index(value = ["childId", "nextReview"])],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class QuranRangeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val childId: Long,
+    val surah: Int,
+    val ayahFrom: Int,
+    val ayahTo: Int,
+    val stage: RangeStage,
+    val startedOn: LocalDate,
+    val memorisedOn: LocalDate? = null,
+    val nextReview: LocalDate? = null,
+    /** How many revisions have been done since memorising. */
+    val reviewStep: Int = 0,
+    /** Position of the surah on the path when the range was started. */
+    val pathOrder: Int,
+) {
+    fun toRule() = HifzRange(surah, ayahFrom, ayahTo, stage, memorisedOn)
+    val label: String get() = QuranRules.label(surah, ayahFrom, ayahTo)
+}
+
+/** One Quran session. Qaida, reading and hifz practice have at most one row per child per day. */
+@Entity(
+    tableName = "quran_session",
+    indices = [Index(value = ["childId", "date"])],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class QuranSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val childId: Long,
+    val date: LocalDate,
+    val type: QuranSessionType,
+    /** Qaida: the lesson. Reading: pages. Hifz practice and revision: 1. */
+    val amount: Int,
+    val rangeId: Long? = null,
+    val teacherNote: String = "",
 )

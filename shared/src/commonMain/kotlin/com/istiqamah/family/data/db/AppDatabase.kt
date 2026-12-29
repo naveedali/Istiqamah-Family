@@ -1,5 +1,6 @@
 package com.istiqamah.family.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -10,9 +11,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
 @Database(
-    entities = [FamilyEntity::class, ChildEntity::class, SalahLogEntity::class, StarLedgerEntity::class],
-    version = 1,
+    entities = [
+        FamilyEntity::class, ChildEntity::class, SalahLogEntity::class, StarLedgerEntity::class,
+        QuranPlanEntity::class, QuranRangeEntity::class, QuranSessionEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -21,6 +26,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun childDao(): ChildDao
     abstract fun salahLogDao(): SalahLogDao
     abstract fun starLedgerDao(): StarLedgerDao
+    abstract fun quranDao(): QuranDao
 
     companion object {
         const val FILE_NAME = "istiqamah_family.db"
