@@ -86,6 +86,15 @@ interface StarLedgerDao {
     @Query("SELECT COALESCE(SUM(stars), 0) FROM star_ledger WHERE childId = :childId")
     fun observeBalance(childId: Long): Flow<Int>
 
+    @Query(
+        "SELECT childId, COALESCE(SUM(CASE WHEN stars > 0 THEN stars ELSE 0 END), 0) AS earned, " +
+            "COALESCE(SUM(CASE WHEN stars < 0 THEN -stars ELSE 0 END), 0) AS spent FROM star_ledger GROUP BY childId",
+    )
+    fun observeTotals(): Flow<List<ChildStarTotals>>
+
+    @Query("SELECT COALESCE(SUM(stars), 0) FROM star_ledger WHERE childId = :childId")
+    suspend fun balance(childId: Long): Int
+
     @Query("SELECT childId, COALESCE(SUM(stars), 0) AS balance FROM star_ledger GROUP BY childId")
     fun observeBalances(): Flow<List<ChildBalance>>
 
@@ -100,6 +109,11 @@ interface StarLedgerDao {
 }
 
 data class ChildBalance(val childId: Long, val balance: Int)
+
+/** Earned counts positive entries, spent the SPEND entries; the balance is their difference. */
+data class ChildStarTotals(val childId: Long, val earned: Int, val spent: Int) {
+    val balance: Int get() = earned - spent
+}
 
 @Dao
 interface QuranDao {
@@ -159,4 +173,40 @@ interface SeerahDao {
 
     @Upsert
     suspend fun upsert(progress: SeerahProgressEntity)
+}
+
+@Dao
+interface RewardDao {
+    @Query("SELECT * FROM reward ORDER BY active DESC, price, id")
+    fun observeRewards(): Flow<List<RewardEntity>>
+
+    @Query("SELECT * FROM reward WHERE id = :id")
+    suspend fun reward(id: Long): RewardEntity?
+
+    @Query("SELECT * FROM reward WHERE scope = 'CHILD' AND childId = :childId AND active = 1")
+    suspend fun childRewards(childId: Long): List<RewardEntity>
+
+    @Insert
+    suspend fun insertReward(reward: RewardEntity): Long
+
+    @Update
+    suspend fun updateReward(reward: RewardEntity)
+
+    @Query("SELECT * FROM redemption ORDER BY requestedAt DESC, id DESC")
+    fun observeRedemptions(): Flow<List<RedemptionEntity>>
+
+    @Query("SELECT * FROM redemption WHERE id = :id")
+    suspend fun redemption(id: Long): RedemptionEntity?
+
+    @Query("SELECT * FROM redemption WHERE childId = :childId AND status = 'PENDING'")
+    suspend fun pendingFor(childId: Long): List<RedemptionEntity>
+
+    @Query("SELECT * FROM redemption WHERE rewardId = :rewardId AND status = 'PENDING'")
+    suspend fun pendingForReward(rewardId: Long): List<RedemptionEntity>
+
+    @Insert
+    suspend fun insertRedemption(redemption: RedemptionEntity): Long
+
+    @Update
+    suspend fun updateRedemption(redemption: RedemptionEntity)
 }
