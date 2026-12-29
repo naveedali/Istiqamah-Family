@@ -4,8 +4,11 @@ import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.domain.ParentUnlock
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.ReminderScheduler
+import com.istiqamah.family.data.ReminderSettingsRepository
 import com.istiqamah.family.data.ReportRepository
 import com.istiqamah.family.ui.report.ReportViewModel
+import com.istiqamah.family.ui.reminders.ReminderSettingsViewModel
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
@@ -37,6 +40,8 @@ val sharedModule = module {
     single { KidModeLock(get()) }
     single { ParentUnlock() }
     single { ReportRepository(get()) }
+    single { ReminderSettingsRepository(get()) }
+    single { ReminderScheduler(get(), get(), get(), get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
@@ -46,6 +51,7 @@ val sharedModule = module {
     viewModel { RewardsViewModel(get(), get()) }
     viewModel { params -> KidShopViewModel(params.get(), get()) }
     viewModel { params -> ReportViewModel(params.get(), get()) }
+    viewModel { ReminderSettingsViewModel(get(), get(), get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {
