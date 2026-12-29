@@ -1,0 +1,71 @@
+package com.istiqamah.family.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.istiqamah.family.ui.theme.IfColors
+
+/** Who is using the app right now. Shown at the top of every screen after setup. */
+sealed interface AppMode {
+    data object Parent : AppMode
+    data class Kid(val childId: Long) : AppMode
+
+    companion object {
+        /** Kid mode, the kid shop and a story opened from kid mode belong to the child; everything else is the parent's. */
+        fun forRoute(route: Any?): AppMode = when (route) {
+            is KidModeRoute -> Kid(route.childId)
+            is KidShopRoute -> Kid(route.childId)
+            is SeerahLessonRoute -> if (route.kidMode) Kid(route.childId) else Parent
+            else -> Parent
+        }
+    }
+}
+
+/** A compact, unmistakable band: emerald for parents, gold for kid mode. It also covers the status bar. */
+@Composable
+fun ModeBanner(mode: AppMode, childName: String?) {
+    val kid = mode is AppMode.Kid
+    val background = if (kid) IfColors.Gold else IfColors.Emerald
+    val ink = if (kid) IfColors.Emerald else IfColors.Gold
+    val label = if (kid) listOfNotNull("KID MODE", "LITTLE LANTERNS", childName?.uppercase()).joinToString(" · ") else "PARENT MODE"
+    val description = if (kid) "Kid mode" + (childName?.let { " for $it" } ?: "") else "Parent mode"
+    Row(
+        Modifier.fillMaxWidth().background(background).statusBarsPadding().height(30.dp).padding(horizontal = 16.dp)
+            .clearAndSetSemantics {
+                heading()
+                contentDescription = description
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(if (kid) "🔒" else "🛡️", fontSize = 13.sp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            label,
+            color = ink,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.KidModeLock
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -35,6 +36,8 @@ class RootViewModel(private val repository: FamilyRepository, private val kidMod
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RootUi(RootState.LOADING))
 
     suspend fun verifyPin(pin: String): Boolean = repository.verifyPin(pin)
+
+    fun childName(id: Long): Flow<String?> = repository.child(id).map { it?.name }
 
     fun enterKidMode(childId: Long) = kidModeLock.enter(childId)
 

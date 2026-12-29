@@ -2,6 +2,15 @@ package com.istiqamah.family.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.NavDestination.Companion.hasRoute
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -51,6 +60,7 @@ fun App() {
                     startInKidMode = state.kidModeChildId,
                     onEnterKidMode = root::enterKidMode,
                     onLeaveKidMode = root::leaveKidMode,
+                    childName = root::childName,
                 )
             }
         }
@@ -63,8 +73,13 @@ private fun MainNav(
     startInKidMode: Long?,
     onEnterKidMode: (Long) -> Unit,
     onLeaveKidMode: () -> Unit,
+    childName: (Long) -> Flow<String?>,
 ) {
     val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val mode = AppMode.forRoute(entry?.let(::typedRoute))
+    val childName by remember(mode) { (mode as? AppMode.Kid)?.let { childName(it.childId) } ?: flowOf(null) }
+        .collectAsStateWithLifecycle(null)
     // Kid mode left open (the app was closed from recents) reopens straight in kid mode.
     val start: Any = remember { startInKidMode?.let { KidModeRoute(it) } ?: DashboardRoute }
     val leaveKidMode = {
@@ -72,64 +87,79 @@ private fun MainNav(
         // Kid mode may be the first screen after a restart, so go to the dashboard rather than back.
         nav.navigate(DashboardRoute) { popUpTo(nav.graph.id) { inclusive = true } }
     }
-    NavHost(nav, startDestination = start) {
-        composable<DashboardRoute> {
-            DashboardScreen(
-                verifyPin = verifyPin,
-                onOpenKidMode = {
-                    onEnterKidMode(it)
-                    nav.navigate(KidModeRoute(it))
-                },
-                onOpenQuran = { nav.navigate(QuranRoute(it)) },
-                onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
-                onOpenApprovals = { nav.navigate(ApprovalsRoute) },
-            )
+    Column(Modifier.fillMaxSize()) {
+        ModeBanner(mode, childName)
+        // The banner already covers the status bar, so screens below don't pad for it again.
+        NavHost(nav, startDestination = start, modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) {
+            composable<DashboardRoute> {
+                DashboardScreen(
+                    verifyPin = verifyPin,
+                    onOpenKidMode = {
+                        onEnterKidMode(it)
+                        nav.navigate(KidModeRoute(it))
+                    },
+                    onOpenQuran = { nav.navigate(QuranRoute(it)) },
+                    onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
+                    onOpenApprovals = { nav.navigate(ApprovalsRoute) },
+                )
+            }
+            composable<KidModeRoute> { entry ->
+                val route = entry.toRoute<KidModeRoute>()
+                KidTodayScreen(
+                    childId = route.childId,
+                    verifyPin = verifyPin,
+                    onExit = leaveKidMode,
+                    onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
+                    onOpenShop = { nav.navigate(KidShopRoute(route.childId)) },
+                )
+            }
+            composable<QuranRoute> { entry ->
+                val route = entry.toRoute<QuranRoute>()
+                QuranScreen(
+                    childId = route.childId,
+                    verifyPin = verifyPin,
+                    onBack = { nav.popBackStack() },
+                    onOpenPath = { nav.navigate(QuranPathRoute(route.childId)) },
+                )
+            }
+            composable<QuranPathRoute> { entry ->
+                QuranPathScreen(childId = entry.toRoute<QuranPathRoute>().childId, onBack = { nav.popBackStack() })
+            }
+            composable<SeerahRoute> { entry ->
+                val route = entry.toRoute<SeerahRoute>()
+                SeerahLibraryScreen(
+                    childId = route.childId,
+                    onBack = { nav.popBackStack() },
+                    onOpenLesson = { nav.navigate(SeerahLessonRoute(route.childId, it, kidMode = false)) },
+                )
+            }
+            composable<SeerahLessonRoute> { entry ->
+                val route = entry.toRoute<SeerahLessonRoute>()
+                SeerahLessonScreen(
+                    childId = route.childId,
+                    lessonId = route.lessonId,
+                    kidMode = route.kidMode,
+                    verifyPin = verifyPin,
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable<ApprovalsRoute> {
+                RewardsScreen(onBack = { nav.popBackStack() })
+            }
+            composable<KidShopRoute> { entry ->
+                KidShopScreen(entry.toRoute<KidShopRoute>().childId, onBack = { nav.popBackStack() })
+            }
         }
-        composable<KidModeRoute> { entry ->
-            val route = entry.toRoute<KidModeRoute>()
-            KidTodayScreen(
-                childId = route.childId,
-                verifyPin = verifyPin,
-                onExit = leaveKidMode,
-                onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
-                onOpenShop = { nav.navigate(KidShopRoute(route.childId)) },
-            )
-        }
-        composable<QuranRoute> { entry ->
-            val route = entry.toRoute<QuranRoute>()
-            QuranScreen(
-                childId = route.childId,
-                verifyPin = verifyPin,
-                onBack = { nav.popBackStack() },
-                onOpenPath = { nav.navigate(QuranPathRoute(route.childId)) },
-            )
-        }
-        composable<QuranPathRoute> { entry ->
-            QuranPathScreen(childId = entry.toRoute<QuranPathRoute>().childId, onBack = { nav.popBackStack() })
-        }
-        composable<SeerahRoute> { entry ->
-            val route = entry.toRoute<SeerahRoute>()
-            SeerahLibraryScreen(
-                childId = route.childId,
-                onBack = { nav.popBackStack() },
-                onOpenLesson = { nav.navigate(SeerahLessonRoute(route.childId, it, kidMode = false)) },
-            )
-        }
-        composable<SeerahLessonRoute> { entry ->
-            val route = entry.toRoute<SeerahLessonRoute>()
-            SeerahLessonScreen(
-                childId = route.childId,
-                lessonId = route.lessonId,
-                kidMode = route.kidMode,
-                verifyPin = verifyPin,
-                onBack = { nav.popBackStack() },
-            )
-        }
-        composable<ApprovalsRoute> {
-            RewardsScreen(onBack = { nav.popBackStack() })
-        }
-        composable<KidShopRoute> { entry ->
-            KidShopScreen(entry.toRoute<KidShopRoute>().childId, onBack = { nav.popBackStack() })
-        }
+    }
+}
+
+/** The typed route of the screens whose mode depends on it; null for the rest (all parent screens). */
+private fun typedRoute(entry: NavBackStackEntry): Any? {
+    val d = entry.destination
+    return when {
+        d.hasRoute<KidModeRoute>() -> entry.toRoute<KidModeRoute>()
+        d.hasRoute<KidShopRoute>() -> entry.toRoute<KidShopRoute>()
+        d.hasRoute<SeerahLessonRoute>() -> entry.toRoute<SeerahLessonRoute>()
+        else -> null
     }
 }
