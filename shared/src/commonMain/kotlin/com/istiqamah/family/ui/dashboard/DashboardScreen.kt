@@ -39,6 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.ChildSummary
 import com.istiqamah.family.domain.ReportReminder
+import com.istiqamah.family.data.ReminderSettingsRepository
+import com.istiqamah.family.ui.reminders.rememberReminderPermission
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import org.koin.compose.koinInject
 import com.istiqamah.family.data.db.SalahLogEntity
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
@@ -63,9 +68,13 @@ fun DashboardScreen(
     onOpenSeerah: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
     onOpenReport: (weeksBack: Int) -> Unit,
+    onOpenReminders: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val reminderSettings: ReminderSettingsRepository = koinInject()
+    val cardDismissed by reminderSettings.cardDismissed.collectAsStateWithLifecycle()
+    val permission = rememberReminderPermission()
     var sheetFor by remember { mutableStateOf<Pair<ChildSummary, Prayer>?>(null) }
     var pinRequest by remember { mutableStateOf<PinRequest?>(null) }
 
@@ -73,7 +82,10 @@ fun DashboardScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }, onReport = { onOpenReport(0) }) }
+        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }, onReport = { onOpenReport(0) }, onReminders = onOpenReminders) }
+        if (!cardDismissed && permission.permitted == false) {
+            item { ReminderCard(onTurnOn = permission.ask, onNotNow = reminderSettings::dismissCard) }
+        }
         state.reportWeeksBack?.let { weeksBack ->
             item { ReportCard(ReportReminder.title(weeksBack), onOpen = { onOpenReport(weeksBack) }) }
         }
@@ -136,7 +148,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () -> Unit) {
+private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () -> Unit, onReminders: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -144,7 +156,14 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
             .statusBarsPadding()
             .padding(20.dp),
     ) {
-        Text(state.date?.let(::formatDayHeader).orEmpty(), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(state.date?.let(::formatDayHeader).orEmpty(), Modifier.weight(1f), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onReminders)
+                    .semantics { contentDescription = "Prayer reminders" },
+                contentAlignment = Alignment.Center,
+            ) { Text("🔔", style = MaterialTheme.typography.titleMedium) }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Our family today", Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
             Text(
@@ -180,6 +199,32 @@ private fun inMinutes(minutes: Long): String = when {
     minutes < 1 -> "now"
     minutes < 60 -> "in $minutes min"
     else -> "in ${minutes / 60} h ${minutes % 60} min"
+}
+
+/** Shown once, until dismissed or notifications are allowed. Never asks cold at launch. */
+@Composable
+private fun ReminderCard(onTurnOn: () -> Unit, onNotNow: () -> Unit) {
+    Column(
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(IfColors.GoldSoft).padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("🔔", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Prayer reminders", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+                Text(
+                    "Get a gentle reminder at each prayer time to check in with your children.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = IfColors.Muted,
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onNotNow) { Text("Not now", color = IfColors.Muted) }
+            TextButton(onClick = onTurnOn) { Text("Turn on", color = IfColors.Emerald) }
+        }
+    }
 }
 
 /** Sunday evening and Monday: the week's report, one tap away. */
