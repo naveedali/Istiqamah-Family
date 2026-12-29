@@ -14,6 +14,8 @@ import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.QuranSessionType
 import com.istiqamah.family.domain.RangeStage
+import com.istiqamah.family.domain.RedemptionStatus
+import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Track
@@ -174,3 +176,47 @@ data class SeerahProgressEntity(
 ) {
     fun toRule() = LessonProgress(lessonId, heardOn, answeredOn, activityOn)
 }
+
+/** A reward a parent offers. Archived rewards stay so spending history still names them. */
+@Entity(
+    tableName = "reward",
+    indices = [Index("childId")],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class RewardEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val emoji: String,
+    /** Stars to redeem it, or the pooled target for a family goal. */
+    val price: Int,
+    val scope: RewardScope,
+    /** Only for [RewardScope.CHILD]. */
+    val childId: Long? = null,
+    val active: Boolean = true,
+    val createdAt: Long,
+)
+
+/**
+ * A child's request to spend stars. For a family goal it is a contribution of [price] stars.
+ * Stars only move when a parent approves: a SPEND ledger entry of -price keyed by this id.
+ */
+@Entity(
+    tableName = "redemption",
+    indices = [Index("rewardId"), Index("childId"), Index("status")],
+    foreignKeys = [
+        ForeignKey(entity = RewardEntity::class, parentColumns = ["id"], childColumns = ["rewardId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class RedemptionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val rewardId: Long,
+    val childId: Long,
+    /** The price when asked, so a later price change doesn't alter a request. */
+    val price: Int,
+    val requestedAt: Long,
+    val decidedAt: Long? = null,
+    val status: RedemptionStatus = RedemptionStatus.PENDING,
+)

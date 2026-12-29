@@ -2,6 +2,7 @@ package com.istiqamah.family.di
 
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.prayer.PrayerTimesCalculator
@@ -26,6 +27,7 @@ val sharedModule = module {
     single { QuranRepository(get()) }
     single { SeerahContent() }
     single { SeerahRepository(get(), get()) }
+    single { RewardsRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     viewModel { RootViewModel(get()) }
     viewModel { SetupViewModel(get()) }
