@@ -230,7 +230,7 @@ fun SeerahLessonScreen(
     }
     if (askingPin) {
         PinDialog(
-            reason = "Undo a Seerah step",
+            action = "undo a step on this story",
             verify = verifyPin,
             onUnlocked = {
                 askingPin = false

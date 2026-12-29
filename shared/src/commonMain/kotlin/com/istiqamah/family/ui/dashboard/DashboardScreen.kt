@@ -71,13 +71,13 @@ fun DashboardScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state, onRewards = { pinRequest = PinRequest("Open rewards", onOpenApprovals) }) }
+        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }) }
         if (state.pendingCount > 0) {
             item {
                 ApprovalBanner(
                     count = state.pendingCount,
                     text = state.pendingSummary.orEmpty(),
-                    onReview = { pinRequest = PinRequest("Review your children's requests", onOpenApprovals) },
+                    onReview = { pinRequest = PinRequest("review your children's requests", onOpenApprovals) },
                 )
             }
         }
@@ -92,7 +92,7 @@ fun DashboardScreen(
                 onSeerah = { onOpenSeerah(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
                     pinRequest = PinRequest(
-                        if (enabled) "Let ${summary.child.name} log their own prayers" else "Turn off self logging",
+                        if (enabled) "let ${summary.child.name} log their own prayers" else "stop ${summary.child.name} logging their own prayers",
                     ) { viewModel.setSelfLogging(summary.child.id, enabled) }
                 },
             )
@@ -119,7 +119,7 @@ fun DashboardScreen(
 
     pinRequest?.let { request ->
         PinDialog(
-            reason = request.reason,
+            action = request.reason,
             verify = verifyPin,
             onUnlocked = {
                 pinRequest = null

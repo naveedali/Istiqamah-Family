@@ -2,6 +2,16 @@ package com.istiqamah.family.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.istiqamah.family.domain.ParentUnlock
+import com.istiqamah.family.ui.pin.LocalParentUnlock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.time.Clock
+import org.koin.compose.koinInject
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -51,17 +61,22 @@ fun App() {
     IstiqamahFamilyTheme {
         val root: RootViewModel = koinViewModel()
         val state by root.state.collectAsStateWithLifecycle()
-        Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
-            when (state.state) {
-                RootState.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = IfColors.Emerald)
-                RootState.NEEDS_SETUP -> SetupScreen()
-                RootState.READY -> MainNav(
-                    verifyPin = root::verifyPin,
-                    startInKidMode = state.kidModeChildId,
-                    onEnterKidMode = root::enterKidMode,
-                    onLeaveKidMode = root::leaveKidMode,
-                    childName = root::childName,
-                )
+        val parentUnlock: ParentUnlock = koinInject()
+        // Backgrounding the app ends the parent unlock at once.
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { parentUnlock.lock() }
+        CompositionLocalProvider(LocalParentUnlock provides parentUnlock) {
+            Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
+                when (state.state) {
+                    RootState.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = IfColors.Emerald)
+                    RootState.NEEDS_SETUP -> SetupScreen()
+                    RootState.READY -> MainNav(
+                        verifyPin = root::verifyPin,
+                        startInKidMode = state.kidModeChildId,
+                        onEnterKidMode = root::enterKidMode,
+                        onLeaveKidMode = root::leaveKidMode,
+                        childName = root::childName,
+                    )
+                }
             }
         }
     }
@@ -78,6 +93,14 @@ private fun MainNav(
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val mode = AppMode.forRoute(entry?.let(::typedRoute))
+    val unlock = LocalParentUnlock.current
+    val unlockedUntil by (unlock?.until ?: MutableStateFlow(null)).collectAsStateWithLifecycle()
+    LaunchedEffect(unlockedUntil) {
+        // Clears the "unlocked" label when the 5 minutes run out.
+        val until = unlockedUntil ?: return@LaunchedEffect
+        delay(until - Clock.System.now())
+        unlock?.isUnlocked()
+    }
     val childName by remember(mode) { (mode as? AppMode.Kid)?.let { childName(it.childId) } ?: flowOf(null) }
         .collectAsStateWithLifecycle(null)
     // Kid mode left open (the app was closed from recents) reopens straight in kid mode.
@@ -88,14 +111,15 @@ private fun MainNav(
         nav.navigate(DashboardRoute) { popUpTo(nav.graph.id) { inclusive = true } }
     }
     Column(Modifier.fillMaxSize()) {
-        ModeBanner(mode, childName)
+        ModeBanner(mode, childName, unlocked = unlockedUntil != null && mode is AppMode.Parent, onLockNow = { unlock?.lock() })
         // The banner already covers the status bar, so screens below don't pad for it again.
         NavHost(nav, startDestination = start, modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) {
             composable<DashboardRoute> {
                 DashboardScreen(
                     verifyPin = verifyPin,
                     onOpenKidMode = {
-                        onEnterKidMode(it)
+                        unlock?.lock()
+                    onEnterKidMode(it)
                         nav.navigate(KidModeRoute(it))
                     },
                     onOpenQuran = { nav.navigate(QuranRoute(it)) },
