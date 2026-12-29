@@ -5,6 +5,9 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.SeerahContent
+import com.istiqamah.family.data.SeerahFixtures
+import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.QuranMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -40,6 +43,7 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(2).close()
+        helper.runMigrationsAndValidate(3).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -49,6 +53,34 @@ class MigrationTest {
             assertEquals(QuranMode.QAIDA, journey.mode, "plan defaults to the child's v1 Quran mode")
             quran.logQaidaPractice(1)
             assertEquals(QuranMode.QAIDA, db.quranDao().plan(1)?.mode, "the plan row is created on first use")
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun version2QuranDataSurvivesAndSeerahStartsEmpty() = runTest {
+        helper.createDatabase(2).apply {
+            execSQL(
+                "INSERT INTO child (id, name, avatar, birthYear, ageBand, tracks, targetPrayers, quranMode, colour, selfLogging, sortOrder) " +
+                    "VALUES (1, 'Ali', 'STAR', 2015, 'YOUNG_PRACTISER', 'SALAH,QURAN,SEERAH', 'FAJR,DHUHR', 'HIFZ', 0, 0, 0)",
+            )
+            execSQL("INSERT INTO quran_plan (childId, mode, dailyGoal, qaidaLesson, hifzPath) VALUES (1, 'HIFZ', 2, 1, '1,114,113')")
+            execSQL(
+                "INSERT INTO quran_range (id, childId, surah, ayahFrom, ayahTo, stage, startedOn, memorisedOn, nextReview, reviewStep, pathOrder) " +
+                    "VALUES (1, 1, 1, 1, 7, 'MEMORISED', '2026-12-01', '2026-12-05', '2026-12-06', 0, 0)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(3).close()
+
+        val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
+        try {
+            assertEquals(listOf(1, 114, 113), db.quranDao().plan(1)?.hifzPath)
+            assertEquals(1, db.quranDao().ranges(1).size)
+            val seerah = SeerahRepository(db, SeerahContent { SeerahFixtures.JSON })
+            val journey = assertNotNull(seerah.journey(1, LocalDate(2026, 12, 20)).first())
+            assertEquals(0, journey.heardCount)
+            assertEquals(1, journey.nextLesson?.id)
         } finally {
             db.close()
         }

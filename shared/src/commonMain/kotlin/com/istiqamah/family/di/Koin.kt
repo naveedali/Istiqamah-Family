@@ -2,6 +2,8 @@ package com.istiqamah.family.di
 
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.SeerahContent
+import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.approvals.ApprovalsViewModel
 import com.istiqamah.family.ui.dashboard.DashboardViewModel
@@ -21,6 +23,8 @@ expect val platformModule: Module
 val sharedModule = module {
     single { FamilyRepository(get()) }
     single { QuranRepository(get()) }
+    single { SeerahContent() }
+    single { SeerahRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     viewModel { RootViewModel(get()) }
     viewModel { SetupViewModel(get()) }

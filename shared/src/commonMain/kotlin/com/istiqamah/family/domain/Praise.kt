@@ -24,5 +24,15 @@ object Praise {
     /** Deterministic so the same log shows the same line on every recomposition. */
     fun lineFor(seed: Int): String = lines[(seed % lines.size + lines.size) % lines.size]
 
+    private val storyLines = listOf(
+        "MashaAllah, you listened so well!",
+        "What a lovely story to learn together.",
+        "The Prophet ﷺ would love how you learn about him.",
+        "Beautiful thinking, well done!",
+        "You're following the best example.",
+    )
+
+    fun storyLineFor(seed: Int): String = storyLines[(seed % storyLines.size + storyLines.size) % storyLines.size]
+
     fun quranLineFor(seed: Int): String = quranLines[(seed % quranLines.size + quranLines.size) % quranLines.size]
 }
