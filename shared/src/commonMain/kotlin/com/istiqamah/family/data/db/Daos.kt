@@ -59,6 +59,9 @@ interface SalahLogDao {
     @Query("SELECT * FROM salah_log WHERE childId = :childId AND date = :date")
     suspend fun forChildOn(childId: Long, date: LocalDate): List<SalahLogEntity>
 
+    @Query("SELECT * FROM salah_log WHERE date BETWEEN :from AND :to")
+    suspend fun between(from: LocalDate, to: LocalDate): List<SalahLogEntity>
+
     @Query("SELECT * FROM salah_log WHERE id = :id")
     suspend fun get(id: Long): SalahLogEntity?
 
@@ -98,6 +101,12 @@ interface StarLedgerDao {
     @Query("SELECT childId, COALESCE(SUM(stars), 0) AS balance FROM star_ledger GROUP BY childId")
     fun observeBalances(): Flow<List<ChildBalance>>
 
+    @Query("SELECT * FROM star_ledger WHERE date BETWEEN :from AND :to")
+    suspend fun between(from: LocalDate, to: LocalDate): List<StarLedgerEntity>
+
+    @Query("SELECT childId, COALESCE(SUM(stars), 0) AS balance FROM star_ledger WHERE date <= :to GROUP BY childId")
+    suspend fun balancesUpTo(to: LocalDate): List<ChildBalance>
+
     @Query("SELECT * FROM star_ledger WHERE childId = :childId ORDER BY date DESC, id DESC")
     fun observeHistory(childId: Long): Flow<List<StarLedgerEntity>>
 
@@ -109,6 +118,8 @@ interface StarLedgerDao {
 }
 
 data class ChildBalance(val childId: Long, val balance: Int)
+
+data class ChildDate(val childId: Long, val date: LocalDate)
 
 /** Earned counts positive entries, spent the SPEND entries; the balance is their difference. */
 data class ChildStarTotals(val childId: Long, val earned: Int, val spent: Int) {
@@ -150,6 +161,15 @@ interface QuranDao {
     @Query("SELECT * FROM quran_session WHERE childId = :childId AND date = :date ORDER BY id")
     fun observeSessionsOn(childId: Long, date: LocalDate): Flow<List<QuranSessionEntity>>
 
+    @Query("SELECT * FROM quran_session WHERE date BETWEEN :from AND :to")
+    suspend fun sessionsBetween(from: LocalDate, to: LocalDate): List<QuranSessionEntity>
+
+    @Query("SELECT childId, MAX(date) AS date FROM quran_session WHERE date <= :to AND amount > 0 GROUP BY childId")
+    suspend fun lastSessionDates(to: LocalDate): List<ChildDate>
+
+    @Query("SELECT * FROM quran_range")
+    suspend fun allRanges(): List<QuranRangeEntity>
+
     @Query("SELECT * FROM quran_session WHERE date = :date")
     fun observeAllSessionsOn(date: LocalDate): Flow<List<QuranSessionEntity>>
 
@@ -167,6 +187,9 @@ interface SeerahDao {
 
     @Query("SELECT * FROM seerah_progress")
     fun observeAllProgress(): Flow<List<SeerahProgressEntity>>
+
+    @Query("SELECT * FROM seerah_progress")
+    suspend fun allProgress(): List<SeerahProgressEntity>
 
     @Query("SELECT * FROM seerah_progress WHERE childId = :childId AND lessonId = :lessonId")
     suspend fun progress(childId: Long, lessonId: Int): SeerahProgressEntity?
