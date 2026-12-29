@@ -1,6 +1,7 @@
 package com.istiqamah.family.di
 
 import androidx.room.Room
+import com.istiqamah.family.data.SettingsStore
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -11,6 +12,7 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 actual val platformModule: Module = module {
+    single<SettingsStore> { IosSettingsStore() }
     single<AppDatabase> {
         Room.databaseBuilder<AppDatabase>(name = documentDirectory() + "/" + AppDatabase.FILE_NAME).configured()
     }
