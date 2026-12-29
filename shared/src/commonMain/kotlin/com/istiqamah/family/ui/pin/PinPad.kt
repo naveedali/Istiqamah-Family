@@ -1,5 +1,11 @@
 package com.istiqamah.family.ui.pin
 
+import com.istiqamah.family.domain.ParentUnlock
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,11 +16,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.istiqamah.family.domain.Pin
@@ -99,14 +102,28 @@ fun PinPad(
 
 private val Color_Error = androidx.compose.ui.graphics.Color(0xFFB3261E)
 
-/** Parent gate. [verify] checks the PIN; [onUnlocked] runs only on success. */
+/** The parent unlock session for this app; null in previews, where every gate asks. */
+val LocalParentUnlock = staticCompositionLocalOf<ParentUnlock?> { null }
+
+/**
+ * Parent gate. [action] says in plain words what the PIN is for, finishing
+ * "Enter your PIN to …". While the parent is unlocked, [onUnlocked] runs straight away with
+ * no dialog. [alwaysAsk] is for leaving kid mode, which never skips the PIN.
+ */
 @Composable
 fun PinDialog(
-    reason: String,
+    action: String,
     verify: suspend (String) -> Boolean,
     onUnlocked: () -> Unit,
     onDismiss: () -> Unit,
+    alwaysAsk: Boolean = false,
 ) {
+    val unlock = LocalParentUnlock.current
+    val passed = remember { !alwaysAsk && unlock?.tryPass() == true }
+    if (passed) {
+        LaunchedEffect(Unit) { onUnlocked() }
+        return
+    }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     Dialog(onDismissRequest = onDismiss) {
@@ -116,15 +133,30 @@ fun PinDialog(
         ) {
             PinPad(
                 title = "Parent PIN",
-                subtitle = reason,
+                subtitle = "Enter your PIN to $action",
                 error = error,
                 onComplete = { pin ->
                     scope.launch {
-                        if (verify(pin)) onUnlocked() else error = "That PIN didn't match. Try again."
+                        if (verify(pin)) {
+                            unlock?.unlock()
+                            onUnlocked()
+                        } else {
+                            error = "That PIN didn't match. Try again."
+                        }
                     }
                 },
+            )
+            Text(
+                PIN_WHY,
+                Modifier.padding(top = 12.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = IfColors.Muted,
+                textAlign = TextAlign.Center,
             )
             TextButton(onClick = onDismiss) { Text("Cancel", color = IfColors.Emerald) }
         }
     }
 }
+
+/** The same line under every PIN prompt. */
+const val PIN_WHY = "Your PIN keeps settings and stars safe if a child picks up the phone. It stays unlocked for 5 minutes."

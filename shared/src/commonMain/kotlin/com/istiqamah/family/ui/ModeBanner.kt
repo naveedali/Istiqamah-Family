@@ -1,6 +1,11 @@
 package com.istiqamah.family.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,31 +46,47 @@ sealed interface AppMode {
 
 /** A compact, unmistakable band: emerald for parents, gold for kid mode. It also covers the status bar. */
 @Composable
-fun ModeBanner(mode: AppMode, childName: String?) {
+fun ModeBanner(mode: AppMode, childName: String?, unlocked: Boolean = false, onLockNow: () -> Unit = {}) {
     val kid = mode is AppMode.Kid
     val background = if (kid) IfColors.Gold else IfColors.Emerald
     val ink = if (kid) IfColors.Emerald else IfColors.Gold
-    val label = if (kid) listOfNotNull("KID MODE", "LITTLE LANTERNS", childName?.uppercase()).joinToString(" · ") else "PARENT MODE"
+    val label = when {
+        kid -> listOfNotNull("KID MODE", "LITTLE LANTERNS", childName?.uppercase()).joinToString(" · ")
+        unlocked -> "PARENT MODE · UNLOCKED"
+        else -> "PARENT MODE"
+    }
     val description = if (kid) "Kid mode" + (childName?.let { " for $it" } ?: "") else "Parent mode"
-    Row(
-        Modifier.fillMaxWidth().background(background).statusBarsPadding().height(30.dp).padding(horizontal = 16.dp)
-            .clearAndSetSemantics {
-                heading()
-                contentDescription = description
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Text(if (kid) "🔒" else "🛡️", fontSize = 13.sp)
-        Spacer(Modifier.width(8.dp))
-        Text(
-            label,
-            color = ink,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.5.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    Box(Modifier.fillMaxWidth().background(background).statusBarsPadding().height(30.dp)) {
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp)
+                .clearAndSetSemantics {
+                    heading()
+                    contentDescription = description + if (unlocked) ", unlocked" else ""
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(if (kid) "🔒" else "🛡️", fontSize = 13.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                label,
+                color = ink,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 1.5.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (unlocked) {
+            Text(
+                "Lock now",
+                Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).clip(RoundedCornerShape(50)).clickable(onClick = onLockNow)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                color = IfColors.Card,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }

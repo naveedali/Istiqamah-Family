@@ -146,7 +146,8 @@ fun KidTodayScreen(
 
     if (askingPin) {
         PinDialog(
-            reason = "Leave kid mode",
+            action = "leave kid mode",
+            alwaysAsk = true,
             verify = verifyPin,
             onUnlocked = {
                 askingPin = false

@@ -1,5 +1,6 @@
 package com.istiqamah.family.ui.quran
 
+import com.istiqamah.family.domain.QuranTabState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -76,22 +77,27 @@ fun QuranScreen(
     val journey by viewModel.journey.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val plants by viewModel.gardenPlants.collectAsStateWithLifecycle()
+    // The tab being looked at; the daily plan only changes through the explicit button.
+    var viewed by remember { mutableStateOf<QuranMode?>(null) }
+    var confirmMode by remember { mutableStateOf<QuranMode?>(null) }
     var pendingMode by remember { mutableStateOf<QuranMode?>(null) }
     var proposal by remember { mutableStateOf<RangeProposal?>(null) }
 
     val data = journey ?: return
     Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            TopBar(title = "${data.child.name} · ${data.mode.label}", subtitle = "Quran journey", onBack = onBack)
+            TopBar(title = "${data.child.name}'s Quran", subtitle = "Daily plan: ${data.mode.label}", onBack = onBack)
+            val tab = QuranTabState(viewed = viewed ?: data.mode, plan = data.mode)
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModeSwitch(data.mode, onPick = { if (it != data.mode) pendingMode = it })
-                when (data.mode) {
-                    QuranMode.HIFZ -> HifzContent(data, plants, viewModel, onStartNext = { proposal = it }, onOpenPath = onOpenPath)
-                    QuranMode.QAIDA -> QaidaContent(data, viewModel)
-                    QuranMode.READING -> ReadingContent(data, viewModel)
+                ModeTabs(viewed = tab.viewed, plan = tab.plan, onView = { viewed = it })
+                PlanStatus(tab, data.child.name, onMakePlan = { confirmMode = tab.viewed })
+                when (tab.viewed) {
+                    QuranMode.HIFZ -> HifzContent(data, plants, viewModel, canLog = tab.canLog, onStartNext = { proposal = it }, onOpenPath = onOpenPath)
+                    QuranMode.QAIDA -> QaidaContent(data, viewModel, canLog = tab.canLog)
+                    QuranMode.READING -> ReadingContent(data, viewModel, canLog = tab.canLog)
                 }
-                TeacherNote(data.teacherNote, onSave = viewModel::saveNote)
-                data.learning.firstOrNull()?.takeIf { data.mode == QuranMode.HIFZ }?.let { range ->
+                if (tab.isCurrentPlan) TeacherNote(data.teacherNote, onSave = viewModel::saveNote)
+                data.learning.firstOrNull()?.takeIf { tab.isCurrentPlan && data.mode == QuranMode.HIFZ }?.let { range ->
                     GoldButton("Mark ${range.label} memorised · +10") { viewModel.markMemorised(range.id) }
                 }
                 Spacer(Modifier.navigationBarsPadding().height(24.dp))
@@ -106,12 +112,29 @@ fun QuranScreen(
         }
     }
 
+    confirmMode?.let { mode ->
+        AlertDialog(
+            onDismissRequest = { confirmMode = null },
+            containerColor = IfColors.Cream,
+            title = { Text("Make ${mode.label} ${data.child.name}'s daily plan?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text(QuranTabState(viewed = mode, plan = data.mode).confirmText(data.child.name), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmMode = null
+                    pendingMode = mode
+                }) { Text("Make it the plan", color = IfColors.Emerald) }
+            },
+            dismissButton = { TextButton(onClick = { confirmMode = null }) { Text("Cancel", color = IfColors.Muted) } },
+        )
+    }
+
     pendingMode?.let { mode ->
         PinDialog(
-            reason = "Change ${data.child.name}'s Quran mode to ${mode.label}",
+            action = "make ${mode.label} ${data.child.name}'s daily Quran plan",
             verify = verifyPin,
             onUnlocked = {
                 pendingMode = null
+                viewed = mode
                 viewModel.setMode(mode)
             },
             onDismiss = { pendingMode = null },
@@ -148,22 +171,53 @@ internal fun TopBar(title: String, subtitle: String, onBack: () -> Unit, action:
     }
 }
 
+/** Tabs only change what is shown. A gold dot marks the daily plan. */
 @Composable
-private fun ModeSwitch(current: QuranMode, onPick: (QuranMode) -> Unit) {
+private fun ModeTabs(viewed: QuranMode, plan: QuranMode, onView: (QuranMode) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.Chip).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         listOf(QuranMode.QAIDA, QuranMode.READING, QuranMode.HIFZ).forEach { mode ->
-            val selected = mode == current
-            Box(
+            val selected = mode == viewed
+            Row(
                 Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
                     .background(if (selected) IfColors.Card else Color.Transparent)
-                    .clickable { onPick(mode) }.padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
+                    .clickable { onView(mode) }.padding(vertical = 10.dp)
+                    .semantics { contentDescription = mode.label + if (mode == plan) ", daily plan" else "" },
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (mode == plan) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(IfColors.Gold))
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(mode.label, style = MaterialTheme.typography.labelLarge, color = if (selected) IfColors.Emerald else IfColors.Muted)
             }
+        }
+    }
+}
+
+/** Says plainly whether this tab is the daily plan, and offers the switch when it isn't. */
+@Composable
+private fun PlanStatus(tab: QuranTabState, childName: String, onMakePlan: () -> Unit) {
+    if (tab.isCurrentPlan) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Pill("✓ Current plan: ${tab.plan.label}", IfColors.Mint, IfColors.Emerald)
+            Spacer(Modifier.width(8.dp))
+            Text("Shown in kid mode and on the dashboard", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        }
+    } else {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(IfColors.GoldSoft).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                "You're looking at ${tab.viewed.label}. $childName's daily plan is ${tab.plan.label}. Progress here is kept.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = IfColors.Ink,
+            )
+            GoldButton(tab.changeLabel(childName).orEmpty(), onClick = onMakePlan)
         }
     }
 }
@@ -171,7 +225,7 @@ private fun ModeSwitch(current: QuranMode, onPick: (QuranMode) -> Unit) {
 // ---- Hifz ----------------------------------------------------------------------------------------
 
 @Composable
-private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewModel, onStartNext: (RangeProposal) -> Unit, onOpenPath: () -> Unit) {
+private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewModel, canLog: Boolean, onStartNext: (RangeProposal) -> Unit, onOpenPath: () -> Unit) {
     ProgressCard(
         value = data.memorisedSurahs,
         total = data.pathSize,
@@ -183,6 +237,7 @@ private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewMod
         SectionTitle("Due today", Modifier.weight(1f))
         TextButton(onClick = onOpenPath) { Text("Edit path ›", color = IfColors.Emerald) }
     }
+    if (!canLog) return
     val due = data.dueToday
     if (due.isEmpty()) {
         Text("Nothing due today. Start the next part of the path below.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
@@ -270,7 +325,7 @@ internal fun StartRangeDialog(proposal: RangeProposal, onStart: (RangeProposal) 
 // ---- Qaida ---------------------------------------------------------------------------------------
 
 @Composable
-private fun QaidaContent(data: QuranJourney, viewModel: QuranViewModel) {
+private fun QaidaContent(data: QuranJourney, viewModel: QuranViewModel, canLog: Boolean) {
     val lesson = data.plan.qaidaLesson
     ProgressCard(
         value = lesson - 1,
@@ -279,6 +334,7 @@ private fun QaidaContent(data: QuranJourney, viewModel: QuranViewModel) {
         subtitle = "Noorani Qaida",
         footer = if (lesson == QuranRules.QAIDA_LESSONS) "Last lesson! Reading mode comes next." else "${QuranRules.QAIDA_LESSONS - lesson} lessons after this one",
     )
+    if (!canLog) return
     val practised = data.practisedToday(QuranSessionType.QAIDA)
     GoldButton(if (practised) "Practised today ✓" else "Practised today +2", enabled = !practised, onClick = viewModel::practiseQaida)
     if (lesson < QuranRules.QAIDA_LESSONS) {
@@ -289,7 +345,7 @@ private fun QaidaContent(data: QuranJourney, viewModel: QuranViewModel) {
 // ---- Reading -------------------------------------------------------------------------------------
 
 @Composable
-private fun ReadingContent(data: QuranJourney, viewModel: QuranViewModel) {
+private fun ReadingContent(data: QuranJourney, viewModel: QuranViewModel, canLog: Boolean) {
     var pages by remember(data.readingPagesToday) { mutableIntStateOf(data.readingPagesToday) }
     val goal = data.plan.dailyGoal
     ProgressCard(
@@ -299,6 +355,7 @@ private fun ReadingContent(data: QuranJourney, viewModel: QuranViewModel) {
         subtitle = "Daily reading",
         footer = if (data.readingPagesToday >= goal) "Today's goal is met, MashaAllah" else "A little every day",
     )
+    if (!canLog) return
     IfCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Stepper("Pages read today", pages, onChange = { pages = it.coerceIn(0, 604) })
