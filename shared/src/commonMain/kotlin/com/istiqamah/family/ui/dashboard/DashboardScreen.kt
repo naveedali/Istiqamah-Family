@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.ChildSummary
+import com.istiqamah.family.domain.ReportReminder
 import com.istiqamah.family.data.db.SalahLogEntity
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
@@ -61,6 +62,7 @@ fun DashboardScreen(
     onOpenQuran: (Long) -> Unit,
     onOpenSeerah: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
+    onOpenReport: (weeksBack: Int) -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -71,7 +73,10 @@ fun DashboardScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }) }
+        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }, onReport = { onOpenReport(0) }) }
+        state.reportWeeksBack?.let { weeksBack ->
+            item { ReportCard(ReportReminder.title(weeksBack), onOpen = { onOpenReport(weeksBack) }) }
+        }
         if (state.pendingCount > 0) {
             item {
                 ApprovalBanner(
@@ -131,7 +136,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun Header(state: DashboardState, onRewards: () -> Unit) {
+private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -142,6 +147,12 @@ private fun Header(state: DashboardState, onRewards: () -> Unit) {
         Text(state.date?.let(::formatDayHeader).orEmpty(), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Our family today", Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                "Report ›",
+                Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onReport).padding(horizontal = 10.dp, vertical = 6.dp),
+                color = IfColors.Gold,
+                style = MaterialTheme.typography.labelLarge,
+            )
             Text(
                 "Rewards ›",
                 Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onRewards).padding(horizontal = 10.dp, vertical = 6.dp),
@@ -169,6 +180,24 @@ private fun inMinutes(minutes: Long): String = when {
     minutes < 1 -> "now"
     minutes < 60 -> "in $minutes min"
     else -> "in ${minutes / 60} h ${minutes % 60} min"
+}
+
+/** Sunday evening and Monday: the week's report, one tap away. */
+@Composable
+private fun ReportCard(title: String, onOpen: () -> Unit) {
+    Row(
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(IfColors.Mint).clickable(onClick = onOpen).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("📜", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+            Text("Each child's week and one gentle focus", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        }
+        Text("Open", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+    }
 }
 
 @Composable

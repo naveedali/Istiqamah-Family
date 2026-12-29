@@ -4,6 +4,8 @@ import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.domain.ParentUnlock
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.ReportRepository
+import com.istiqamah.family.ui.report.ReportViewModel
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
@@ -34,6 +36,7 @@ val sharedModule = module {
     single { PrayerTimesCalculator() }
     single { KidModeLock(get()) }
     single { ParentUnlock() }
+    single { ReportRepository(get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
@@ -42,6 +45,7 @@ val sharedModule = module {
     viewModel { params -> QuranViewModel(params.get(), get(), get()) }
     viewModel { RewardsViewModel(get(), get()) }
     viewModel { params -> KidShopViewModel(params.get(), get()) }
+    viewModel { params -> ReportViewModel(params.get(), get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {

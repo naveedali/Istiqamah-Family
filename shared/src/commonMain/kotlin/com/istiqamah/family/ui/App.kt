@@ -1,5 +1,6 @@
 package com.istiqamah.family.ui
 
+import com.istiqamah.family.ui.report.ReportScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
@@ -49,6 +50,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable data object DashboardRoute
 @Serializable data object ApprovalsRoute
+@Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data class KidModeRoute(val childId: Long)
 @Serializable data class KidShopRoute(val childId: Long)
 @Serializable data class QuranRoute(val childId: Long)
@@ -125,6 +127,7 @@ private fun MainNav(
                     onOpenQuran = { nav.navigate(QuranRoute(it)) },
                     onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
                     onOpenApprovals = { nav.navigate(ApprovalsRoute) },
+                    onOpenReport = { nav.navigate(ReportRoute(it)) },
                 )
             }
             composable<KidModeRoute> { entry ->
@@ -166,6 +169,9 @@ private fun MainNav(
                     verifyPin = verifyPin,
                     onBack = { nav.popBackStack() },
                 )
+            }
+            composable<ReportRoute> { entry ->
+                ReportScreen(weeksBack = entry.toRoute<ReportRoute>().weeksBack, verifyPin = verifyPin, onBack = { nav.popBackStack() })
             }
             composable<ApprovalsRoute> {
                 RewardsScreen(onBack = { nav.popBackStack() })
