@@ -4,10 +4,12 @@ import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahFixtures
 import com.istiqamah.family.data.SeerahRepository
+import com.istiqamah.family.domain.DeedDraft
 import com.istiqamah.family.domain.QuranMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -45,6 +47,7 @@ class MigrationTest {
         helper.runMigrationsAndValidate(2).close()
         helper.runMigrationsAndValidate(3).close()
         helper.runMigrationsAndValidate(4).close()
+        helper.runMigrationsAndValidate(5).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -74,6 +77,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(3).close()
         helper.runMigrationsAndValidate(4).close()
+        helper.runMigrationsAndValidate(5).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -99,12 +103,39 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(4).close()
+        helper.runMigrationsAndValidate(5).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
             assertEquals(3, db.starLedgerDao().balance(1))
             assertEquals(LocalDate(2026, 12, 20), db.seerahDao().progress(1, 8)?.heardOn)
             assertEquals(0, db.rewardDao().observeRewards().first().size, "existing families get no rewards automatically")
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun version4RewardsAndStarsSurviveAndGoodDeedsStartEmpty() = runTest {
+        helper.createDatabase(4).apply {
+            execSQL(
+                "INSERT INTO child (id, name, avatar, birthYear, ageBand, tracks, targetPrayers, quranMode, colour, selfLogging, sortOrder) " +
+                    "VALUES (1, 'Ali', 'STAR', 2015, 'YOUNG_PRACTISER', 'SALAH,GOOD_DEEDS', 'FAJR,DHUHR', 'HIFZ', 0, 0, 0)",
+            )
+            execSQL("INSERT INTO star_ledger (id, childId, date, source, sourceId, stars) VALUES (1, 1, '2026-12-20', 'SALAH', '2026-12-20:FAJR', 3)")
+            execSQL("INSERT INTO reward (id, title, emoji, price, scope, childId, active, createdAt) VALUES (1, 'Park trip', '🌳', 80, 'SHARED', NULL, 1, 0)")
+            close()
+        }
+        helper.runMigrationsAndValidate(5).close()
+
+        val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
+        try {
+            assertEquals("Park trip", db.rewardDao().reward(1)?.title)
+            val deeds = GoodDeedRepository(db)
+            assertEquals(0, assertNotNull(deeds.day(1, deeds.today()).first()).all.size)
+            deeds.add(1, DeedDraft("Help at home", "🧹"))
+            deeds.tick(1, db.goodDeedDao().deeds(1).single().id)
+            assertEquals(4, db.starLedgerDao().balance(1), "old stars plus the new one")
+            assertEquals(0, db.duaDao().allProgress().size)
         } finally {
             db.close()
         }

@@ -190,6 +190,7 @@ private fun ChildWeekCard(week: ChildWeek, daysSoFar: Int, showMissed: Boolean) 
             }
             if (Track.QURAN in child.tracks) Section("Quran") { Lines(quranLines(week)) }
             if (Track.SEERAH in child.tracks) Section("Seerah") { Lines(listOf(seerahLine(week))) }
+            if (Track.GOOD_DEEDS in child.tracks) Section("Good deeds") { Lines(listOf(goodDeedsLine(week))) }
             Section("Stars") {
                 Lines(listOf("+${week.stars.earned} earned · ${week.stars.spent} spent · balance ★ ${week.stars.balance}"))
             }
@@ -318,4 +319,10 @@ private fun quranLines(week: ChildWeek): List<String> {
 private fun seerahLine(week: ChildWeek): String {
     val s = week.seerah
     return "${s.heard} heard · ${s.answered} answered · ${s.activities} activit${if (s.activities == 1) "y" else "ies"}"
+}
+
+private fun goodDeedsLine(week: ChildWeek): String {
+    val g = week.goodDeeds
+    val duas = if (g.duasMemorised == 0) "" else " · ${g.duasMemorised} dua${if (g.duasMemorised == 1) "" else "s"} memorised"
+    return "${g.done} this week$duas"
 }

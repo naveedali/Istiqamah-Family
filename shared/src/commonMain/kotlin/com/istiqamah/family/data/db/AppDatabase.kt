@@ -15,10 +15,11 @@ import kotlinx.coroutines.IO
         FamilyEntity::class, ChildEntity::class, SalahLogEntity::class, StarLedgerEntity::class,
         QuranPlanEntity::class, QuranRangeEntity::class, QuranSessionEntity::class, SeerahProgressEntity::class,
         RewardEntity::class, RedemptionEntity::class,
+        GoodDeedEntity::class, GoodDeedLogEntity::class, DuaProgressEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -30,6 +31,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
     abstract fun seerahDao(): SeerahDao
     abstract fun rewardDao(): RewardDao
+    abstract fun goodDeedDao(): GoodDeedDao
+    abstract fun duaDao(): DuaDao
 
     companion object {
         const val FILE_NAME = "istiqamah_family.db"

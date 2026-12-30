@@ -71,6 +71,8 @@ fun DashboardScreen(
     onOpenGarden: (Long) -> Unit,
     onOpenQuran: (Long) -> Unit,
     onOpenSeerah: (Long) -> Unit,
+    onOpenGoodDeeds: (Long) -> Unit,
+    onOpenDuas: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
     onOpenReport: (weeksBack: Int) -> Unit,
     onOpenReminders: () -> Unit,
@@ -127,10 +129,14 @@ fun DashboardScreen(
                 onPrayerTap = { prayer -> sheetFor = summary to prayer },
                 quranLine = state.quranLines[summary.child.id],
                 seerahLine = state.seerahLines[summary.child.id],
+                deedsLine = state.deedLines[summary.child.id],
+                duasMemorised = state.duasMemorised[summary.child.id] ?: 0,
                 onKidMode = { onOpenKidMode(summary.child.id) },
                 onGarden = { onOpenGarden(summary.child.id) },
                 onQuran = { onOpenQuran(summary.child.id) },
                 onSeerah = { onOpenSeerah(summary.child.id) },
+                onGoodDeeds = { onOpenGoodDeeds(summary.child.id) },
+                onDuas = { onOpenDuas(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
                     pinRequest = PinRequest(
                         if (enabled) "let ${summary.child.name} log their own prayers" else "stop ${summary.child.name} logging their own prayers",
@@ -296,10 +302,14 @@ private fun ChildCard(
     onPrayerTap: (Prayer) -> Unit,
     quranLine: String?,
     seerahLine: String?,
+    deedsLine: String?,
+    duasMemorised: Int,
     onKidMode: () -> Unit,
     onGarden: () -> Unit,
     onQuran: () -> Unit,
     onSeerah: () -> Unit,
+    onGoodDeeds: () -> Unit,
+    onDuas: () -> Unit,
     onSelfLoggingChange: (Boolean) -> Unit,
 ) {
     val child = summary.child
@@ -354,6 +364,18 @@ private fun ChildCard(
                     if (showQuran) TextButton(onClick = onQuran) { Text("Quran ›", color = IfColors.Emerald) }
                     if (showSeerah) TextButton(onClick = onSeerah) { Text("Seerah ›", color = IfColors.Emerald) }
                 }
+            }
+            if (Track.GOOD_DEEDS in child.tracks) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(deedsLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                        Text("Duas memorised: $duasMemorised", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    }
+                    TextButton(onClick = onGoodDeeds) { Text("Good deeds ›", color = IfColors.Emerald) }
+                    TextButton(onClick = onDuas) { Text("Duas ›", color = IfColors.Emerald) }
+                }
+            } else {
+                TextButton(onClick = onGoodDeeds) { Text("+ Add good deeds and duas", color = IfColors.Muted) }
             }
             if (child.ageBand.canSelfLog) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

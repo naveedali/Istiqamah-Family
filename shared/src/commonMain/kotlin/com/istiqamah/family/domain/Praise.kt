@@ -32,6 +32,15 @@ object Praise {
         "You're following the best example.",
     )
 
+    private val deedLines = listOf(
+        "MashaAllah, what a kind thing to do!",
+        "Small good deeds are big with Allah.",
+        "Beautiful! You made someone's day better.",
+        "Allah sees every good thing you do.",
+    )
+
+    fun deedLineFor(seed: Int): String = deedLines[(seed % deedLines.size + deedLines.size) % deedLines.size]
+
     fun storyLineFor(seed: Int): String = storyLines[(seed % storyLines.size + storyLines.size) % storyLines.size]
 
     fun quranLineFor(seed: Int): String = quranLines[(seed % quranLines.size + quranLines.size) % quranLines.size]

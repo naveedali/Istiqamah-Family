@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.batoulapps.adhan2.CalculationMethod
 import com.istiqamah.family.data.ChildSummary
+import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.LoggedBy
@@ -43,6 +45,8 @@ data class DashboardState(
     /** One Quran line per child, such as "Quran: An-Naba 1-15 learning". */
     val quranLines: Map<Long, String> = emptyMap(),
     val seerahLines: Map<Long, String> = emptyMap(),
+    val deedLines: Map<Long, String> = emptyMap(),
+    val duasMemorised: Map<Long, Int> = emptyMap(),
     /** Sunday evening: 0 (this week). Monday: 1 (last week). Otherwise no report card. */
     val reportWeeksBack: Int? = null,
 )
@@ -54,6 +58,8 @@ class DashboardViewModel(
     private val quran: QuranRepository,
     private val seerah: SeerahRepository,
     private val rewards: RewardsRepository,
+    private val deeds: GoodDeedRepository,
+    private val duas: DuaRepository,
 ) : ViewModel() {
 
     /** Ticks every 30 seconds so the next-prayer countdown and the date stay current. */
@@ -66,8 +72,20 @@ class DashboardViewModel(
 
     private val today: Flow<LocalDate> = now.map { repository.today() }.distinctUntilChanged()
 
-    private val learningLines: Flow<Pair<Map<Long, String>, Map<Long, String>>> =
-        combine(today.flatMapLatest { quran.summaries(it) }, seerah.summaries()) { q, s -> q to s }
+    private class LearningLines(
+        val quran: Map<Long, String>,
+        val seerah: Map<Long, String>,
+        val deeds: Map<Long, String>,
+        val duasMemorised: Map<Long, Int>,
+    )
+
+    private val learningLines: Flow<LearningLines> = combine(
+        today.flatMapLatest { quran.summaries(it) },
+        seerah.summaries(),
+        today.flatMapLatest { deeds.summaries(it) },
+        duas.memorisedCounts(),
+        ::LearningLines,
+    )
 
     val state: StateFlow<DashboardState> = combine(
         repository.family,
@@ -75,7 +93,7 @@ class DashboardViewModel(
         today.flatMapLatest { date -> repository.dashboard(date).map { date to it } },
         rewards.pending,
         learningLines,
-    ) { family, instant, (date, children), pending, (quranLines, seerahLines) ->
+    ) { family, instant, (date, children), pending, lines ->
         val next = family?.let {
             prayerTimes.nextPrayer(
                 now = instant,
@@ -92,8 +110,10 @@ class DashboardViewModel(
             minutesToNext = next?.let { (it.at - instant).inWholeMinutes },
             children = children,
             pendingCount = pending.size,
-            quranLines = quranLines,
-            seerahLines = seerahLines,
+            quranLines = lines.quran,
+            seerahLines = lines.seerah,
+            deedLines = lines.deeds,
+            duasMemorised = lines.duasMemorised,
             pendingSummary = pendingSummary(pending),
             reportWeeksBack = ReportReminder.weeksBack(instant.toLocalDateTime(TimeZone.currentSystemDefault())),
         )

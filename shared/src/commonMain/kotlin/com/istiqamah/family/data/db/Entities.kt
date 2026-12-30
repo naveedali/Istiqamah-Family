@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
+import com.istiqamah.family.domain.DuaStage
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.HifzRange
 import com.istiqamah.family.domain.LessonProgress
@@ -219,4 +220,48 @@ data class RedemptionEntity(
     val requestedAt: Long,
     val decidedAt: Long? = null,
     val status: RedemptionStatus = RedemptionStatus.PENDING,
+)
+
+/** A habit a parent chose for one child. Archived habits stay so past weeks still count them. */
+@Entity(
+    tableName = "good_deed",
+    indices = [Index("childId")],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class GoodDeedEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val childId: Long,
+    val title: String,
+    val emoji: String,
+    val active: Boolean = true,
+    val sortOrder: Int,
+)
+
+/** A habit done on one day. The key allows one tick per habit per day. */
+@Entity(
+    tableName = "good_deed_log",
+    primaryKeys = ["childId", "deedId", "date"],
+    indices = [Index("deedId"), Index("date")],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = GoodDeedEntity::class, parentColumns = ["id"], childColumns = ["deedId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class GoodDeedLogEntity(val childId: Long, val deedId: Long, val date: LocalDate)
+
+/** A child's progress on one bundled dua. No row means not started. */
+@Entity(
+    tableName = "dua_progress",
+    primaryKeys = ["childId", "duaId"],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class DuaProgressEntity(
+    val childId: Long,
+    val duaId: String,
+    val stage: DuaStage,
+    val memorisedOn: LocalDate? = null,
 )
