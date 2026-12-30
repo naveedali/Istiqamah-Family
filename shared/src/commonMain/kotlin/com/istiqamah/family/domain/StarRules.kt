@@ -16,6 +16,7 @@ data class StarRules(
     val seerahActivity: Int = 3,
     val goodDeed: Int = 1,
     val duaMemorised: Int = 5,
+    val salahStepLearnt: Int = 2,
     val dailyCap: Int = DEFAULT_DAILY_CAP,
 ) {
     /** Missed prayers never cost stars: they simply earn none. */

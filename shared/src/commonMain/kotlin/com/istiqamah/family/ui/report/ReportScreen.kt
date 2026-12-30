@@ -187,6 +187,13 @@ private fun ChildWeekCard(week: ChildWeek, daysSoFar: Int, showMissed: Boolean) 
                 Section("Lanterns · ${week.litDays} lit") { LanternRow(week, daysSoFar) }
                 Section("Salah") { SalahGrid(week, daysSoFar, showMissed) }
                 Text(salahLine(week, daysSoFar, showMissed), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                if (week.salahStepsLearnt > 0) {
+                    Text(
+                        "Learning to pray: ${week.salahStepsLearnt} step${if (week.salahStepsLearnt == 1) "" else "s"} learnt",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IfColors.Muted,
+                    )
+                }
             }
             if (Track.QURAN in child.tracks) Section("Quran") { Lines(quranLines(week)) }
             if (Track.SEERAH in child.tracks) Section("Seerah") { Lines(listOf(seerahLine(week))) }

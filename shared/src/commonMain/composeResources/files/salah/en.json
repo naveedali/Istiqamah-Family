@@ -1,0 +1,493 @@
+{
+  "sections": [
+    {
+      "id": "wudu",
+      "title": "Wudu",
+      "emoji": "💧",
+      "intro": "Washing before prayer, in order.",
+      "steps": [
+        {
+          "id": "wudu-intention",
+          "title": "Make the intention",
+          "emoji": "🤍",
+          "how": "In your heart, mean to make wudu for Allah so you can pray.",
+          "note": "Most schools say wudu doesn't count without an intention. The Hanafi school says it is a recommended sunnah. Some families also say it quietly aloud.",
+          "source": "Bukhari 1",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-bismillah",
+          "title": "Say Bismillah",
+          "emoji": "💬",
+          "how": "Say it before you begin.",
+          "arabic": "بِسْمِ اللَّهِ",
+          "transliteration": "Bismillah",
+          "meaning": "In the name of Allah.",
+          "note": "The Hanbali school requires this if you remember it. The other schools recommend it.",
+          "source": "Abu Dawud 101",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-hands",
+          "title": "Wash your hands",
+          "emoji": "🤲",
+          "how": "Wash both hands up to the wrists, and between your fingers.",
+          "times": "3 times",
+          "source": "Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-mouth",
+          "title": "Rinse your mouth",
+          "emoji": "👄",
+          "how": "Take water in your right hand, swish it around and let it out.",
+          "times": "3 times",
+          "note": "The Hanbali school requires rinsing the mouth and nose. The other schools count both as sunnah.",
+          "source": "Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-nose",
+          "title": "Rinse your nose",
+          "emoji": "👃",
+          "how": "Sniff in a little water gently, then blow it out.",
+          "times": "3 times",
+          "note": "Some rinse the mouth and nose together from one handful, and others do them one after the other.",
+          "source": "Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-face",
+          "title": "Wash your face",
+          "emoji": "🙂",
+          "how": "Wash your whole face, from the top of your forehead to your chin and from ear to ear.",
+          "times": "3 times",
+          "note": "Washing each part once, completely, is enough for wudu. Three times is the sunnah.",
+          "source": "Qur'an 5:6; Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-arms",
+          "title": "Wash your arms",
+          "emoji": "💪",
+          "how": "Wash your right arm from your fingertips up to and past your elbow. Then wash your left arm.",
+          "times": "3 times each",
+          "source": "Qur'an 5:6; Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-head",
+          "title": "Wipe your head",
+          "emoji": "💧",
+          "how": "Wet your hands and wipe them over your head.",
+          "times": "Usually once",
+          "note": "Schools differ on how much to wipe. Maliki and Hanbali: the whole head. Hanafi: at least a quarter. Shafi'i: any part is enough. The Shafi'i school also recommends wiping three times.",
+          "source": "Qur'an 5:6; Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-ears",
+          "title": "Wipe your ears",
+          "emoji": "👂",
+          "how": "With wet fingers, wipe the inside and the back of your ears.",
+          "times": "Usually once",
+          "note": "Some schools use the water left from wiping the head, and others take fresh water. The Hanbali school requires wiping the ears, and the others recommend it.",
+          "source": "Abu Dawud 135",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-feet",
+          "title": "Wash your feet",
+          "emoji": "🦶",
+          "how": "Wash your right foot up to and past the ankle, and between your toes. Then wash your left foot.",
+          "times": "3 times each",
+          "note": "The four Sunni schools wash the feet. In the Ja'fari (Shia) school, the feet are wiped.",
+          "source": "Qur'an 5:6; Bukhari 159",
+          "reviewed": false
+        },
+        {
+          "id": "wudu-after",
+          "title": "Say the words after wudu",
+          "emoji": "✨",
+          "how": "When you finish, say:",
+          "arabic": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+          "transliteration": "Ashhadu an la ilaha illallahu wahdahu la sharika lah, wa ashhadu anna Muhammadan 'abduhu wa rasuluh",
+          "meaning": "I bear witness that there is no god but Allah, alone, with no partner. And I bear witness that Muhammad is His servant and messenger.",
+          "source": "Muslim 234",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "id": "adhan",
+      "title": "Adhan",
+      "emoji": "📢",
+      "intro": "The call to prayer, line by line.",
+      "steps": [
+        {
+          "id": "adhan-takbir",
+          "title": "Allahu akbar",
+          "emoji": "📢",
+          "how": "The adhan starts with:",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "transliteration": "Allahu akbar",
+          "meaning": "Allah is the Greatest.",
+          "times": "4 times",
+          "note": "In the Maliki school this is said twice here.",
+          "source": "Abu Dawud 499",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-shahada-1",
+          "title": "The first testimony",
+          "emoji": "☝️",
+          "how": "Then:",
+          "arabic": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+          "transliteration": "Ashhadu an la ilaha illallah",
+          "meaning": "I bear witness that there is no god but Allah.",
+          "times": "2 times",
+          "note": "In the Shafi'i and Maliki schools, both testimonies are first said quietly and then repeated aloud.",
+          "source": "Abu Dawud 499, 500",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-shahada-2",
+          "title": "The second testimony",
+          "emoji": "☝️",
+          "how": "Then:",
+          "arabic": "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+          "transliteration": "Ashhadu anna Muhammadan rasulullah",
+          "meaning": "I bear witness that Muhammad is the Messenger of Allah.",
+          "times": "2 times",
+          "source": "Abu Dawud 499",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-salah",
+          "title": "Come to prayer",
+          "emoji": "🕌",
+          "how": "Then:",
+          "arabic": "حَيَّ عَلَى الصَّلَاةِ",
+          "transliteration": "Hayya 'alas-salah",
+          "meaning": "Come to prayer.",
+          "times": "2 times",
+          "source": "Abu Dawud 499",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-falah",
+          "title": "Come to success",
+          "emoji": "🌟",
+          "how": "Then:",
+          "arabic": "حَيَّ عَلَى الْفَلَاحِ",
+          "transliteration": "Hayya 'alal-falah",
+          "meaning": "Come to success.",
+          "times": "2 times",
+          "note": "The Ja'fari (Shia) adhan adds \"Hayya 'ala khayril-'amal\" after this.",
+          "source": "Abu Dawud 499",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-fajr",
+          "title": "Only at Fajr",
+          "emoji": "🌅",
+          "how": "In the Fajr adhan, add this after \"Hayya 'alal-falah\":",
+          "arabic": "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ",
+          "transliteration": "As-salatu khayrum minan-nawm",
+          "meaning": "Prayer is better than sleep.",
+          "times": "2 times",
+          "note": "The Ja'fari (Shia) adhan does not include this line.",
+          "source": "Abu Dawud 500",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-end-takbir",
+          "title": "Allahu akbar again",
+          "emoji": "📢",
+          "how": "Near the end:",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "transliteration": "Allahu akbar",
+          "meaning": "Allah is the Greatest.",
+          "times": "2 times",
+          "source": "Abu Dawud 499",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-end",
+          "title": "The last words",
+          "emoji": "🤍",
+          "how": "The adhan ends with:",
+          "arabic": "لَا إِلَهَ إِلَّا اللَّهُ",
+          "transliteration": "La ilaha illallah",
+          "meaning": "There is no god but Allah.",
+          "times": "Once",
+          "note": "In the Ja'fari (Shia) adhan this is said twice.",
+          "source": "Abu Dawud 499",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-reply",
+          "title": "Answer the adhan",
+          "emoji": "👂",
+          "how": "When you hear the adhan, repeat each line quietly. After \"Hayya 'alas-salah\" and \"Hayya 'alal-falah\", say this instead:",
+          "arabic": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+          "transliteration": "La hawla wa la quwwata illa billah",
+          "meaning": "There is no might and no power except with Allah.",
+          "source": "Muslim 385",
+          "reviewed": false
+        },
+        {
+          "id": "adhan-dua",
+          "title": "The dua after the adhan",
+          "emoji": "🤲",
+          "how": "When the adhan has finished, say:",
+          "arabic": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+          "transliteration": "Allahumma rabba hadhihid-da'watit-tammah, was-salatil-qa'imah, ati Muhammadanil-wasilata wal-fadilah, wab'athhu maqamam mahmudanil-ladhi wa'adtah",
+          "meaning": "O Allah, Lord of this perfect call and the prayer about to begin, give Muhammad the special place near You and the highest honour, and raise him to the praised station You promised him.",
+          "source": "Bukhari 614",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "id": "positions",
+      "title": "Positions",
+      "emoji": "🧎",
+      "intro": "How to move through one rak'ah and finish the prayer.",
+      "steps": [
+        {
+          "id": "pos-ready",
+          "title": "Get ready",
+          "pose": "STAND",
+          "how": "Have wudu, clean clothes and a clean place. Cover properly, face the qiblah, and in your heart know which prayer you are praying.",
+          "reviewed": false
+        },
+        {
+          "id": "pos-takbir",
+          "title": "Raise your hands",
+          "pose": "TAKBIR",
+          "how": "Raise your open hands and say \"Allahu akbar\". Now your prayer has started.",
+          "note": "Hands are raised to the shoulders or to the ears. Some schools teach girls to raise them to the shoulders.",
+          "source": "Bukhari 735; Muslim 391",
+          "reviewed": false
+        },
+        {
+          "id": "pos-qiyam",
+          "title": "Stand still",
+          "pose": "STAND",
+          "how": "Stand straight and calm, and look at the place where you will put your forehead. Hold your hands the way your family does.",
+          "note": "Schools differ on the hands. Hanafi: folded below the navel (women on the chest). Shafi'i: folded between the chest and the navel. Hanbali: folded, usually below the navel. Many Malikis, and the Ja'fari (Shia) school, keep them at the sides.",
+          "reviewed": false
+        },
+        {
+          "id": "pos-ruku",
+          "title": "Bow in ruku",
+          "pose": "RUKU",
+          "how": "Say \"Allahu akbar\" and bow. Put your hands on your knees and keep your back straight.",
+          "note": "The Shafi'i and Hanbali schools raise the hands before and after ruku. The Hanafi school, and many Malikis, raise them only at the start of the prayer. Some schools teach girls a smaller bow.",
+          "source": "Bukhari 828",
+          "reviewed": false
+        },
+        {
+          "id": "pos-rise",
+          "title": "Stand up again",
+          "pose": "STAND",
+          "how": "Stand up straight and be still for a moment before you go down.",
+          "source": "Bukhari 757",
+          "reviewed": false
+        },
+        {
+          "id": "pos-sujud",
+          "title": "Go down in sujud",
+          "pose": "SUJUD",
+          "how": "Say \"Allahu akbar\" and go down. Seven parts touch the ground: your forehead with your nose, both hands, both knees and the toes of both feet.",
+          "note": "Some put their knees down first, and others their hands. Many schools teach boys to keep their arms away from their sides and girls to keep them close.",
+          "source": "Bukhari 812",
+          "reviewed": false
+        },
+        {
+          "id": "pos-sit",
+          "title": "Sit up",
+          "pose": "SIT",
+          "how": "Say \"Allahu akbar\", sit up, and be still for a moment.",
+          "source": "Bukhari 757",
+          "reviewed": false
+        },
+        {
+          "id": "pos-sujud-2",
+          "title": "Sujud again",
+          "pose": "SUJUD",
+          "how": "Do a second sujud, just like the first. That is one full rak'ah.",
+          "source": "Bukhari 789",
+          "reviewed": false
+        },
+        {
+          "id": "pos-tashahhud",
+          "title": "Sit for the tashahhud",
+          "pose": "SIT",
+          "how": "Sit after every two rak'ahs, and at the end of the prayer. Rest your hands on your thighs.",
+          "note": "Schools differ on how to place the feet, and on when to point the finger.",
+          "reviewed": false
+        },
+        {
+          "id": "pos-salam",
+          "title": "Finish with salam",
+          "pose": "SIT",
+          "how": "Turn your face to the right and say salam. Then turn to the left and say it again. Your prayer is finished.",
+          "note": "In the Maliki school, someone leading or praying alone says one salam. The other Sunni schools teach two, though not all of them require the second.",
+          "source": "Abu Dawud 996",
+          "reviewed": false
+        },
+        {
+          "id": "pos-rakahs",
+          "title": "How many rak'ahs?",
+          "emoji": "🔢",
+          "how": "Fajr has 2, Dhuhr 4, Asr 4, Maghrib 3 and Isha 4. These are the fard prayers.",
+          "note": "When travelling, the four-rak'ah prayers can be shortened to two. The schools differ on the details.",
+          "reviewed": false
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "What to say",
+      "emoji": "💬",
+      "intro": "The words for each position.",
+      "steps": [
+        {
+          "id": "say-takbir",
+          "title": "Starting, and moving",
+          "pose": "TAKBIR",
+          "how": "Say this to start, and each time you move to a new position, except when you stand up from ruku.",
+          "arabic": "اللَّهُ أَكْبَرُ",
+          "transliteration": "Allahu akbar",
+          "meaning": "Allah is the Greatest.",
+          "source": "Bukhari 789",
+          "reviewed": false
+        },
+        {
+          "id": "say-opening",
+          "title": "The opening dua",
+          "pose": "STAND",
+          "how": "After the first \"Allahu akbar\", say this quietly:",
+          "arabic": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
+          "transliteration": "Subhanakallahumma wa bihamdik, wa tabarakasmuk, wa ta'ala jadduk, wa la ilaha ghayruk",
+          "meaning": "Glory and praise are Yours, O Allah. Blessed is Your name, high is Your majesty, and there is no god but You.",
+          "note": "This is the wording usually taught in the Hanafi and Hanbali schools. The Shafi'i school usually teaches \"Wajjahtu wajhiya\". The Maliki school goes straight to Al-Fatiha.",
+          "source": "Abu Dawud 775",
+          "reviewed": false
+        },
+        {
+          "id": "say-fatiha",
+          "title": "Surah Al-Fatiha",
+          "pose": "STAND",
+          "how": "Recite this in every rak'ah. Say \"Ameen\" at the end.",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\nالرَّحْمَٰنِ الرَّحِيمِ\nمَالِكِ يَوْمِ الدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\nصِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+          "transliteration": "Bismillahir-rahmanir-rahim. Al-hamdu lillahi rabbil-'alamin. Ar-rahmanir-rahim. Maliki yawmid-din. Iyyaka na'budu wa iyyaka nasta'in. Ihdinas-siratal-mustaqim. Siratal-ladhina an'amta 'alayhim, ghayril-maghdubi 'alayhim wa lad-dallin",
+          "meaning": "In the name of Allah, the Most Merciful, the Giver of Mercy. All praise is for Allah, Lord of all the worlds, the Most Merciful, the Giver of Mercy, Master of the Day of Judgement. You alone we worship, and You alone we ask for help. Guide us on the straight path, the path of those You have blessed, not of those who earned anger, nor of those who went astray.",
+          "note": "Schools differ on saying \"Bismillah\" and \"Ameen\" aloud, quietly or not at all, and on whether to recite when praying behind an imam. The Ja'fari (Shia) school does not say \"Ameen\" here.",
+          "source": "Qur'an 1:1-7; Bukhari 756",
+          "reviewed": false
+        },
+        {
+          "id": "say-surah",
+          "title": "A short surah",
+          "pose": "STAND",
+          "how": "In the first two rak'ahs, recite some more Quran after Al-Fatiha. Surah Al-Ikhlas is a good one to start with.",
+          "arabic": "قُلْ هُوَ اللَّهُ أَحَدٌ\nاللَّهُ الصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+          "transliteration": "Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad",
+          "meaning": "Say: He is Allah, the One. Allah, the One everyone depends on. He has no children and was not born. And there is nothing like Him.",
+          "note": "The Ja'fari (Shia) school recites a complete surah here. Behind an imam, follow what your school teaches.",
+          "source": "Qur'an 112:1-4",
+          "reviewed": false
+        },
+        {
+          "id": "say-ruku",
+          "title": "In ruku",
+          "pose": "RUKU",
+          "how": "While you are bowing, say:",
+          "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+          "transliteration": "Subhana rabbiyal-'azim",
+          "meaning": "Glory to my Lord, the Mighty.",
+          "times": "3 times",
+          "note": "Once is enough in some schools, and three times is widely taught.",
+          "source": "Muslim 772",
+          "reviewed": false
+        },
+        {
+          "id": "say-rise",
+          "title": "Standing up from ruku",
+          "pose": "STAND",
+          "how": "Say the first part as you stand up and the second part when you are standing.",
+          "arabic": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا وَلَكَ الْحَمْدُ",
+          "transliteration": "Sami'allahu liman hamidah. Rabbana wa lakal-hamd",
+          "meaning": "Allah hears the one who praises Him. Our Lord, all praise is Yours.",
+          "note": "Behind an imam, most schools teach saying only the second part. The Shafi'i school says both.",
+          "source": "Bukhari 789",
+          "reviewed": false
+        },
+        {
+          "id": "say-sujud",
+          "title": "In sujud",
+          "pose": "SUJUD",
+          "how": "While you are in sujud, say:",
+          "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَى",
+          "transliteration": "Subhana rabbiyal-a'la",
+          "meaning": "Glory to my Lord, the Most High.",
+          "times": "3 times",
+          "note": "Once is enough in some schools, and three times is widely taught.",
+          "source": "Muslim 772",
+          "reviewed": false
+        },
+        {
+          "id": "say-between",
+          "title": "Between the two sujuds",
+          "pose": "SIT",
+          "how": "While you sit for a moment, say:",
+          "arabic": "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي",
+          "transliteration": "Rabbighfir li, rabbighfir li",
+          "meaning": "My Lord, forgive me. My Lord, forgive me.",
+          "note": "The Hanbali school requires saying this at least once. The others treat it as recommended or optional.",
+          "source": "Ibn Majah 897",
+          "reviewed": false
+        },
+        {
+          "id": "say-tashahhud",
+          "title": "The tashahhud",
+          "pose": "SIT",
+          "how": "When you sit after two rak'ahs, and at the end, say:",
+          "arabic": "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+          "transliteration": "At-tahiyyatu lillahi was-salawatu wat-tayyibat. As-salamu 'alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alayna wa 'ala 'ibadillahis-salihin. Ashhadu an la ilaha illallah, wa ashhadu anna Muhammadan 'abduhu wa rasuluh",
+          "meaning": "All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and Allah's mercy and blessings. Peace be upon us and upon Allah's righteous servants. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and messenger.",
+          "note": "This is Ibn Mas'ud's wording, used by the Hanafi and Hanbali schools. The Shafi'i school uses Ibn 'Abbas's wording and the Maliki school uses 'Umar's. Teach the one your family uses.",
+          "source": "Bukhari 831",
+          "reviewed": false
+        },
+        {
+          "id": "say-salawat",
+          "title": "Salawat on the Prophet ﷺ",
+          "pose": "SIT",
+          "how": "In the last sitting, after the tashahhud, say:",
+          "arabic": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+          "transliteration": "Allahumma salli 'ala Muhammad wa 'ala ali Muhammad, kama sallayta 'ala Ibrahima wa 'ala ali Ibrahim, innaka hamidum majid. Allahumma barik 'ala Muhammad wa 'ala ali Muhammad, kama barakta 'ala Ibrahima wa 'ala ali Ibrahim, innaka hamidum majid",
+          "meaning": "O Allah, send Your praise on Muhammad and the family of Muhammad, as You did on Ibrahim and the family of Ibrahim. You are worthy of all praise, full of glory. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim. You are worthy of all praise, full of glory.",
+          "note": "The Shafi'i and Hanbali schools require salawat in the last sitting. The Hanafi and Maliki schools count it as sunnah. The wording varies a little between narrations.",
+          "source": "Bukhari 3370",
+          "reviewed": false
+        },
+        {
+          "id": "say-salam",
+          "title": "The salam",
+          "pose": "SIT",
+          "how": "Say this as you turn to the right, and again as you turn to the left:",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+          "transliteration": "As-salamu 'alaykum wa rahmatullah",
+          "meaning": "Peace be upon you, and the mercy of Allah.",
+          "note": "In the Maliki school, someone leading or praying alone says one salam, and the usual wording is \"As-salamu 'alaykum\".",
+          "source": "Abu Dawud 996",
+          "reviewed": false
+        }
+      ]
+    }
+  ]
+}

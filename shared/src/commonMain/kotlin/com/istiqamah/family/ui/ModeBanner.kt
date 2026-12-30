@@ -34,8 +34,9 @@ sealed interface AppMode {
     data class Kid(val childId: Long) : AppMode
 
     companion object {
-        /** Kid mode, the kid shop, and a story or the duas opened from kid mode belong to the child; everything else is the parent's. */
+        /** Kid mode, the kid shop, and a story, the duas or the prayer steps opened from kid mode belong to the child; everything else is the parent's. */
         fun forRoute(route: Any?): AppMode = when (route) {
+            is SalahLearningRoute -> if (route.kidMode) Kid(route.childId) else Parent
             is DuasRoute -> if (route.kidMode) Kid(route.childId) else Parent
             is KidModeRoute -> Kid(route.childId)
             is KidShopRoute -> Kid(route.childId)

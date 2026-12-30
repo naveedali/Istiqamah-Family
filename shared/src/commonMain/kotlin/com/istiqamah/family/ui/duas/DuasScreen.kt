@@ -149,7 +149,7 @@ private fun DuaCard(dua: Dua, stage: DuaStage?, open: Boolean, kidMode: Boolean,
 }
 
 @Composable
-private fun StageChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
+internal fun StageChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
     Text(
         label,
         Modifier.clip(RoundedCornerShape(50)).background(if (isSelected) IfColors.Emerald else IfColors.Chip)
@@ -165,7 +165,7 @@ private fun StageChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
 }
 
 /** Nunito has no Arabic letters, so Arabic uses the phone's own font. Tall lines leave room for the vowel marks. */
-private val ArabicStyle = TextStyle(
+internal val ArabicStyle = TextStyle(
     fontFamily = FontFamily.Default,
     fontSize = 30.sp,
     lineHeight = 54.sp,

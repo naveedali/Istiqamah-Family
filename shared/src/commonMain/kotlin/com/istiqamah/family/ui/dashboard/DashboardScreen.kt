@@ -68,6 +68,7 @@ fun DashboardScreen(
     onOpenSeerah: (Long) -> Unit,
     onOpenGoodDeeds: (Long) -> Unit,
     onOpenDuas: (Long) -> Unit,
+    onOpenSalahLearning: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
     onOpenReport: (weeksBack: Int) -> Unit,
     onOpenReminders: () -> Unit,
@@ -113,6 +114,8 @@ fun DashboardScreen(
                 onSeerah = { onOpenSeerah(summary.child.id) },
                 onGoodDeeds = { onOpenGoodDeeds(summary.child.id) },
                 onDuas = { onOpenDuas(summary.child.id) },
+                salahLearningLine = state.salahLearningLines[summary.child.id],
+                onSalahLearning = { onOpenSalahLearning(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
                     pinRequest = PinRequest(
                         if (enabled) "let ${summary.child.name} log their own prayers" else "stop ${summary.child.name} logging their own prayers",
@@ -280,6 +283,8 @@ private fun ChildCard(
     onSeerah: () -> Unit,
     onGoodDeeds: () -> Unit,
     onDuas: () -> Unit,
+    salahLearningLine: String?,
+    onSalahLearning: () -> Unit,
     onSelfLoggingChange: (Boolean) -> Unit,
 ) {
     val child = summary.child
@@ -315,6 +320,12 @@ private fun ChildCard(
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onKidMode) { Text("Kid mode ›", color = IfColors.Emerald) }
+            }
+            if (Track.SALAH in child.tracks) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(salahLearningLine.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    TextButton(onClick = onSalahLearning) { Text("Learn to pray ›", color = IfColors.Emerald) }
+                }
             }
             val showQuran = Track.QURAN in child.tracks
             val showSeerah = Track.SEERAH in child.tracks

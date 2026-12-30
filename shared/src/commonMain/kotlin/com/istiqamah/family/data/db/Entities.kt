@@ -18,6 +18,7 @@ import com.istiqamah.family.domain.RangeStage
 import com.istiqamah.family.domain.RedemptionStatus
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.domain.SalahStepStage
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Track
 import kotlinx.datetime.LocalDate
@@ -264,4 +265,19 @@ data class DuaProgressEntity(
     val duaId: String,
     val stage: DuaStage,
     val memorisedOn: LocalDate? = null,
+)
+
+/** A child's progress on one step of learning to pray. No row means not started. */
+@Entity(
+    tableName = "salah_step_progress",
+    primaryKeys = ["childId", "stepId"],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class SalahStepProgressEntity(
+    val childId: Long,
+    val stepId: String,
+    val stage: SalahStepStage,
+    val learntOn: LocalDate? = null,
 )

@@ -288,3 +288,24 @@ interface DuaDao {
     @Query("DELETE FROM dua_progress WHERE childId = :childId AND duaId = :duaId")
     suspend fun delete(childId: Long, duaId: String)
 }
+
+@Dao
+interface SalahLearningDao {
+    @Query("SELECT * FROM salah_step_progress WHERE childId = :childId")
+    fun observeProgress(childId: Long): Flow<List<SalahStepProgressEntity>>
+
+    @Query("SELECT * FROM salah_step_progress")
+    fun observeAllProgress(): Flow<List<SalahStepProgressEntity>>
+
+    @Query("SELECT * FROM salah_step_progress")
+    suspend fun allProgress(): List<SalahStepProgressEntity>
+
+    @Query("SELECT * FROM salah_step_progress WHERE childId = :childId AND stepId = :stepId")
+    suspend fun progress(childId: Long, stepId: String): SalahStepProgressEntity?
+
+    @Upsert
+    suspend fun upsert(progress: SalahStepProgressEntity)
+
+    @Query("DELETE FROM salah_step_progress WHERE childId = :childId AND stepId = :stepId")
+    suspend fun delete(childId: Long, stepId: String)
+}
