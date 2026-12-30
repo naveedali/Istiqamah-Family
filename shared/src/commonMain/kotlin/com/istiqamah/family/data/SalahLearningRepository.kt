@@ -38,11 +38,11 @@ class SalahLearningRepository(
     private val content: SalahLearningContent = SalahLearningContent(),
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-    private val rules: StarRules = StarRules(),
+    defaults: StarRules = StarRules(),
 ) {
     private val childDao = db.childDao()
     private val learningDao = db.salahLearningDao()
-    private val stars = StarAwarder(db, rules)
+    private val stars = StarAwarder(db, defaults)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
@@ -75,7 +75,7 @@ class SalahLearningRepository(
                 learningDao.upsert(SalahStepProgressEntity(childId, stepId, stage, date.takeIf { stage == SalahStepStage.LEARNT }))
             }
             if (stage == SalahStepStage.LEARNT) {
-                stars.award(childId, date, StarSource.SALAH_STEP, stepId, rules.salahStepLearnt)
+                stars.award(childId, date, StarSource.SALAH_STEP, stepId, stars.rules().salahStepLearnt)
             } else {
                 stars.remove(childId, StarSource.SALAH_STEP, stepId)
                 0

@@ -44,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.domain.SeerahRules
 import com.istiqamah.family.data.LogResult
 import com.istiqamah.family.data.SeerahJourney
 import com.istiqamah.family.domain.LessonProgress
@@ -313,6 +315,7 @@ fun NightScene(seed: Int, modifier: Modifier = Modifier) {
 @Composable
 private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (SeerahStep) -> Unit) {
     val next = progress.nextStep
+    val rules = LocalStarRules.current
     Row(
         Modifier.fillMaxWidth().background(IfColors.Card).navigationBarsPadding().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -324,19 +327,19 @@ private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (Se
                 SeerahStep.ANSWERED -> "Answered"
                 SeerahStep.ACTIVITY -> activityLabel
             }
-            val stars = if (step == SeerahStep.ACTIVITY) 3 else 2
+            val stars = SeerahRules.starsFor(step, rules)
             val shape = RoundedCornerShape(14.dp)
             Box(
                 Modifier.weight(1f).clip(shape)
                     .background(if (done) IfColors.Emerald else IfColors.Card)
                     .border(1.5.dp, if (done) IfColors.Emerald else if (step == next) IfColors.Gold else IfColors.Line, shape)
                     .clickable { onStep(step) }
-                    .semantics { contentDescription = if (done) "$label: done" else "$label, earns $stars stars" }
+                    .semantics { contentDescription = if (done) "$label: done" else if (stars > 0) "$label, earns $stars stars" else label }
                     .padding(vertical = 12.dp, horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (done) "✓ $label" else "$label +$stars",
+                    if (done) "✓ $label" else if (stars > 0) "$label +$stars" else label,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (done) IfColors.Card else IfColors.Emerald,
                     textAlign = TextAlign.Center,

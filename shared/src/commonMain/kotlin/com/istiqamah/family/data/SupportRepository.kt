@@ -34,6 +34,14 @@ class SupportRepository(
     /** "Maybe later", or the parent opened the support screen from the card. */
     fun dismissReminder() = save(ask.copy(dismissed = true))
 
+    val neverAsk: Boolean get() = ask.neverAsk
+
+    /** From a backup: a parent who tipped, or asked not to be asked, isn't asked again on a new phone. */
+    fun restore(tipped: Boolean, neverAsk: Boolean) {
+        if (tipped) markTipped()
+        if (neverAsk) neverAskAgain()
+    }
+
     fun neverAskAgain() = save(ask.copy(neverAsk = true))
 
     suspend fun tips(): List<SupportTip> = store.tips()

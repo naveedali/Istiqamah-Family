@@ -45,11 +45,11 @@ class SeerahRepository(
     private val content: SeerahContent = SeerahContent(),
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-    private val rules: StarRules = StarRules(),
+    defaults: StarRules = StarRules(),
 ) {
     private val childDao = db.childDao()
     private val seerahDao = db.seerahDao()
-    private val stars = StarAwarder(db, rules)
+    private val stars = StarAwarder(db, defaults)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
@@ -95,7 +95,7 @@ class SeerahRepository(
                     LogResult(Praise.storyLineFor(lessonId + step.ordinal), 0, waitingForApproval = false, cappedBy = 0, lanternLit = false)
                 } else {
                     seerahDao.upsert(row.with(step, date))
-                    val requested = SeerahRules.starsFor(step, rules)
+                    val requested = SeerahRules.starsFor(step, stars.rules())
                     val awarded = stars.award(childId, date, SeerahRules.source(step), SeerahRules.sourceId(lessonId, step), requested)
                     LogResult(Praise.storyLineFor(lessonId + step.ordinal), awarded, waitingForApproval = false, cappedBy = requested - awarded, lanternLit = false)
                 }

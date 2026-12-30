@@ -2,6 +2,9 @@ package com.istiqamah.family.ui.setup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.istiqamah.family.data.Backup
+import com.istiqamah.family.data.BackupProblem
+import com.istiqamah.family.data.BackupRepository
 import com.istiqamah.family.data.ChildDraft
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.MAX_CHILDREN
@@ -10,6 +13,7 @@ import com.istiqamah.family.domain.Pin
 import com.istiqamah.family.domain.RewardDraft
 import com.istiqamah.family.domain.RewardRules
 import com.istiqamah.family.prayer.City
+import com.istiqamah.family.ui.backup.OpenResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,21 +35,54 @@ data class SetupState(
     val rewards: List<RewardChoice> = RewardRules.SUGGESTIONS.map { RewardChoice(it) },
     val saving: Boolean = false,
     val error: String? = null,
+    /** Chosen on the welcome screen: only a new PIN is needed, then it is restored. */
+    val backup: Backup? = null,
 )
 
-class SetupViewModel(private val repository: FamilyRepository) : ViewModel() {
+class SetupViewModel(private val repository: FamilyRepository, private val backups: BackupRepository) : ViewModel() {
     private val _state = MutableStateFlow(SetupState())
     val state: StateFlow<SetupState> = _state.asStateFlow()
 
     val currentYear: Int get() = repository.currentYear()
     fun ageBandFor(birthYear: Int): AgeBand = AgeBand.forBirthYear(birthYear, currentYear)
 
-    fun start() = _state.update { it.copy(step = SetupStep.CITY) }
+    fun start() = _state.update { it.copy(step = SetupStep.CITY, error = null) }
 
     fun chooseCity(city: City) = _state.update { it.copy(city = city, step = SetupStep.PIN) }
 
+    /** A backup file picked on the welcome screen. */
+    fun openBackup(result: OpenResult) = _state.update {
+        when (result) {
+            OpenResult.Cancelled -> it
+            OpenResult.Failed -> it.copy(error = "That file couldn't be opened.")
+            is OpenResult.Opened -> try {
+                it.copy(backup = Backup.parse(result.text), step = SetupStep.PIN, error = null)
+            } catch (e: BackupProblem) {
+                it.copy(error = e.message)
+            }
+        }
+    }
+
+    private fun restore(backup: Backup, pin: String) {
+        _state.update { it.copy(step = SetupStep.WELCOME, saving = true, pin = null, backup = null, awaitingPinConfirm = false, pinError = null) }
+        viewModelScope.launch {
+            try {
+                backups.restore(backup, pin)
+                // The root now sees a family and moves to the dashboard.
+            } catch (e: BackupProblem) {
+                _state.update { it.copy(saving = false, error = e.message) }
+            }
+        }
+    }
+
     /** First entry stores the PIN, second entry must match it. */
-    fun enterPin(pin: String) = _state.update { s ->
+    fun enterPin(pin: String) {
+        val now = _state.value
+        val backup = now.backup
+        if (backup != null && now.awaitingPinConfirm && pin == now.pin) restore(backup, pin) else nextPin(pin)
+    }
+
+    private fun nextPin(pin: String) = _state.update { s ->
         when {
             !Pin.isValidFormat(pin) -> s.copy(pinError = "Use ${Pin.LENGTH} digits")
             !s.awaitingPinConfirm -> s.copy(pin = pin, awaitingPinConfirm = true, pinError = null)
@@ -64,7 +101,13 @@ class SetupViewModel(private val repository: FamilyRepository) : ViewModel() {
         when (s.step) {
             SetupStep.WELCOME -> s
             SetupStep.CITY -> s.copy(step = SetupStep.WELCOME)
-            SetupStep.PIN -> s.copy(step = SetupStep.CITY, pin = null, awaitingPinConfirm = false, pinError = null)
+            SetupStep.PIN -> s.copy(
+                step = if (s.backup != null) SetupStep.WELCOME else SetupStep.CITY,
+                pin = null,
+                awaitingPinConfirm = false,
+                pinError = null,
+                backup = null,
+            )
             SetupStep.CHILDREN -> s.copy(step = SetupStep.PIN, pin = null, awaitingPinConfirm = false)
             SetupStep.REWARDS -> s.copy(step = SetupStep.CHILDREN)
         }

@@ -17,10 +17,11 @@ import kotlinx.coroutines.IO
         RewardEntity::class, RedemptionEntity::class,
         GoodDeedEntity::class, GoodDeedLogEntity::class, DuaProgressEntity::class,
         SalahStepProgressEntity::class,
+        PastTargetEntity::class, StarValuesEntity::class,
     ],
-    version = 6,
+    version = AppDatabase.VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7)],
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -35,8 +36,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun goodDeedDao(): GoodDeedDao
     abstract fun duaDao(): DuaDao
     abstract fun salahLearningDao(): SalahLearningDao
+    abstract fun starValuesDao(): StarValuesDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
+        /** Also written into backup files, so an older app refuses a newer file. */
+        const val VERSION = 7
         const val FILE_NAME = "istiqamah_family.db"
     }
 }

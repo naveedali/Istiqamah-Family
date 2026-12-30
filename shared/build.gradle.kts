@@ -62,6 +62,7 @@ kotlin {
             implementation(libs.adhan)
         }
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
             implementation(libs.play.billing.ktx)
         }

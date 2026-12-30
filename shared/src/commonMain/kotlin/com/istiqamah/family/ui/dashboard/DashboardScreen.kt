@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.ChildSummary
 import com.istiqamah.family.domain.ReportReminder
 import com.istiqamah.family.data.ReminderSettingsRepository
@@ -77,6 +79,7 @@ fun DashboardScreen(
     onOpenApprovals: () -> Unit,
     onOpenReport: (weeksBack: Int) -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenSupport: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -94,7 +97,7 @@ fun DashboardScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }, onReport = { onOpenReport(0) }, onReminders = onOpenReminders) }
+        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }, onReport = { onOpenReport(0) }, onReminders = onOpenReminders, onSettings = { pinRequest = PinRequest("open Settings", onOpenSettings) }) }
         if (!cardDismissed && permission.permitted == false) {
             item { ReminderCard(onTurnOn = permission.ask, onNotNow = reminderSettings::dismissCard) }
         }
@@ -186,7 +189,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () -> Unit, onReminders: () -> Unit) {
+private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () -> Unit, onReminders: () -> Unit, onSettings: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -201,6 +204,11 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
                     .semantics { contentDescription = "Prayer reminders" },
                 contentAlignment = Alignment.Center,
             ) { Text("🔔", style = MaterialTheme.typography.titleMedium) }
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onSettings)
+                    .semantics { contentDescription = "Settings" },
+                contentAlignment = Alignment.Center,
+            ) { Text("⚙️", style = MaterialTheme.typography.titleMedium) }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Our family today", Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
@@ -440,15 +448,16 @@ private fun StatusSheet(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val rules = LocalStarRules.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = IfColors.Cream) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("$childName · ${prayer.displayName}", style = MaterialTheme.typography.titleLarge)
             if (current != null && !current.approved) {
                 Text("$childName logged this. Picking a status approves it.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
             }
-            StatusOption("Prayed", "+2 ★", current?.status == SalahStatus.PRAYED) { onPick(SalahStatus.PRAYED) }
-            StatusOption("With family or at the masjid", "+3 ★", current?.status == SalahStatus.PRAYED_WITH_FAMILY) { onPick(SalahStatus.PRAYED_WITH_FAMILY) }
-            StatusOption("Prayed late", "+1 ★", current?.status == SalahStatus.PRAYED_LATE) { onPick(SalahStatus.PRAYED_LATE) }
+            StatusOption("Prayed", starsLabel(rules.prayed), current?.status == SalahStatus.PRAYED) { onPick(SalahStatus.PRAYED) }
+            StatusOption("With family or at the masjid", starsLabel(rules.prayedWithFamily), current?.status == SalahStatus.PRAYED_WITH_FAMILY) { onPick(SalahStatus.PRAYED_WITH_FAMILY) }
+            StatusOption("Prayed late", starsLabel(rules.prayedLate), current?.status == SalahStatus.PRAYED_LATE) { onPick(SalahStatus.PRAYED_LATE) }
             StatusOption("Missed", "Private, no stars lost", current?.status == SalahStatus.MISSED) { onPick(SalahStatus.MISSED) }
             if (current != null) {
                 TextButton(onClick = onClear) { Text("Clear this log", color = IfColors.Muted) }

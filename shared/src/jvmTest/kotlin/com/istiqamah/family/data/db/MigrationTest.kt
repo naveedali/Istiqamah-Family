@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.SalahLearningRepository
@@ -13,6 +14,7 @@ import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.DeedDraft
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.SalahStepStage
+import com.istiqamah.family.domain.StarRules
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -51,6 +53,7 @@ class MigrationTest {
         helper.runMigrationsAndValidate(4).close()
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
+        helper.runMigrationsAndValidate(7).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -82,6 +85,7 @@ class MigrationTest {
         helper.runMigrationsAndValidate(4).close()
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
+        helper.runMigrationsAndValidate(7).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -109,6 +113,7 @@ class MigrationTest {
         helper.runMigrationsAndValidate(4).close()
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
+        helper.runMigrationsAndValidate(7).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -132,6 +137,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
+        helper.runMigrationsAndValidate(7).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -158,6 +164,7 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(6).close()
+        helper.runMigrationsAndValidate(7).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -166,6 +173,31 @@ class MigrationTest {
             assertEquals(0, assertNotNull(learning.journey(1).first()).learnt)
             learning.setStage(1, "wudu-face", SalahStepStage.LEARNT)
             assertEquals(7, db.starLedgerDao().balance(1), "old stars plus the new ones")
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun version6StarsAndCapSurviveAndStarValuesStartAtTheDefaults() = runTest {
+        helper.createDatabase(6).apply {
+            execSQL(
+                "INSERT INTO family (id, pinHash, cityName, latitude, longitude, timeZoneId, calculationMethod, language, starCap) " +
+                    "VALUES (1, 'x', 'London, United Kingdom', 51.5, -0.1, 'Europe/London', 'MUSLIM_WORLD_LEAGUE', 'en', 25)",
+            )
+            execSQL(
+                "INSERT INTO child (id, name, avatar, birthYear, ageBand, tracks, targetPrayers, quranMode, colour, selfLogging, sortOrder) " +
+                    "VALUES (1, 'Ali', 'STAR', 2015, 'YOUNG_PRACTISER', 'SALAH', 'FAJR,DHUHR', 'HIFZ', 0, 0, 0)",
+            )
+            execSQL("INSERT INTO star_ledger (id, childId, date, source, sourceId, stars) VALUES (1, 1, '2026-12-20', 'SALAH', '2026-12-20:FAJR', 3)")
+            close()
+        }
+        helper.runMigrationsAndValidate(7).close()
+
+        val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
+        try {
+            assertEquals(3, db.starLedgerDao().balance(1))
+            assertEquals(StarRules(dailyCap = 25), FamilyRepository(db).starRules.first())
+            assertEquals(0, db.childDao().pastTargets(1).size)
         } finally {
             db.close()
         }

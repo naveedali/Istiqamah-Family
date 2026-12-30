@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.ChildToday
 import com.istiqamah.family.data.KidTask
 import com.istiqamah.family.data.LogResult
@@ -83,6 +85,7 @@ fun KidTodayScreen(
     BackHandler { askingPin = true }
 
     val data = today ?: return
+    val rules = LocalStarRules.current
     Column(Modifier.fillMaxSize().background(IfColors.Cream)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             KidHeader(data, onLock = { askingPin = true })
@@ -117,11 +120,11 @@ fun KidTodayScreen(
                     Spacer(Modifier.height(20.dp))
                     Text("Today's learning", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
-                    task?.let { LearningRow(it, icon = "📖", onClick = viewModel::logLearning) }
+                    task?.let { LearningRow(it, icon = "📖", stars = rules.quranSession, onClick = viewModel::logLearning) }
                     if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
                     if (storyTask != null && storyLesson != null) {
                         // A heard story can still be opened to answer its questions or do its activity.
-                        LearningRow(storyTask, icon = "🌙", alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
+                        LearningRow(storyTask, icon = "🌙", stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
                     }
                     if (habits != null) {
                         if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
@@ -298,7 +301,7 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
 }
 
 @Composable
-private fun LearningRow(task: KidTask, icon: String, alwaysOpen: Boolean = false, onClick: () -> Unit) {
+private fun LearningRow(task: KidTask, icon: String, stars: Int, alwaysOpen: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(if (task.doneToday) IfColors.Mint else IfColors.Card)
@@ -315,7 +318,7 @@ private fun LearningRow(task: KidTask, icon: String, alwaysOpen: Boolean = false
             task.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted) }
         }
         Text(
-            if (task.doneToday) "✓" else "+2 ★",
+            if (task.doneToday) "✓" else starsLabel(stars),
             style = MaterialTheme.typography.titleSmall,
             color = IfColors.Emerald,
         )

@@ -14,6 +14,7 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.SeerahLibrary
 import com.istiqamah.family.domain.SeerahRules
+import com.istiqamah.family.domain.Targets
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -38,13 +39,13 @@ class GardenRepository(
     private val library: Flow<SeerahLibrary> = flow { emit(content.library()) }
 
     fun garden(childId: Long): Flow<GardenState> = combine(
-        db.childDao().observe(childId).filterNotNull(),
+        combine(db.childDao().observe(childId).filterNotNull(), db.childDao().observePastTargets(childId), ::Pair),
         db.salahLogDao().observeForChild(childId),
         db.quranDao().observeRanges(childId),
         db.seerahDao().observeProgress(childId),
         library,
-    ) { child, logs, ranges, progress, library ->
-        build(child, logs, ranges.map { it.toRule() }, progress.map { it.toRule() }, library)
+    ) { (child, past), logs, ranges, progress, library ->
+        build(child, logs, ranges.map { it.toRule() }, progress.map { it.toRule() }, library, child.targets(past))
     }
 
     fun seenPlants(childId: Long): Int = seen.plants(childId)
@@ -54,7 +55,14 @@ class GardenRepository(
     fun markBadgesSeen(state: GardenState) = seen.markBadges(state.child.id, state.earned)
 
     companion object {
-        fun build(child: ChildEntity, logs: List<SalahLogEntity>, ranges: List<HifzRange>, progress: List<LessonProgress>, library: SeerahLibrary): GardenState {
+        fun build(
+            child: ChildEntity,
+            logs: List<SalahLogEntity>,
+            ranges: List<HifzRange>,
+            progress: List<LessonProgress>,
+            library: SeerahLibrary,
+            targets: Targets = Targets(child.targetPrayers),
+        ): GardenState {
             val surahsDone = ranges.map { it.surah }.distinct()
                 .mapNotNull { s -> QuranRules.completedOn(s, ranges)?.let { s to it } }.toMap()
             val unitsDone = library.units
@@ -64,7 +72,7 @@ class GardenRepository(
                 .groupBy { it.date }
                 .mapValues { (_, l) -> l.map { it.prayer }.toSet() }
             val input = BadgeInput(
-                targetPrayers = child.targetPrayers,
+                targets = targets,
                 counted = counted,
                 surahsDone = surahsDone,
                 firstStoryHeard = progress.mapNotNull { it.heardOn }.minOrNull(),
@@ -97,6 +105,20 @@ class GardenSeenStore(private val store: SettingsStore) {
         val ids = badgeIds(childId) + earned.map { it.id }
         store.putLong("badges_seen_$childId", IDS.foldIndexed(0L) { i, mask, id -> if (id in ids) mask or (1L shl i) else mask })
         earned.firstOrNull { it.id == "lantern_week" }?.let { store.putLong("lantern_weeks_seen_$childId", it.times.toLong()) }
+    }
+
+    /** What this child has seen, for a backup file. */
+    fun snapshot(childId: Long) = BackupSeen(
+        childId = childId,
+        plants = plants(childId),
+        badges = store.getLong("badges_seen_$childId") ?: 0L,
+        lanternWeeks = lanternWeeks(childId),
+    )
+
+    fun restore(seen: BackupSeen) {
+        markPlants(seen.childId, seen.plants)
+        store.putLong("badges_seen_${seen.childId}", seen.badges)
+        store.putLong("lantern_weeks_seen_${seen.childId}", seen.lanternWeeks.toLong())
     }
 
     companion object {

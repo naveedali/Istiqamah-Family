@@ -1,5 +1,6 @@
 package com.istiqamah.family.ui.quran
 
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.domain.QuranTabState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -99,7 +100,7 @@ fun QuranScreen(
                 }
                 if (tab.isCurrentPlan) TeacherNote(data.teacherNote, onSave = viewModel::saveNote)
                 data.learning.firstOrNull()?.takeIf { tab.isCurrentPlan && data.mode == QuranMode.HIFZ }?.let { range ->
-                    GoldButton("Mark ${range.label} memorised · +10") { viewModel.markMemorised(range.id) }
+                    GoldButton("Mark ${range.label} memorised" + points(LocalStarRules.current.hifzMemorised, " · ")) { viewModel.markMemorised(range.id) }
                 }
                 Spacer(Modifier.navigationBarsPadding().height(24.dp))
             }
@@ -171,6 +172,9 @@ internal fun TopBar(title: String, subtitle: String, onBack: () -> Unit, action:
         action?.invoke()
     }
 }
+
+/** " · +10" on a button, or nothing when the parent set it to zero. */
+private fun points(stars: Int, before: String) = if (stars > 0) "$before+$stars" else ""
 
 /** Tabs only change what is shown. A gold dot marks the daily plan. */
 @Composable
@@ -338,7 +342,7 @@ private fun QaidaContent(data: QuranJourney, viewModel: QuranViewModel, canLog: 
     )
     if (!canLog) return
     val practised = data.practisedToday(QuranSessionType.QAIDA)
-    GoldButton(if (practised) "Practised today ✓" else "Practised today +2", enabled = !practised, onClick = viewModel::practiseQaida)
+    GoldButton(if (practised) "Practised today ✓" else "Practised today" + points(LocalStarRules.current.quranSession, " "), enabled = !practised, onClick = viewModel::practiseQaida)
     if (lesson < QuranRules.QAIDA_LESSONS) {
         OutlineButton("Lesson complete, move to lesson ${lesson + 1}", onClick = viewModel::completeLesson)
     }
@@ -365,7 +369,7 @@ private fun ReadingContent(data: QuranJourney, viewModel: QuranViewModel, canLog
         }
     }
     GoldButton(
-        if (pages == data.readingPagesToday && pages > 0) "Saved ✓" else "Save pages · +2",
+        if (pages == data.readingPagesToday && pages > 0) "Saved ✓" else "Save pages" + points(LocalStarRules.current.quranSession, " · "),
         enabled = pages != data.readingPagesToday,
         onClick = { viewModel.savePages(pages) },
     )

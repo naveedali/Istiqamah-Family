@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,7 +28,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.istiqamah.family.data.db.ChildEntity
+import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.ui.theme.IfColors
+
+/** The parent's star values, for every "+2 ★" label. */
+val LocalStarRules = staticCompositionLocalOf { StarRules() }
+
+/** "+2 ★", or nothing when the parent set it to zero. */
+fun starsLabel(stars: Int): String = if (stars > 0) "+$stars ★" else ""
 
 /** White rounded card used across the parent screens. */
 @Composable

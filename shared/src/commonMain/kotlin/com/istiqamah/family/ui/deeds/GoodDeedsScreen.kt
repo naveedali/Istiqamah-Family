@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.data.DeedsDay
 import com.istiqamah.family.data.db.GoodDeedEntity
 import com.istiqamah.family.domain.DeedDraft
@@ -106,7 +107,11 @@ internal fun GoodDeedsContent(
                     Column(Modifier.weight(1f)) {
                         Text("Good deeds and duas", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
                         Text(
-                            "${data.child.name} sees these in kid mode. Each habit earns 1 star a day.",
+                            "${data.child.name} sees these in kid mode." + when (val stars = LocalStarRules.current.goodDeed) {
+                                0 -> ""
+                                1 -> " Each habit earns 1 star a day."
+                                else -> " Each habit earns $stars stars a day."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = IfColors.Muted,
                         )

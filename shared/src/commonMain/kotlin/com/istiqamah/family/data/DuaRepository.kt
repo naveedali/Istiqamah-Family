@@ -39,11 +39,11 @@ class DuaRepository(
     private val content: DuaContent = DuaContent(),
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-    private val rules: StarRules = StarRules(),
+    defaults: StarRules = StarRules(),
 ) {
     private val childDao = db.childDao()
     private val duaDao = db.duaDao()
-    private val stars = StarAwarder(db, rules)
+    private val stars = StarAwarder(db, defaults)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
@@ -74,7 +74,7 @@ class DuaRepository(
                     duaDao.upsert(DuaProgressEntity(childId, duaId, stage, date.takeIf { stage == DuaStage.MEMORISED }))
                 }
                 if (stage == DuaStage.MEMORISED) {
-                    stars.award(childId, date, StarSource.DUA_MEMORISED, duaId, rules.duaMemorised)
+                    stars.award(childId, date, StarSource.DUA_MEMORISED, duaId, stars.rules().duaMemorised)
                 } else {
                     stars.remove(childId, StarSource.DUA_MEMORISED, duaId)
                     0

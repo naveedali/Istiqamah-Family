@@ -5,9 +5,11 @@ import androidx.room.useWriterConnection
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.FamilyEntity
+import com.istiqamah.family.data.db.PastTargetEntity
 import com.istiqamah.family.data.db.QuranPlanEntity
 import com.istiqamah.family.data.db.RewardEntity
 import com.istiqamah.family.data.db.SalahLogEntity
+import com.istiqamah.family.data.db.StarValuesEntity
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.ChildColours
@@ -23,14 +25,17 @@ import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
+import com.istiqamah.family.domain.Targets
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.domain.isValidTarget
 import com.istiqamah.family.prayer.City
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -60,7 +65,7 @@ class FamilyRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-    private val rules: StarRules = StarRules(),
+    private val defaults: StarRules = StarRules(),
 ) {
     private val familyDao = db.familyDao()
     private val childDao = db.childDao()
@@ -68,13 +73,16 @@ class FamilyRepository(
     private val ledgerDao = db.starLedgerDao()
     private val quranDao = db.quranDao()
     private val rewardDao = db.rewardDao()
-    private val stars = StarAwarder(db, rules)
+    private val stars = StarAwarder(db, defaults)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
     fun currentYear(): Int = today().year
 
     val family: Flow<FamilyEntity?> = familyDao.observe()
     val children: Flow<List<ChildEntity>> = childDao.observeAll()
+
+    /** The parent's star values, or the defaults until they change them. */
+    val starRules: Flow<StarRules> = stars.observeRules()
 
     fun child(id: Long): Flow<ChildEntity?> = childDao.observe(id)
 
@@ -94,10 +102,10 @@ class FamilyRepository(
                         longitude = city.longitude,
                         timeZoneId = city.timeZoneId,
                         calculationMethod = city.method.name,
-                        starCap = rules.dailyCap,
+                        starCap = defaults.dailyCap,
                     ),
                 )
-                children.forEachIndexed { index, draft -> insertChild(draft, index) }
+                children.forEach { insertChild(it) }
                 val now = clock.now().toEpochMilliseconds()
                 rewards.filter { it.scope != RewardScope.CHILD && it.title.isNotBlank() && RewardRules.isValidPrice(it.price) }.forEach {
                     rewardDao.insertReward(RewardEntity(title = it.title.trim(), emoji = it.emoji, price = it.price, scope = it.scope, createdAt = now))
@@ -107,14 +115,20 @@ class FamilyRepository(
     }
 
     suspend fun addChild(draft: ChildDraft): Long {
-        val count = childDao.count()
-        require(count < MAX_CHILDREN) { "A family can have up to $MAX_CHILDREN children" }
-        return db.useWriterConnection { tx -> tx.immediateTransaction { insertChild(draft, count) } }
+        require(draft.name.isNotBlank()) { "Add a name" }
+        return write {
+            require(childDao.count() < MAX_CHILDREN) { "A family can have up to $MAX_CHILDREN children" }
+            insertChild(draft)
+        }
     }
 
     /** Every child gets a Quran plan from the start, in the mode chosen at setup. */
-    private suspend fun insertChild(draft: ChildDraft, index: Int): Long {
-        val id = childDao.insert(draft.toEntity(index))
+    private suspend fun insertChild(draft: ChildDraft): Long {
+        val siblings = childDao.getAll()
+        // A removed child leaves a gap, so take the next place and a colour nobody has.
+        val order = (siblings.maxOfOrNull { it.sortOrder } ?: -1) + 1
+        val colour = ChildColours.all.firstOrNull { c -> siblings.none { it.colour == c } } ?: ChildColours.all[order % ChildColours.all.size]
+        val id = childDao.insert(draft.toEntity(order, colour))
         quranDao.upsertPlan(QuranPlanEntity(childId = id, mode = draft.quranMode))
         return id
     }
@@ -128,15 +142,89 @@ class FamilyRepository(
     suspend fun setTargetPrayers(childId: Long, prayers: Set<Prayer>) {
         val child = requireNotNull(childDao.get(childId))
         require(child.ageBand.isValidTarget(prayers)) { "Target doesn't fit ${child.ageBand.label}" }
+        write { changeTarget(child, prayers) }
+    }
+
+    /**
+     * Saves a parent's changes to a child. A new birth year can move the child to another age band,
+     * which resets targets that no longer fit and ends self logging below age ten. Stars, logs and
+     * progress are all kept, and lanterns already lit stay lit.
+     */
+    suspend fun updateChild(childId: Long, draft: ChildDraft) {
+        require(draft.name.isNotBlank()) { "Add a name" }
+        write {
+            val child = requireNotNull(childDao.get(childId)) { "No child $childId" }
+            val next = draft.toEntity(child.sortOrder, child.colour)
+            changeTarget(
+                child.copy(
+                    name = next.name,
+                    avatar = next.avatar,
+                    birthYear = next.birthYear,
+                    ageBand = next.ageBand,
+                    tracks = next.tracks,
+                    quranMode = next.quranMode,
+                    selfLogging = child.selfLogging && next.ageBand.canSelfLog,
+                ),
+                next.targetPrayers,
+            )
+            val plan = quranDao.plan(childId) ?: QuranPlanEntity(childId = childId, mode = draft.quranMode)
+            quranDao.upsertPlan(plan.copy(mode = draft.quranMode))
+        }
+    }
+
+    /** Updates [child] with a new target from today; earlier days keep the one they had. */
+    private suspend fun changeTarget(child: ChildEntity, prayers: Set<Prayer>) {
+        if (prayers != child.targetPrayers) {
+            childDao.insertPastTarget(PastTargetEntity(child.id, today().minus(DatePeriod(days = 1)), child.targetPrayers))
+        }
         childDao.update(child.copy(targetPrayers = prayers))
     }
+
+    /** Deletes a child and everything recorded for them. The last child can't be removed. */
+    suspend fun removeChild(childId: Long) = write {
+        require(childDao.count() > 1) { "A family needs at least one child" }
+        childDao.delete(childId)
+    }
+
+    // ---- Settings ----------------------------------------------------------------------------
+
+    suspend fun changePin(pin: String) {
+        require(Pin.isValidFormat(pin)) { "PIN must be ${Pin.LENGTH} digits" }
+        updateFamily { it.copy(pinHash = Pin.hash(pin)) }
+    }
+
+    /** Prayer times and reminders follow the new city from now on. */
+    suspend fun changeCity(city: City) = updateFamily {
+        it.copy(
+            cityName = city.label,
+            latitude = city.latitude,
+            longitude = city.longitude,
+            timeZoneId = city.timeZoneId,
+            calculationMethod = city.method.name,
+        )
+    }
+
+    /** Applies to stars earned from now on. */
+    suspend fun changeStarRules(rules: StarRules) {
+        require(rules.isValid) { "Star values must be between 0 and ${StarRules.MAX_VALUE}" }
+        write {
+            db.starValuesDao().upsert(StarValuesEntity(rules))
+            familyDao.upsert(requireNotNull(familyDao.get()).copy(starCap = rules.dailyCap))
+        }
+    }
+
+    private suspend fun updateFamily(change: (FamilyEntity) -> FamilyEntity) = write {
+        familyDao.upsert(change(requireNotNull(familyDao.get()) { "Not set up yet" }))
+    }
+
+    private suspend fun <T> write(block: suspend () -> T): T = db.useWriterConnection { tx -> tx.immediateTransaction { block() } }
 
     suspend fun verifyPin(pin: String): Boolean {
         val family = familyDao.get() ?: return false
         return Pin.verify(pin, family.pinHash)
     }
 
-    private fun ChildDraft.toEntity(index: Int): ChildEntity {
+    private fun ChildDraft.toEntity(sortOrder: Int, colour: Long): ChildEntity {
         val band = AgeBand.forBirthYear(birthYear, currentYear())
         val target = targetPrayers?.takeIf { band.isValidTarget(it) } ?: band.defaultTargetPrayers
         return ChildEntity(
@@ -147,9 +235,9 @@ class FamilyRepository(
             tracks = tracks + Track.SALAH,
             targetPrayers = target,
             quranMode = quranMode,
-            colour = ChildColours.all[index % ChildColours.all.size],
+            colour = colour,
             selfLogging = false,
-            sortOrder = index,
+            sortOrder = sortOrder,
         )
     }
 
@@ -188,7 +276,7 @@ class FamilyRepository(
             if (needsApproval) {
                 ledgerDao.removeEarning(childId, StarSource.SALAH, sourceId)
             } else {
-                requested = rules.starsFor(status)
+                requested = stars.rules().starsFor(status)
                 awarded = award(childId, date, StarSource.SALAH, sourceId, requested)
             }
             LogResult(
@@ -216,7 +304,7 @@ class FamilyRepository(
             tx.immediateTransaction<Unit> {
                 val log = salahDao.get(logId) ?: return@immediateTransaction
                 salahDao.upsert(log.copy(approved = true))
-                award(log.childId, log.date, StarSource.SALAH, salahSourceId(log.date, log.prayer), rules.starsFor(log.status))
+                award(log.childId, log.date, StarSource.SALAH, salahSourceId(log.date, log.prayer), stars.rules().starsFor(log.status))
             }
         }
     }
@@ -231,13 +319,14 @@ class FamilyRepository(
 
     private suspend fun isLanternLit(child: ChildEntity, date: LocalDate): Boolean {
         val logs = salahDao.forChildOn(child.id, date)
-        return Lanterns.isLit(child.targetPrayers, logs.countedPrayers())
+        val target = child.targets(childDao.pastTargets(child.id)).on(date)
+        return Lanterns.isLit(target, logs.countedPrayers())
     }
 
     // ---- Read models -------------------------------------------------------------------------
 
     val pendingApprovals: Flow<List<PendingApproval>> =
-        combine(salahDao.observePending(), childDao.observeAll()) { logs, kids ->
+        combine(salahDao.observePending(), childDao.observeAll(), starRules) { logs, kids, rules ->
             val byId = kids.associateBy { it.id }
             logs.mapNotNull { log ->
                 byId[log.childId]?.let { PendingApproval(log, it, rules.starsFor(log.status)) }
@@ -262,15 +351,16 @@ class FamilyRepository(
     fun childToday(childId: Long, date: LocalDate): Flow<ChildToday?> {
         val week = Lanterns.weekOf(date)
         return combine(
-            childDao.observe(childId),
+            combine(childDao.observe(childId), childDao.observePastTargets(childId), ::Pair),
             salahDao.observeForChildBetween(childId, week.first(), week.last()),
             ledgerDao.observeEarnedOn(childId, date),
             ledgerDao.observeBalance(childId),
-        ) { child, weekLogs, earnedToday, balance ->
+        ) { (child, past), weekLogs, earnedToday, balance ->
             child ?: return@combine null
+            val targets = child.targets(past)
             val byDate = weekLogs.groupBy { it.date }
             val lanterns = week.map { day ->
-                DayLantern(day, Lanterns.isLit(child.targetPrayers, byDate[day].orEmpty().countedPrayers()), isToday = day == date)
+                DayLantern(day, Lanterns.isLit(targets.on(day), byDate[day].orEmpty().countedPrayers()), isToday = day == date)
             }
             ChildToday(
                 child = child,
@@ -291,6 +381,12 @@ class FamilyRepository(
         fun salahSourceId(date: LocalDate, prayer: Prayer) = "$date:${prayer.name}"
     }
 }
+
+/** The child's target on any day, given the earlier targets a parent changed. */
+fun ChildEntity.targets(past: List<PastTargetEntity>) = Targets(targetPrayers, past.associate { it.until to it.prayers })
+
+/** The child as the settings form edits it. */
+fun ChildEntity.toDraft() = ChildDraft(name, avatar, birthYear, tracks, quranMode, targetPrayers)
 
 /** Prayers that count towards the lantern: done (in any way) and approved. */
 fun List<SalahLogEntity>.countedPrayers(): Set<Prayer> =

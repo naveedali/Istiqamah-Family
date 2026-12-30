@@ -31,11 +31,11 @@ class QuranRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-    private val rules: StarRules = StarRules(),
+    defaults: StarRules = StarRules(),
 ) {
     private val childDao = db.childDao()
     private val quranDao = db.quranDao()
-    private val stars = StarAwarder(db, rules)
+    private val stars = StarAwarder(db, defaults)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
@@ -146,7 +146,7 @@ class QuranRepository(
         quranDao.updateRange(
             range.copy(stage = RangeStage.MEMORISED, memorisedOn = date, nextReview = QuranRules.firstReview(date), reviewStep = 0),
         )
-        stars.award(range.childId, date, StarSource.HIFZ_MEMORISED, memorisedSourceId(rangeId), rules.hifzMemorised)
+        stars.award(range.childId, date, StarSource.HIFZ_MEMORISED, memorisedSourceId(rangeId), stars.rules().hifzMemorised)
     }
 
     /**
@@ -162,7 +162,7 @@ class QuranRepository(
         quranDao.updateRange(range.copy(reviewStep = step, nextReview = next))
         quranDao.upsertSession(QuranSessionEntity(childId = range.childId, date = date, type = QuranSessionType.REVISION, amount = 1, rangeId = rangeId))
         if (due) {
-            stars.award(range.childId, date, StarSource.REVISION, revisionSourceId(rangeId, range.reviewStep), rules.revisionOnTime)
+            stars.award(range.childId, date, StarSource.REVISION, revisionSourceId(rangeId, range.reviewStep), stars.rules().revisionOnTime)
         } else {
             0
         }
@@ -209,7 +209,7 @@ class QuranRepository(
             existing?.copy(amount = amount, rangeId = rangeId ?: existing.rangeId)
                 ?: QuranSessionEntity(childId = childId, date = date, type = type, amount = amount, rangeId = rangeId),
         )
-        val requested = if (amount > 0) rules.quranSession else 0
+        val requested = if (amount > 0) stars.rules().quranSession else 0
         val awarded = stars.award(childId, date, StarSource.QURAN, sessionSourceId(date, type), requested)
         // Logging again the same day keeps the one entry, so it shows no new stars.
         val alreadyEarned = (existing?.amount ?: 0) > 0 && amount > 0
