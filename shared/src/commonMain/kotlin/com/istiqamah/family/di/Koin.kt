@@ -40,11 +40,11 @@ val sharedModule = module {
     single { RewardsRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     single { KidModeLock(get()) }
-    single { SupportRepository(get(), get()) }
     single { ParentUnlock() }
     single { ReportRepository(get()) }
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
+    single { SupportRepository(get(), get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
     viewModel { SupportViewModel(get()) }
