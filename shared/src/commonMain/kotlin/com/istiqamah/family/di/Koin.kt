@@ -10,6 +10,9 @@ import com.istiqamah.family.data.DuaContent
 import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.SalahLearningContent
+import com.istiqamah.family.data.SalahLearningRepository
+import com.istiqamah.family.ui.salah.SalahLearningViewModel
 import com.istiqamah.family.ui.deeds.GoodDeedsViewModel
 import com.istiqamah.family.ui.duas.DuasViewModel
 import com.istiqamah.family.data.ReminderScheduler
@@ -46,6 +49,8 @@ val sharedModule = module {
     single { GoodDeedRepository(get()) }
     single { DuaContent() }
     single { DuaRepository(get(), get()) }
+    single { SalahLearningContent() }
+    single { SalahLearningRepository(get(), get()) }
     single { SeerahContent() }
     single { SeerahRepository(get(), get()) }
     single { RewardsRepository(get(), get()) }
@@ -60,12 +65,13 @@ val sharedModule = module {
     single { SupportRepository(get(), get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
-    viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
     viewModel { params -> QuranViewModel(params.get(), get(), get()) }
     viewModel { params -> GoodDeedsViewModel(params.get(), get()) }
     viewModel { params -> DuasViewModel(params.get(), get()) }
+    viewModel { params -> SalahLearningViewModel(params.get(), get()) }
     viewModel { RewardsViewModel(get(), get()) }
     viewModel { params -> GardenViewModel(params.get(), get()) }
     viewModel { params -> KidShopViewModel(params.get(), get()) }

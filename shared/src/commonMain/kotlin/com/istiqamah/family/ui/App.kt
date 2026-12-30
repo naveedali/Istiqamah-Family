@@ -3,6 +3,7 @@ package com.istiqamah.family.ui
 import com.istiqamah.family.ui.reminders.ReminderSettingsScreen
 import com.istiqamah.family.ui.deeds.GoodDeedsScreen
 import com.istiqamah.family.ui.duas.DuasScreen
+import com.istiqamah.family.ui.salah.SalahLearningScreen
 import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.ui.report.ReportScreen
 import androidx.compose.foundation.background
@@ -58,6 +59,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data object DashboardRoute
 @Serializable data class GoodDeedsRoute(val childId: Long)
 @Serializable data class DuasRoute(val childId: Long, val kidMode: Boolean)
+@Serializable data class SalahLearningRoute(val childId: Long, val kidMode: Boolean)
 @Serializable data object ApprovalsRoute
 @Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data object RemindersRoute
@@ -146,6 +148,7 @@ private fun MainNav(
                     onOpenSeerah = { nav.navigate(SeerahRoute(it)) },
                     onOpenGoodDeeds = { nav.navigate(GoodDeedsRoute(it)) },
                     onOpenDuas = { nav.navigate(DuasRoute(it, kidMode = false)) },
+                    onOpenSalahLearning = { nav.navigate(SalahLearningRoute(it, kidMode = false)) },
                     onOpenApprovals = { nav.navigate(ApprovalsRoute) },
                     onOpenReport = { nav.navigate(ReportRoute(it)) },
                     onOpenReminders = { nav.navigate(RemindersRoute) },
@@ -159,6 +162,7 @@ private fun MainNav(
                     verifyPin = verifyPin,
                     onExit = leaveKidMode,
                     onOpenDuas = { nav.navigate(DuasRoute(route.childId, kidMode = true)) },
+                    onOpenSalahLearning = { nav.navigate(SalahLearningRoute(route.childId, kidMode = true)) },
                     onOpenStory = { lessonId -> nav.navigate(SeerahLessonRoute(route.childId, lessonId, kidMode = true)) },
                     onOpenShop = { nav.navigate(KidShopRoute(route.childId)) },
                     onOpenGarden = { nav.navigate(GardenRoute(route.childId, kidMode = true)) },
@@ -180,6 +184,10 @@ private fun MainNav(
             composable<DuasRoute> { entry ->
                 val route = entry.toRoute<DuasRoute>()
                 DuasScreen(childId = route.childId, kidMode = route.kidMode, verifyPin = verifyPin, onBack = { nav.popBackStack() })
+            }
+            composable<SalahLearningRoute> { entry ->
+                val route = entry.toRoute<SalahLearningRoute>()
+                SalahLearningScreen(childId = route.childId, kidMode = route.kidMode, verifyPin = verifyPin, onBack = { nav.popBackStack() })
             }
             composable<QuranPathRoute> { entry ->
                 QuranPathScreen(childId = entry.toRoute<QuranPathRoute>().childId, onBack = { nav.popBackStack() })
@@ -230,6 +238,7 @@ private fun MainNav(
 private fun typedRoute(entry: NavBackStackEntry): Any? {
     val d = entry.destination
     return when {
+        d.hasRoute<SalahLearningRoute>() -> entry.toRoute<SalahLearningRoute>()
         d.hasRoute<DuasRoute>() -> entry.toRoute<DuasRoute>()
         d.hasRoute<KidModeRoute>() -> entry.toRoute<KidModeRoute>()
         d.hasRoute<KidShopRoute>() -> entry.toRoute<KidShopRoute>()

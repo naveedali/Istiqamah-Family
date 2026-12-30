@@ -8,6 +8,7 @@ import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.SalahLearningRepository
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
@@ -47,6 +48,8 @@ data class DashboardState(
     val seerahLines: Map<Long, String> = emptyMap(),
     val deedLines: Map<Long, String> = emptyMap(),
     val duasMemorised: Map<Long, Int> = emptyMap(),
+    /** One line per child, such as "Learning to pray: 12 of 43 steps". */
+    val salahLearningLines: Map<Long, String> = emptyMap(),
     /** Sunday evening: 0 (this week). Monday: 1 (last week). Otherwise no report card. */
     val reportWeeksBack: Int? = null,
 )
@@ -60,6 +63,7 @@ class DashboardViewModel(
     private val rewards: RewardsRepository,
     private val deeds: GoodDeedRepository,
     private val duas: DuaRepository,
+    private val salahLearning: SalahLearningRepository,
 ) : ViewModel() {
 
     /** Ticks every 30 seconds so the next-prayer countdown and the date stay current. */
@@ -77,6 +81,7 @@ class DashboardViewModel(
         val seerah: Map<Long, String>,
         val deeds: Map<Long, String>,
         val duasMemorised: Map<Long, Int>,
+        val salah: Map<Long, String>,
     )
 
     private val learningLines: Flow<LearningLines> = combine(
@@ -84,6 +89,7 @@ class DashboardViewModel(
         seerah.summaries(),
         today.flatMapLatest { deeds.summaries(it) },
         duas.memorisedCounts(),
+        salahLearning.summaries(),
         ::LearningLines,
     )
 
@@ -114,6 +120,7 @@ class DashboardViewModel(
             seerahLines = lines.seerah,
             deedLines = lines.deeds,
             duasMemorised = lines.duasMemorised,
+            salahLearningLines = lines.salah,
             pendingSummary = pendingSummary(pending),
             reportWeeksBack = ReportReminder.weeksBack(instant.toLocalDateTime(TimeZone.currentSystemDefault())),
         )

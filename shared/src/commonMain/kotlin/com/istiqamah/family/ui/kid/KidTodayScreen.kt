@@ -66,6 +66,7 @@ fun KidTodayScreen(
     verifyPin: suspend (String) -> Boolean,
     onExit: () -> Unit,
     onOpenDuas: () -> Unit,
+    onOpenSalahLearning: () -> Unit,
     onOpenStory: (Int) -> Unit,
     onOpenShop: () -> Unit,
     onOpenGarden: () -> Unit,
@@ -102,6 +103,10 @@ fun KidTodayScreen(
                             onClick = { if (data.logs[prayer] == null) choosingFor = prayer },
                         )
                     }
+                }
+                if (Track.SALAH in data.child.tracks) {
+                    Spacer(Modifier.height(10.dp))
+                    LinkRow("🕌", "Learn to pray", "Wudu, adhan and prayer, step by step", onOpenSalahLearning)
                 }
                 val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
                 val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
