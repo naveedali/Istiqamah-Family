@@ -48,10 +48,10 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.ui.components.Lantern
-import com.istiqamah.family.ui.deeds.KidDeeds
 import com.istiqamah.family.ui.format.daysShort
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.theme.IfColors
+import com.istiqamah.family.ui.deeds.KidDeeds
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -64,9 +64,9 @@ fun KidTodayScreen(
     childId: Long,
     verifyPin: suspend (String) -> Boolean,
     onExit: () -> Unit,
+    onOpenDuas: () -> Unit,
     onOpenStory: (Int) -> Unit,
     onOpenShop: () -> Unit,
-    onOpenDuas: () -> Unit,
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()

@@ -1,6 +1,8 @@
 package com.istiqamah.family.ui
 
 import com.istiqamah.family.ui.reminders.ReminderSettingsScreen
+import com.istiqamah.family.ui.deeds.GoodDeedsScreen
+import com.istiqamah.family.ui.duas.DuasScreen
 import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.ui.report.ReportScreen
 import androidx.compose.foundation.background
@@ -40,8 +42,6 @@ import com.istiqamah.family.ui.kid.KidShopScreen
 import com.istiqamah.family.ui.rewards.RewardsScreen
 import com.istiqamah.family.ui.dashboard.DashboardScreen
 import com.istiqamah.family.ui.kid.KidTodayScreen
-import com.istiqamah.family.ui.deeds.GoodDeedsScreen
-import com.istiqamah.family.ui.duas.DuasScreen
 import com.istiqamah.family.ui.quran.QuranPathScreen
 import com.istiqamah.family.ui.quran.QuranScreen
 import com.istiqamah.family.ui.seerah.SeerahLessonScreen
@@ -53,13 +53,13 @@ import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable data object DashboardRoute
+@Serializable data class GoodDeedsRoute(val childId: Long)
+@Serializable data class DuasRoute(val childId: Long, val kidMode: Boolean)
 @Serializable data object ApprovalsRoute
 @Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data object RemindersRoute
 @Serializable data class KidModeRoute(val childId: Long)
 @Serializable data class KidShopRoute(val childId: Long)
-@Serializable data class GoodDeedsRoute(val childId: Long)
-@Serializable data class DuasRoute(val childId: Long, val kidMode: Boolean)
 @Serializable data class QuranRoute(val childId: Long)
 @Serializable data class QuranPathRoute(val childId: Long)
 @Serializable data class SeerahRoute(val childId: Long)
