@@ -3,7 +3,9 @@ package com.istiqamah.family.ui.kid
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.istiqamah.family.data.ChildToday
+import com.istiqamah.family.data.DeedsDay
 import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.LogResult
 import com.istiqamah.family.data.QuranJourney
 import com.istiqamah.family.data.QuranRepository
@@ -24,6 +26,7 @@ class KidTodayViewModel(
     private val repository: FamilyRepository,
     private val quran: QuranRepository,
     seerah: SeerahRepository,
+    private val goodDeeds: GoodDeedRepository,
 ) : ViewModel() {
     private val id = childId
 
@@ -38,6 +41,10 @@ class KidTodayViewModel(
     val story: StateFlow<SeerahJourney?> = seerah.journey(childId, repository.today())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** The habits a parent chose, and which are ticked today. */
+    val deeds: StateFlow<DeedsDay?> = goodDeeds.day(childId, repository.today())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val _celebration = MutableStateFlow<LogResult?>(null)
     val celebration: StateFlow<LogResult?> = _celebration.asStateFlow()
 
@@ -50,6 +57,13 @@ class KidTodayViewModel(
     fun logLearning() {
         viewModelScope.launch {
             _celebration.value = quran.logKidLearning(id)
+        }
+    }
+
+    /** Ticks a habit, or takes back today's tick. */
+    fun toggleDeed(deedId: Long, done: Boolean) {
+        viewModelScope.launch {
+            if (done) goodDeeds.untick(id, deedId) else _celebration.value = goodDeeds.tick(id, deedId)
         }
     }
 

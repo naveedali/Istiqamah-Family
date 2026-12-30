@@ -233,3 +233,58 @@ interface RewardDao {
     @Update
     suspend fun updateRedemption(redemption: RedemptionEntity)
 }
+
+@Dao
+interface GoodDeedDao {
+    @Query("SELECT * FROM good_deed WHERE childId = :childId ORDER BY sortOrder, id")
+    fun observeDeeds(childId: Long): Flow<List<GoodDeedEntity>>
+
+    @Query("SELECT * FROM good_deed WHERE active = 1")
+    fun observeAllActive(): Flow<List<GoodDeedEntity>>
+
+    @Query("SELECT * FROM good_deed WHERE childId = :childId ORDER BY sortOrder, id")
+    suspend fun deeds(childId: Long): List<GoodDeedEntity>
+
+    @Query("SELECT * FROM good_deed WHERE id = :id")
+    suspend fun deed(id: Long): GoodDeedEntity?
+
+    @Insert
+    suspend fun insertDeed(deed: GoodDeedEntity): Long
+
+    @Update
+    suspend fun updateDeed(deed: GoodDeedEntity)
+
+    @Query("SELECT * FROM good_deed_log WHERE date = :date")
+    fun observeLogsOn(date: LocalDate): Flow<List<GoodDeedLogEntity>>
+
+    @Query("SELECT * FROM good_deed_log WHERE date BETWEEN :from AND :to")
+    suspend fun logsBetween(from: LocalDate, to: LocalDate): List<GoodDeedLogEntity>
+
+    /** Returns -1 when the habit was already ticked that day. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertLog(log: GoodDeedLogEntity): Long
+
+    @Query("DELETE FROM good_deed_log WHERE childId = :childId AND deedId = :deedId AND date = :date")
+    suspend fun deleteLog(childId: Long, deedId: Long, date: LocalDate)
+}
+
+@Dao
+interface DuaDao {
+    @Query("SELECT * FROM dua_progress WHERE childId = :childId")
+    fun observeProgress(childId: Long): Flow<List<DuaProgressEntity>>
+
+    @Query("SELECT * FROM dua_progress")
+    fun observeAllProgress(): Flow<List<DuaProgressEntity>>
+
+    @Query("SELECT * FROM dua_progress")
+    suspend fun allProgress(): List<DuaProgressEntity>
+
+    @Query("SELECT * FROM dua_progress WHERE childId = :childId AND duaId = :duaId")
+    suspend fun progress(childId: Long, duaId: String): DuaProgressEntity?
+
+    @Upsert
+    suspend fun upsert(progress: DuaProgressEntity)
+
+    @Query("DELETE FROM dua_progress WHERE childId = :childId AND duaId = :duaId")
+    suspend fun delete(childId: Long, duaId: String)
+}

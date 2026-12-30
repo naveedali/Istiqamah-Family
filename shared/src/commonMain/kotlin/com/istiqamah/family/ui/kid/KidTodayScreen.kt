@@ -48,6 +48,7 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.ui.components.Lantern
+import com.istiqamah.family.ui.deeds.KidDeeds
 import com.istiqamah.family.ui.format.daysShort
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.theme.IfColors
@@ -65,12 +66,14 @@ fun KidTodayScreen(
     onExit: () -> Unit,
     onOpenStory: (Int) -> Unit,
     onOpenShop: () -> Unit,
+    onOpenDuas: () -> Unit,
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     val celebration by viewModel.celebration.collectAsStateWithLifecycle()
     val learning by viewModel.learning.collectAsStateWithLifecycle()
     val story by viewModel.story.collectAsStateWithLifecycle()
+    val deeds by viewModel.deeds.collectAsStateWithLifecycle()
     var askingPin by remember { mutableStateOf(false) }
     var choosingFor by remember { mutableStateOf<Prayer?>(null) }
 
@@ -102,7 +105,8 @@ fun KidTodayScreen(
                 val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
                 val storyTask = storyJourney?.kidStory
                 val storyLesson = storyJourney?.kidLessonId
-                if (task != null || storyTask != null) {
+                val habits = deeds?.takeIf { it.enabled }
+                if (task != null || storyTask != null || habits != null) {
                     Spacer(Modifier.height(20.dp))
                     Text("Today's learning", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
@@ -112,6 +116,16 @@ fun KidTodayScreen(
                         // A heard story can still be opened to answer its questions or do its activity.
                         LearningRow(storyTask, icon = "🌙", alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
                     }
+                    if (habits != null) {
+                        if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
+                        LinkRow("🤲", "My duas", "Read and learn everyday duas", onOpenDuas)
+                    }
+                }
+                if (habits != null && habits.active.isNotEmpty()) {
+                    Spacer(Modifier.height(20.dp))
+                    Text("Good deeds", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(10.dp))
+                    KidDeeds(habits, onToggle = viewModel::toggleDeed)
                 }
                 if (data.fullLanternWeek) {
                     Spacer(Modifier.height(16.dp))
@@ -278,6 +292,25 @@ private fun LearningRow(task: KidTask, icon: String, alwaysOpen: Boolean = false
             style = MaterialTheme.typography.titleSmall,
             color = IfColors.Emerald,
         )
+    }
+}
+
+@Composable
+private fun LinkRow(icon: String, title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Card)
+            .border(1.5.dp, IfColors.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
+            Text(icon)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        }
+        Text("›", style = MaterialTheme.typography.titleLarge, color = IfColors.Emerald)
     }
 }
 

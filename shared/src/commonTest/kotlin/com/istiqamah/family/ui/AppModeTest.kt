@@ -7,6 +7,7 @@ class AppModeTest {
     @Test fun kidScreensAreKidMode() {
         assertEquals(AppMode.Kid(3), AppMode.forRoute(KidModeRoute(3)))
         assertEquals(AppMode.Kid(3), AppMode.forRoute(KidShopRoute(3)))
+        assertEquals(AppMode.Kid(3), AppMode.forRoute(DuasRoute(3, kidMode = true)))
         assertEquals(AppMode.Kid(3), AppMode.forRoute(SeerahLessonRoute(3, lessonId = 8, kidMode = true)))
     }
 
@@ -15,6 +16,8 @@ class AppModeTest {
         assertEquals(AppMode.Parent, AppMode.forRoute(DashboardRoute))
         assertEquals(AppMode.Parent, AppMode.forRoute(ApprovalsRoute))
         assertEquals(AppMode.Parent, AppMode.forRoute(QuranRoute(3)))
+        assertEquals(AppMode.Parent, AppMode.forRoute(DuasRoute(3, kidMode = false)))
+        assertEquals(AppMode.Parent, AppMode.forRoute(GoodDeedsRoute(3)))
         assertEquals(AppMode.Parent, AppMode.forRoute(SeerahRoute(3)))
         assertEquals(AppMode.Parent, AppMode.forRoute(null))
     }

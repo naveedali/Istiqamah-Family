@@ -47,6 +47,8 @@ class ReportRepository(
         val lastQuran = db.quranDao().lastSessionDates(minOf(to, today)).associate { it.childId to it.date }
         val ranges = db.quranDao().allRanges().groupBy { it.childId }
         val seerah = db.seerahDao().allProgress().groupBy { it.childId }
+        val deeds = db.goodDeedDao().logsBetween(from, to).groupingBy { it.childId }.eachCount()
+        val duas = db.duaDao().allProgress().filter { it.memorisedOn?.let(week::contains) == true }.groupingBy { it.childId }.eachCount()
         val daysSoFar = week.daysSoFar(today)
         val lookFrom = minOf(to, today)
 
@@ -89,6 +91,7 @@ class ReportRepository(
                 prayerDays = prayerDays,
                 quran = quran,
                 seerah = seerahWeek,
+                goodDeeds = GoodDeedsWeek(done = deeds[child.id] ?: 0, duasMemorised = duas[child.id] ?: 0),
                 stars = stars,
                 focus = WeeklyFocus.pick(
                     FocusInput(
@@ -138,6 +141,7 @@ data class QuranWeek(
 )
 
 data class SeerahWeek(val heard: Int, val answered: Int, val activities: Int)
+data class GoodDeedsWeek(val done: Int, val duasMemorised: Int)
 data class StarsWeek(val earned: Int, val spent: Int, val balance: Int)
 
 data class ChildWeek(
@@ -148,6 +152,7 @@ data class ChildWeek(
     val prayerDays: Map<Prayer, Int>,
     val quran: QuranWeek,
     val seerah: SeerahWeek,
+    val goodDeeds: GoodDeedsWeek,
     val stars: StarsWeek,
     val focus: Focus,
 ) {

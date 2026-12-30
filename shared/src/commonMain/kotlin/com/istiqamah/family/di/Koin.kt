@@ -3,7 +3,12 @@ package com.istiqamah.family.di
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.domain.ParentUnlock
+import com.istiqamah.family.data.DuaContent
+import com.istiqamah.family.data.DuaRepository
+import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.ui.deeds.GoodDeedsViewModel
+import com.istiqamah.family.ui.duas.DuasViewModel
 import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.data.ReminderSettingsRepository
 import com.istiqamah.family.data.ReportRepository
@@ -33,6 +38,9 @@ expect val platformModule: Module
 val sharedModule = module {
     single { FamilyRepository(get()) }
     single { QuranRepository(get()) }
+    single { GoodDeedRepository(get()) }
+    single { DuaContent() }
+    single { DuaRepository(get(), get()) }
     single { SeerahContent() }
     single { SeerahRepository(get(), get()) }
     single { RewardsRepository(get(), get()) }
@@ -44,10 +52,12 @@ val sharedModule = module {
     single { ReminderScheduler(get(), get(), get(), get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
-    viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
-    viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get()) }
+    viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
     viewModel { params -> QuranViewModel(params.get(), get(), get()) }
+    viewModel { params -> GoodDeedsViewModel(params.get(), get()) }
+    viewModel { params -> DuasViewModel(params.get(), get()) }
     viewModel { RewardsViewModel(get(), get()) }
     viewModel { params -> KidShopViewModel(params.get(), get()) }
     viewModel { params -> ReportViewModel(params.get(), get()) }
