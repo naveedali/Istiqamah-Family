@@ -64,6 +64,7 @@ private data class PinRequest(val reason: String, val action: () -> Unit)
 fun DashboardScreen(
     verifyPin: suspend (String) -> Boolean,
     onOpenKidMode: (Long) -> Unit,
+    onOpenGarden: (Long) -> Unit,
     onOpenQuran: (Long) -> Unit,
     onOpenSeerah: (Long) -> Unit,
     onOpenApprovals: () -> Unit,
@@ -105,6 +106,7 @@ fun DashboardScreen(
                 quranLine = state.quranLines[summary.child.id],
                 seerahLine = state.seerahLines[summary.child.id],
                 onKidMode = { onOpenKidMode(summary.child.id) },
+                onGarden = { onOpenGarden(summary.child.id) },
                 onQuran = { onOpenQuran(summary.child.id) },
                 onSeerah = { onOpenSeerah(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
@@ -268,6 +270,7 @@ private fun ChildCard(
     quranLine: String?,
     seerahLine: String?,
     onKidMode: () -> Unit,
+    onGarden: () -> Unit,
     onQuran: () -> Unit,
     onSeerah: () -> Unit,
     onSelfLoggingChange: (Boolean) -> Unit,
@@ -282,6 +285,13 @@ private fun ChildCard(
                     Text(child.name, style = MaterialTheme.typography.titleMedium)
                     Text("Age ${summary.age} · ${subtitle(summary)}", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 }
+                Text(
+                    "🌱 Garden ›",
+                    Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onGarden).padding(horizontal = 8.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = IfColors.Emerald,
+                )
+                Spacer(Modifier.width(4.dp))
                 StarCount(summary.balance)
             }
             Spacer(Modifier.height(12.dp))

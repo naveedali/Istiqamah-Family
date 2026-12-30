@@ -62,6 +62,9 @@ interface SalahLogDao {
     @Query("SELECT * FROM salah_log WHERE date BETWEEN :from AND :to")
     suspend fun between(from: LocalDate, to: LocalDate): List<SalahLogEntity>
 
+    @Query("SELECT * FROM salah_log WHERE childId = :childId")
+    fun observeForChild(childId: Long): Flow<List<SalahLogEntity>>
+
     @Query("SELECT * FROM salah_log WHERE id = :id")
     suspend fun get(id: Long): SalahLogEntity?
 

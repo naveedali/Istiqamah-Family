@@ -66,6 +66,7 @@ fun SeerahLibraryScreen(
     childId: Long,
     onBack: () -> Unit,
     onOpenLesson: (Int) -> Unit,
+    onOpenGarden: () -> Unit,
     viewModel: SeerahViewModel = koinViewModel(key = "seerah-$childId") { parametersOf(childId) },
 ) {
     val journey by viewModel.journey.collectAsStateWithLifecycle()
@@ -85,7 +86,8 @@ fun SeerahLibraryScreen(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "🌱 ${data.completedUnits} unit${if (data.completedUnits == 1) "" else "s"} complete · ${data.unitsCompletedThisMonth} grown this month",
+                    "🌱 ${data.completedUnits} unit${if (data.completedUnits == 1) "" else "s"} complete · ${data.unitsCompletedThisMonth} grown this month ›",
+                    Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onOpenGarden).padding(vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = IfColors.Gold,
                 )

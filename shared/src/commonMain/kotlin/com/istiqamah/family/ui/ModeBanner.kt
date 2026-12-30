@@ -38,6 +38,7 @@ sealed interface AppMode {
         fun forRoute(route: Any?): AppMode = when (route) {
             is KidModeRoute -> Kid(route.childId)
             is KidShopRoute -> Kid(route.childId)
+            is GardenRoute -> if (route.kidMode) Kid(route.childId) else Parent
             is SeerahLessonRoute -> if (route.kidMode) Kid(route.childId) else Parent
             else -> Parent
         }
