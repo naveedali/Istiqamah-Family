@@ -15,6 +15,8 @@ import com.istiqamah.family.ui.reminders.ReminderSettingsViewModel
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
+import com.istiqamah.family.data.SupportRepository
+import com.istiqamah.family.ui.support.SupportViewModel
 import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.kid.KidShopViewModel
 import com.istiqamah.family.ui.rewards.RewardsViewModel
@@ -47,6 +49,7 @@ val sharedModule = module {
     single { ReportRepository(get()) }
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
+    single { SupportRepository(get(), get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
@@ -58,6 +61,7 @@ val sharedModule = module {
     viewModel { params -> KidShopViewModel(params.get(), get()) }
     viewModel { params -> ReportViewModel(params.get(), get()) }
     viewModel { ReminderSettingsViewModel(get(), get(), get()) }
+    viewModel { SupportViewModel(get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {

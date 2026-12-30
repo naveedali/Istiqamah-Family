@@ -16,6 +16,7 @@ class AppModeTest {
         assertEquals(AppMode.Parent, AppMode.forRoute(SeerahLessonRoute(3, lessonId = 8, kidMode = false)))
         assertEquals(AppMode.Parent, AppMode.forRoute(DashboardRoute))
         assertEquals(AppMode.Parent, AppMode.forRoute(ApprovalsRoute))
+        assertEquals(AppMode.Parent, AppMode.forRoute(SupportRoute))
         assertEquals(AppMode.Parent, AppMode.forRoute(QuranRoute(3)))
         assertEquals(AppMode.Parent, AppMode.forRoute(SeerahRoute(3)))
         assertEquals(AppMode.Parent, AppMode.forRoute(null))

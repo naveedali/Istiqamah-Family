@@ -46,6 +46,8 @@ import com.istiqamah.family.ui.quran.QuranScreen
 import com.istiqamah.family.ui.seerah.SeerahLessonScreen
 import com.istiqamah.family.ui.seerah.SeerahLibraryScreen
 import com.istiqamah.family.ui.setup.SetupScreen
+import com.istiqamah.family.data.SupportRepository
+import com.istiqamah.family.ui.support.SupportScreen
 import com.istiqamah.family.ui.theme.IfColors
 import com.istiqamah.family.ui.theme.IstiqamahFamilyTheme
 import kotlinx.serialization.Serializable
@@ -55,6 +57,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data object ApprovalsRoute
 @Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data object RemindersRoute
+@Serializable data object SupportRoute
 @Serializable data class KidModeRoute(val childId: Long)
 @Serializable data class KidShopRoute(val childId: Long)
 @Serializable data class GardenRoute(val childId: Long, val kidMode: Boolean)
@@ -74,6 +77,8 @@ fun App() {
         // Plans reminders on open and again whenever the city, children, targets or settings change.
         val reminders: ReminderScheduler = koinInject()
         LaunchedEffect(Unit) { reminders.keepScheduled() }
+        val support: SupportRepository = koinInject()
+        LaunchedEffect(Unit) { support.keepSettled() }
         CompositionLocalProvider(LocalParentUnlock provides parentUnlock) {
             Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
                 when (state.state) {
@@ -138,6 +143,7 @@ private fun MainNav(
                     onOpenApprovals = { nav.navigate(ApprovalsRoute) },
                     onOpenReport = { nav.navigate(ReportRoute(it)) },
                     onOpenReminders = { nav.navigate(RemindersRoute) },
+                    onOpenSupport = { nav.navigate(SupportRoute) },
                 )
             }
             composable<KidModeRoute> { entry ->
@@ -188,6 +194,9 @@ private fun MainNav(
             }
             composable<RemindersRoute> {
                 ReminderSettingsScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() })
+            }
+            composable<SupportRoute> {
+                SupportScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() })
             }
             composable<ApprovalsRoute> {
                 RewardsScreen(onBack = { nav.popBackStack() })

@@ -63,6 +63,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
+            implementation(libs.play.billing.ktx)
         }
         jvmMain.dependencies {
             implementation(libs.kotlinx.coroutines.swing)
