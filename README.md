@@ -10,7 +10,7 @@ each child's Salah, Quran and Seerah, with stars, lanterns and a parent-PIN kid 
 - My Today kid mode: weekly lanterns, intention card, prayer tiles, praise then stars, PIN to leave
 - Approve requests: children aged 10+ can log their own prayers; stars arrive on approval
 - Star ledger with the 30-star daily cap; missed prayers never cost stars
-- Offline prayer times (adhan2) for 60 bundled cities
+- Offline prayer times (adhan2) for about 170,000 bundled cities, towns and villages
 
 Later milestones: Quran hifz tracker, Seerah library, rewards shop, weekly report, notifications.
 
@@ -43,3 +43,6 @@ open iosApp/iosApp.xcodeproj            # then Run; set your team in iosApp/Conf
 ```
 
 Fonts: Nunito, SIL Open Font License (see `licenses/Nunito-OFL.txt`).
+
+City data: [GeoNames](https://www.geonames.org), CC BY 4.0 (see `licenses/GeoNames.txt`). `tools/cities/build_cities.py`
+rebuilds the list and explains its format.

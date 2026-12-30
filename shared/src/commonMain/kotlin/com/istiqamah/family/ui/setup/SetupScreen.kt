@@ -116,27 +116,7 @@ private fun CityStep(onChoose: (com.istiqamah.family.prayer.City) -> Unit) {
             color = IfColors.Muted,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
         )
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text("Search city") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(Cities.search(query), key = { it.label }) { city ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.Card)
-                        .clickable { onChoose(city) }.padding(14.dp),
-                ) {
-                    Column {
-                        Text(city.name, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
-                        Text(city.country, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                    }
-                }
-            }
-        }
+        CityPicker(query, onQueryChange = { query = it }, popular = Cities.all, onChoose = onChoose)
     }
 }
 
