@@ -14,6 +14,12 @@ each child's Salah, Quran and Seerah, with stars, lanterns and a parent-PIN kid 
 
 Later milestones: Quran hifz tracker, Seerah library, rewards shop, weekly report, notifications.
 
+## Support the app
+
+Three optional tips (`support_small`, `support_medium`, `support_large`), for parents only and behind the PIN:
+Play Billing on Android, StoreKit 2 on iOS (`iosApp/iosApp/StoreKitTips.swift`). The dashboard reminder's timing
+is in `SupportTiming`. Until the products exist in both stores, the screen says tips aren't available yet.
+
 ## Stack
 
 Kotlin 2.5.0 · Compose Multiplatform 1.13.0 · AGP 9.5.3 · Gradle 9.9.4 · Room KMP 2.8.5 (bundled SQLite)

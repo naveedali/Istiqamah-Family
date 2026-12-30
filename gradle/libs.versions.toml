@@ -13,6 +13,7 @@ kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.9.0"
 kotlinx-serialization = "1.13.0"
 adhan = "0.0.7"
+play-billing = "9.2.1"
 android-compileSdk = "37"
 android-compileSdkMinor = "1"
 android-minSdk = "26"
@@ -45,6 +46,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 adhan = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan" }
+play-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "play-billing" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 [plugins]

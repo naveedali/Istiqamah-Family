@@ -2,7 +2,11 @@ package com.istiqamah.family.di
 
 import androidx.room.Room
 import com.istiqamah.family.data.ReminderPlatform
+import com.istiqamah.family.data.NoSupportStore
 import com.istiqamah.family.data.SettingsStore
+import com.istiqamah.family.data.SupportStore
+import com.istiqamah.family.support.StoreKitBridge
+import com.istiqamah.family.support.StoreKitSupportStore
 import com.istiqamah.family.reminders.IosReminderPlatform
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
@@ -16,6 +20,8 @@ import platform.Foundation.NSUserDomainMask
 actual val platformModule: Module = module {
     single<SettingsStore> { IosSettingsStore() }
     single<ReminderPlatform> { IosReminderPlatform() }
+    // The app's Swift side supplies StoreKit; without it, tips are simply not available.
+    single<SupportStore> { getOrNull<StoreKitBridge>()?.let(::StoreKitSupportStore) ?: NoSupportStore() }
     single<AppDatabase> {
         Room.databaseBuilder<AppDatabase>(name = documentDirectory() + "/" + AppDatabase.FILE_NAME).configured()
     }

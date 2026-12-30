@@ -12,6 +12,8 @@ import com.istiqamah.family.ui.reminders.ReminderSettingsViewModel
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
+import com.istiqamah.family.data.SupportRepository
+import com.istiqamah.family.ui.support.SupportViewModel
 import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.kid.KidShopViewModel
 import com.istiqamah.family.ui.rewards.RewardsViewModel
@@ -38,12 +40,14 @@ val sharedModule = module {
     single { RewardsRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     single { KidModeLock(get()) }
+    single { SupportRepository(get(), get()) }
     single { ParentUnlock() }
     single { ReportRepository(get()) }
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get()) }
+    viewModel { SupportViewModel(get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }

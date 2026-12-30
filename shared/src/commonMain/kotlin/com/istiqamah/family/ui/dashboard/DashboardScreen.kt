@@ -55,6 +55,10 @@ import com.istiqamah.family.ui.components.StarCount
 import com.istiqamah.family.ui.format.formatDayHeader
 import com.istiqamah.family.ui.format.formatTime
 import com.istiqamah.family.ui.pin.PinDialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.istiqamah.family.data.SupportRepository
+import com.istiqamah.family.ui.support.SupportCard
 import com.istiqamah.family.ui.theme.IfColors
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -69,12 +73,16 @@ fun DashboardScreen(
     onOpenApprovals: () -> Unit,
     onOpenReport: (weeksBack: Int) -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenSupport: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reminderSettings: ReminderSettingsRepository = koinInject()
     val cardDismissed by reminderSettings.cardDismissed.collectAsStateWithLifecycle()
     val permission = rememberReminderPermission()
+    val support: SupportRepository = koinInject()
+    val askForSupport by support.reminderVisible.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { support.refreshReminder() }
     var sheetFor by remember { mutableStateOf<Pair<ChildSummary, Prayer>?>(null) }
     var pinRequest by remember { mutableStateOf<PinRequest?>(null) }
 
@@ -98,6 +106,20 @@ fun DashboardScreen(
                 )
             }
         }
+        if (askForSupport) {
+            item {
+                SupportCard(
+                    onOpen = {
+                        pinRequest = PinRequest("open the store") {
+                            support.dismissReminder()
+                            onOpenSupport()
+                        }
+                    },
+                    onLater = support::dismissReminder,
+                    onNever = support::neverAskAgain,
+                )
+            }
+        }
         items(state.children, key = { it.child.id }) { summary ->
             ChildCard(
                 summary = summary,
@@ -113,6 +135,11 @@ fun DashboardScreen(
                     ) { viewModel.setSelfLogging(summary.child.id, enabled) }
                 },
             )
+        }
+        item {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton(onClick = { pinRequest = PinRequest("open the store", onOpenSupport) }) { Text("💛 Support the app", color = IfColors.Muted) }
+            }
         }
         item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
     }
