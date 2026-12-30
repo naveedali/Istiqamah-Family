@@ -20,6 +20,17 @@ Three optional tips (`support_small`, `support_medium`, `support_large`), for pa
 Play Billing on Android, StoreKit 2 on iOS (`iosApp/iosApp/StoreKitTips.swift`). The dashboard reminder's timing
 is in `SupportTiming`. Until the products exist in both stores, the screen says tips aren't available yet.
 
+## Settings and backup
+
+Behind the PIN, parents can edit, add or remove children, change the city, the PIN and the star values
+(`StarValue`). New star values and prayer targets only count from the day they change (`star_values` and
+`past_target` tables).
+
+A backup is one JSON file holding every table (`Backup.kt`), saved and opened with the phone's own file screens.
+It never contains the PIN. It carries the database version, and an app older than the file refuses it. When you
+add a table, add it to `Backup`, `BackupDao` and `BackupRepository`; when you add a column, give it a default
+value so older files still open.
+
 ## Stack
 
 Kotlin 2.5.0 · Compose Multiplatform 1.13.0 · AGP 9.5.3 · Gradle 9.9.4 · Room KMP 2.8.5 (bundled SQLite)

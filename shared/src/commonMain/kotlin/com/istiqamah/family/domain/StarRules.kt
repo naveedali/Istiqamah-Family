@@ -1,8 +1,8 @@
 package com.istiqamah.family.domain
 
 /**
- * Default star values from the product plan. Parents can change them later; the values
- * are kept in one place so history in the ledger is never rewritten when they do.
+ * What earns stars, and how many. The defaults come from the product plan; parents can change them
+ * in Settings. A change only affects stars earned from then on: the ledger is never rewritten.
  */
 data class StarRules(
     val prayed: Int = 2,
@@ -27,9 +27,31 @@ data class StarRules(
         SalahStatus.MISSED -> 0
     }
 
+    val isValid: Boolean
+        get() = StarValue.entries.all { it.of(this) in 0..MAX_VALUE } && dailyCap in MIN_DAILY_CAP..MAX_DAILY_CAP
+
     companion object {
         const val DEFAULT_DAILY_CAP = 30
+        const val MAX_VALUE = 50
+        const val MIN_DAILY_CAP = 5
+        const val MAX_DAILY_CAP = 200
     }
+}
+
+/** Each value a parent can change, in the order Settings shows them. Zero means "no stars for this". */
+enum class StarValue(val group: String, val label: String, val of: (StarRules) -> Int, val with: (StarRules, Int) -> StarRules) {
+    PRAYED("Salah", "Prayed", { it.prayed }, { r, v -> r.copy(prayed = v) }),
+    PRAYED_WITH_FAMILY("Salah", "With family or at the masjid", { it.prayedWithFamily }, { r, v -> r.copy(prayedWithFamily = v) }),
+    PRAYED_LATE("Salah", "Prayed late", { it.prayedLate }, { r, v -> r.copy(prayedLate = v) }),
+    SALAH_STEP("Salah", "Learning to pray: a step learnt", { it.salahStepLearnt }, { r, v -> r.copy(salahStepLearnt = v) }),
+    QURAN_SESSION("Quran", "Practice or reading for the day", { it.quranSession }, { r, v -> r.copy(quranSession = v) }),
+    HIFZ_MEMORISED("Quran", "New ayahs memorised", { it.hifzMemorised }, { r, v -> r.copy(hifzMemorised = v) }),
+    REVISION("Quran", "Revision done when due", { it.revisionOnTime }, { r, v -> r.copy(revisionOnTime = v) }),
+    SEERAH_HEARD("Seerah", "Story heard", { it.seerahHeard }, { r, v -> r.copy(seerahHeard = v) }),
+    SEERAH_ANSWERED("Seerah", "Questions answered", { it.seerahAnswered }, { r, v -> r.copy(seerahAnswered = v) }),
+    SEERAH_ACTIVITY("Seerah", "Family activity done", { it.seerahActivity }, { r, v -> r.copy(seerahActivity = v) }),
+    GOOD_DEED("Good deeds and duas", "Good deed ticked", { it.goodDeed }, { r, v -> r.copy(goodDeed = v) }),
+    DUA_MEMORISED("Good deeds and duas", "Dua memorised", { it.duaMemorised }, { r, v -> r.copy(duaMemorised = v) }),
 }
 
 /**

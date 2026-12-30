@@ -1,5 +1,13 @@
 package com.istiqamah.family.ui
 
+import com.istiqamah.family.ui.settings.SettingsScreen
+import com.istiqamah.family.ui.settings.ChildSettingsScreen
+import com.istiqamah.family.ui.settings.StarValuesScreen
+import com.istiqamah.family.ui.settings.CitySettingsScreen
+import com.istiqamah.family.ui.settings.ChangePinScreen
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.ui.reminders.ReminderSettingsScreen
 import com.istiqamah.family.ui.deeds.GoodDeedsScreen
 import com.istiqamah.family.ui.duas.DuasScreen
@@ -64,6 +72,12 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data object RemindersRoute
 @Serializable data object SupportRoute
+@Serializable data object SettingsRoute
+/** A null child adds a new one. */
+@Serializable data class ChildSettingsRoute(val childId: Long?)
+@Serializable data object StarValuesRoute
+@Serializable data object CityRoute
+@Serializable data object ChangePinRoute
 @Serializable data class KidModeRoute(val childId: Long)
 @Serializable data class KidShopRoute(val childId: Long)
 @Serializable data class GardenRoute(val childId: Long, val kidMode: Boolean)
@@ -85,7 +99,9 @@ fun App() {
         LaunchedEffect(Unit) { reminders.keepScheduled() }
         val support: SupportRepository = koinInject()
         LaunchedEffect(Unit) { support.keepSettled() }
-        CompositionLocalProvider(LocalParentUnlock provides parentUnlock) {
+        val family: FamilyRepository = koinInject()
+        val starRules by family.starRules.collectAsStateWithLifecycle(StarRules())
+        CompositionLocalProvider(LocalParentUnlock provides parentUnlock, LocalStarRules provides starRules) {
             Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
                 when (state.state) {
                     RootState.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = IfColors.Emerald)
@@ -153,6 +169,7 @@ private fun MainNav(
                     onOpenReport = { nav.navigate(ReportRoute(it)) },
                     onOpenReminders = { nav.navigate(RemindersRoute) },
                     onOpenSupport = { nav.navigate(SupportRoute) },
+                    onOpenSettings = { nav.navigate(SettingsRoute) },
                 )
             }
             composable<KidModeRoute> { entry ->
@@ -220,6 +237,23 @@ private fun MainNav(
             composable<SupportRoute> {
                 SupportScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() })
             }
+            composable<SettingsRoute> {
+                SettingsScreen(
+                    verifyPin = verifyPin,
+                    onBack = { nav.popBackStack() },
+                    onOpenChild = { nav.navigate(ChildSettingsRoute(it)) },
+                    onOpenStars = { nav.navigate(StarValuesRoute) },
+                    onOpenCity = { nav.navigate(CityRoute) },
+                    onOpenPin = { nav.navigate(ChangePinRoute) },
+                    onOpenReminders = { nav.navigate(RemindersRoute) },
+                )
+            }
+            composable<ChildSettingsRoute> { entry ->
+                ChildSettingsScreen(entry.toRoute<ChildSettingsRoute>().childId, verifyPin = verifyPin, onBack = { nav.popBackStack() })
+            }
+            composable<StarValuesRoute> { StarValuesScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() }) }
+            composable<CityRoute> { CitySettingsScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() }) }
+            composable<ChangePinRoute> { ChangePinScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() }) }
             composable<ApprovalsRoute> {
                 RewardsScreen(onBack = { nav.popBackStack() })
             }

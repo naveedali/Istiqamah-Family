@@ -19,9 +19,11 @@ import com.istiqamah.family.domain.RedemptionStatus
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.SalahStepStage
+import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Track
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 /** One row in v1. The city is chosen by name; the app never asks for GPS. */
 @Entity(tableName = "family")
@@ -41,6 +43,7 @@ data class FamilyEntity(
     }
 }
 
+@Serializable
 @Entity(tableName = "child")
 data class ChildEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -58,6 +61,7 @@ data class ChildEntity(
 )
 
 /** One row per child per prayer per day. */
+@Serializable
 @Entity(
     tableName = "salah_log",
     indices = [Index(value = ["childId", "date", "prayer"], unique = true), Index("date")],
@@ -81,6 +85,7 @@ data class SalahLogEntity(
  * the same day replaces its entry rather than stacking a second one. Spending is the only
  * negative source. Balances are always rebuilt by summing this table.
  */
+@Serializable
 @Entity(
     tableName = "star_ledger",
     indices = [Index(value = ["childId", "source", "sourceId"], unique = true), Index(value = ["childId", "date"])],
@@ -98,6 +103,7 @@ data class StarLedgerEntity(
 )
 
 /** A child's Quran plan. Created at setup; [mode] mirrors [ChildEntity.quranMode]. */
+@Serializable
 @Entity(
     tableName = "quran_plan",
     foreignKeys = [
@@ -116,6 +122,7 @@ data class QuranPlanEntity(
 )
 
 /** A span of ayahs being learnt or already memorised. */
+@Serializable
 @Entity(
     tableName = "quran_range",
     indices = [Index("childId"), Index(value = ["childId", "nextReview"])],
@@ -143,6 +150,7 @@ data class QuranRangeEntity(
 }
 
 /** One Quran session. Qaida, reading and hifz practice have at most one row per child per day. */
+@Serializable
 @Entity(
     tableName = "quran_session",
     indices = [Index(value = ["childId", "date"])],
@@ -162,6 +170,7 @@ data class QuranSessionEntity(
 )
 
 /** A child's progress on one Seerah lesson. Each step's date is set once; stars come with it. */
+@Serializable
 @Entity(
     tableName = "seerah_progress",
     primaryKeys = ["childId", "lessonId"],
@@ -180,6 +189,7 @@ data class SeerahProgressEntity(
 }
 
 /** A reward a parent offers. Archived rewards stay so spending history still names them. */
+@Serializable
 @Entity(
     tableName = "reward",
     indices = [Index("childId")],
@@ -204,6 +214,7 @@ data class RewardEntity(
  * A child's request to spend stars. For a family goal it is a contribution of [price] stars.
  * Stars only move when a parent approves: a SPEND ledger entry of -price keyed by this id.
  */
+@Serializable
 @Entity(
     tableName = "redemption",
     indices = [Index("rewardId"), Index("childId"), Index("status")],
@@ -224,6 +235,7 @@ data class RedemptionEntity(
 )
 
 /** A habit a parent chose for one child. Archived habits stay so past weeks still count them. */
+@Serializable
 @Entity(
     tableName = "good_deed",
     indices = [Index("childId")],
@@ -241,6 +253,7 @@ data class GoodDeedEntity(
 )
 
 /** A habit done on one day. The key allows one tick per habit per day. */
+@Serializable
 @Entity(
     tableName = "good_deed_log",
     primaryKeys = ["childId", "deedId", "date"],
@@ -253,6 +266,7 @@ data class GoodDeedEntity(
 data class GoodDeedLogEntity(val childId: Long, val deedId: Long, val date: LocalDate)
 
 /** A child's progress on one bundled dua. No row means not started. */
+@Serializable
 @Entity(
     tableName = "dua_progress",
     primaryKeys = ["childId", "duaId"],
@@ -268,6 +282,7 @@ data class DuaProgressEntity(
 )
 
 /** A child's progress on one step of learning to pray. No row means not started. */
+@Serializable
 @Entity(
     tableName = "salah_step_progress",
     primaryKeys = ["childId", "stepId"],
@@ -281,3 +296,71 @@ data class SalahStepProgressEntity(
     val stage: SalahStepStage,
     val learntOn: LocalDate? = null,
 )
+
+/**
+ * The prayers a child was aiming for on the days up to and including [until]. Written when a parent
+ * changes the target, so lanterns and badges already earned are never judged by the new one.
+ */
+@Serializable
+@Entity(
+    tableName = "past_target",
+    primaryKeys = ["childId", "until"],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class PastTargetEntity(
+    val childId: Long,
+    val until: LocalDate,
+    val prayers: Set<Prayer>,
+)
+
+/** The parent's star values: one row, or none while they are the defaults. The daily cap is on [FamilyEntity]. */
+@Serializable
+@Entity(tableName = "star_values")
+data class StarValuesEntity(
+    @PrimaryKey val id: Long = FamilyEntity.SINGLE_FAMILY_ID,
+    val prayed: Int,
+    val prayedWithFamily: Int,
+    val prayedLate: Int,
+    val quranSession: Int,
+    val hifzMemorised: Int,
+    val revisionOnTime: Int,
+    val seerahHeard: Int,
+    val seerahAnswered: Int,
+    val seerahActivity: Int,
+    val goodDeed: Int,
+    val duaMemorised: Int,
+    val salahStepLearnt: Int,
+) {
+    constructor(rules: StarRules) : this(
+        prayed = rules.prayed,
+        prayedWithFamily = rules.prayedWithFamily,
+        prayedLate = rules.prayedLate,
+        quranSession = rules.quranSession,
+        hifzMemorised = rules.hifzMemorised,
+        revisionOnTime = rules.revisionOnTime,
+        seerahHeard = rules.seerahHeard,
+        seerahAnswered = rules.seerahAnswered,
+        seerahActivity = rules.seerahActivity,
+        goodDeed = rules.goodDeed,
+        duaMemorised = rules.duaMemorised,
+        salahStepLearnt = rules.salahStepLearnt,
+    )
+
+    fun toRules(dailyCap: Int) = StarRules(
+        prayed = prayed,
+        prayedWithFamily = prayedWithFamily,
+        prayedLate = prayedLate,
+        quranSession = quranSession,
+        hifzMemorised = hifzMemorised,
+        revisionOnTime = revisionOnTime,
+        seerahHeard = seerahHeard,
+        seerahAnswered = seerahAnswered,
+        seerahActivity = seerahActivity,
+        goodDeed = goodDeed,
+        duaMemorised = duaMemorised,
+        salahStepLearnt = salahStepLearnt,
+        dailyCap = dailyCap,
+    )
+}

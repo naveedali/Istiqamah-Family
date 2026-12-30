@@ -14,6 +14,7 @@ import com.istiqamah.family.domain.QuranSessionType
 import com.istiqamah.family.domain.RangeStage
 import com.istiqamah.family.domain.ReportWeek
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.domain.Targets
 import com.istiqamah.family.domain.WeeklyFocus
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -50,13 +51,15 @@ class ReportRepository(
         val deeds = db.goodDeedDao().logsBetween(from, to).groupingBy { it.childId }.eachCount()
         val duas = db.duaDao().allProgress().filter { it.memorisedOn?.let(week::contains) == true }.groupingBy { it.childId }.eachCount()
         val salahSteps = db.salahLearningDao().allProgress().filter { it.learntOn?.let(week::contains) == true }.groupingBy { it.childId }.eachCount()
+        val pastTargets = db.backupDao().pastTargets().groupBy { it.childId }
         val daysSoFar = week.daysSoFar(today)
         val lookFrom = minOf(to, today)
 
         val reports = children.map { child ->
             val childLogs = logs[child.id].orEmpty()
             val grid = SalahGrid(week.days, childLogs)
-            val litDays = week.days.map { day -> Lanterns.isLit(child.targetPrayers, grid.counted(day)) }
+            val targets = child.targets(pastTargets[child.id].orEmpty())
+            val litDays = week.days.map { day -> Lanterns.isLit(targets.on(day), grid.counted(day)) }
             val childSessions = sessions[child.id].orEmpty().filter { it.amount > 0 }
             val childRanges = ranges[child.id].orEmpty()
             val memorised = childRanges.filter { it.stage == RangeStage.MEMORISED }
@@ -87,6 +90,7 @@ class ReportRepository(
             ChildWeek(
                 child = child,
                 days = week.days,
+                targets = targets,
                 lanterns = litDays,
                 grid = grid,
                 prayerDays = prayerDays,
@@ -149,6 +153,7 @@ data class StarsWeek(val earned: Int, val spent: Int, val balance: Int)
 data class ChildWeek(
     val child: ChildEntity,
     val days: List<LocalDate>,
+    val targets: Targets,
     val lanterns: List<Boolean>,
     val grid: SalahGrid,
     val prayerDays: Map<Prayer, Int>,
@@ -165,7 +170,7 @@ data class ChildWeek(
 
     /** Target prayers that counted this week, out of the target prayers so far. */
     fun targetPrayersCounted(daysSoFar: Int): Pair<Int, Int> =
-        child.targetPrayers.sumOf { prayerDays[it] ?: 0 } to child.targetPrayers.size * daysSoFar
+        days.sumOf { d -> targets.on(d).count { it in grid.counted(d) } } to days.take(daysSoFar).sumOf { targets.on(it).size }
 }
 
 data class WeeklyReport(val week: ReportWeek, val daysSoFar: Int, val children: List<ChildWeek>) {

@@ -38,10 +38,11 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.DuaJourney
 import com.istiqamah.family.domain.Dua
 import com.istiqamah.family.domain.DuaStage
-import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
@@ -141,7 +142,7 @@ private fun DuaCard(dua: Dua, stage: DuaStage?, open: Boolean, kidMode: Boolean,
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StageChip("Not started", stage == null) { onStage(null) }
                     StageChip("Learning", stage == DuaStage.LEARNING) { onStage(DuaStage.LEARNING) }
-                    StageChip("Memorised +${StarRules().duaMemorised} ★", stage == DuaStage.MEMORISED) { onStage(DuaStage.MEMORISED) }
+                    StageChip("Memorised ${starsLabel(LocalStarRules.current.duaMemorised)}".trim(), stage == DuaStage.MEMORISED) { onStage(DuaStage.MEMORISED) }
                 }
             }
         }

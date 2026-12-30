@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.ChildDraft
@@ -51,9 +52,12 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.Track
+import com.istiqamah.family.domain.isValidTarget
 import com.istiqamah.family.prayer.Cities
+import com.istiqamah.family.ui.backup.rememberBackupFiles
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Lantern
+import com.istiqamah.family.ui.format.formatDate
 import com.istiqamah.family.ui.pin.PinPad
 import com.istiqamah.family.ui.theme.IfColors
 import org.koin.compose.viewmodel.koinViewModel
@@ -68,12 +72,16 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
             }
         }
         when (state.step) {
-            SetupStep.WELCOME -> Welcome(onStart = viewModel::start)
-            SetupStep.CITY -> CityStep(onChoose = viewModel::chooseCity)
+            SetupStep.WELCOME -> {
+                val files = rememberBackupFiles(content = { "" }, onSaved = {}, onOpened = viewModel::openBackup)
+                Welcome(state.error, state.saving, onStart = viewModel::start, onRestore = files::open)
+            }
+            SetupStep.CITY -> CityStep("Where does your family live?", onChoose = viewModel::chooseCity)
             SetupStep.PIN -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 PinPad(
                     title = if (state.awaitingPinConfirm) "Enter the PIN again" else "Set a parent PIN",
-                    subtitle = "Settings, approvals and spending stars sit behind this PIN.",
+                    subtitle = state.backup?.let { "Then your backup of ${it.names} from ${formatDate(it.savedOn)} is restored." }
+                        ?: "Settings, approvals and spending stars sit behind this PIN.",
                     error = state.pinError,
                     onComplete = viewModel::enterPin,
                 )
@@ -85,7 +93,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun Welcome(onStart: () -> Unit) {
+private fun Welcome(error: String?, restoring: Boolean, onStart: () -> Unit, onRestore: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(28.dp),
         verticalArrangement = Arrangement.Center,
@@ -101,15 +109,17 @@ private fun Welcome(onStart: () -> Unit) {
             color = IfColors.Muted,
         )
         Spacer(Modifier.height(32.dp))
-        PrimaryButton("Get started", onClick = onStart)
+        PrimaryButton(if (restoring) "Restoring…" else "Get started", enabled = !restoring, onClick = onStart)
+        TextButton(onClick = onRestore, enabled = !restoring) { Text("Restore from a backup", color = IfColors.Emerald) }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
     }
 }
 
 @Composable
-private fun CityStep(onChoose: (com.istiqamah.family.prayer.City) -> Unit) {
+internal fun CityStep(title: String, onChoose: (com.istiqamah.family.prayer.City) -> Unit) {
     var query by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Text("Where does your family live?", style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
         Text(
             "Prayer times are worked out on the phone from your city. The app never asks for your location.",
             style = MaterialTheme.typography.bodyMedium,
@@ -236,7 +246,7 @@ private fun RewardsStep(state: SetupState, viewModel: SetupViewModel) {
     }
 }
 
-private fun targetSummary(band: AgeBand, prayers: Set<Prayer>): String = when (band) {
+internal fun targetSummary(band: AgeBand, prayers: Set<Prayer>): String = when (band) {
     AgeBand.EARLY_LEARNER -> "${prayers.size} practice prayer${if (prayers.size == 1) "" else "s"}"
     AgeBand.SALAH_LEARNER -> "practising all five"
     AgeBand.YOUNG_PRACTISER -> "all five, logs with your approval"
@@ -244,22 +254,25 @@ private fun targetSummary(band: AgeBand, prayers: Set<Prayer>): String = when (b
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChildForm(
+internal fun ChildForm(
     currentYear: Int,
     ageBandFor: (Int) -> AgeBand,
     onSave: (ChildDraft) -> Unit,
     onCancel: (() -> Unit)?,
+    initial: ChildDraft? = null,
+    saveLabel: String = "Add child",
 ) {
-    var name by remember { mutableStateOf("") }
-    var yearText by remember { mutableStateOf("") }
-    var avatar by remember { mutableStateOf(Avatar.LANTERN) }
-    var tracks by remember { mutableStateOf(setOf(Track.SALAH, Track.QURAN, Track.SEERAH)) }
-    var quranMode by remember { mutableStateOf(QuranMode.HIFZ) }
-    var practice by remember { mutableStateOf<Set<Prayer>?>(null) }
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var yearText by remember { mutableStateOf(initial?.birthYear?.toString().orEmpty()) }
+    var avatar by remember { mutableStateOf(initial?.avatar ?: Avatar.LANTERN) }
+    var tracks by remember { mutableStateOf(initial?.tracks ?: setOf(Track.SALAH, Track.QURAN, Track.SEERAH)) }
+    var quranMode by remember { mutableStateOf(initial?.quranMode ?: QuranMode.HIFZ) }
+    var practice by remember { mutableStateOf(initial?.targetPrayers) }
 
-    val year = yearText.toIntOrNull()?.takeIf { it in (currentYear - 14)..(currentYear - 3) }
+    // A child who has grown past 14 can still be edited.
+    val year = yearText.toIntOrNull()?.takeIf { it in (currentYear - 14)..(currentYear - 3) || it == initial?.birthYear }
     val band = year?.let(ageBandFor)
-    val target = practice ?: band?.defaultTargetPrayers
+    val target = practice?.takeIf { band?.isValidTarget(it) == true } ?: band?.defaultTargetPrayers
 
     IfCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -322,11 +335,11 @@ private fun ChildForm(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 PrimaryButton(
-                    "Add child",
+                    saveLabel,
                     enabled = name.isNotBlank() && year != null,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        onSave(ChildDraft(name.trim(), avatar, year!!, tracks, quranMode, practice))
+                        onSave(ChildDraft(name.trim(), avatar, year!!, tracks, quranMode, target))
                     },
                 )
                 if (onCancel != null) TextButton(onClick = onCancel) { Text("Cancel", color = IfColors.Muted) }

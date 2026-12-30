@@ -43,6 +43,20 @@ interface ChildDao {
 
     @Update
     suspend fun update(child: ChildEntity)
+
+    /** Everything recorded for the child goes too (foreign keys cascade). */
+    @Query("DELETE FROM child WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    /** Keeps the first entry for a day: changing a target twice in one day has one "before". */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPastTarget(target: PastTargetEntity)
+
+    @Query("SELECT * FROM past_target WHERE childId = :childId")
+    fun observePastTargets(childId: Long): Flow<List<PastTargetEntity>>
+
+    @Query("SELECT * FROM past_target WHERE childId = :childId")
+    suspend fun pastTargets(childId: Long): List<PastTargetEntity>
 }
 
 @Dao
@@ -311,4 +325,114 @@ interface SalahLearningDao {
 
     @Query("DELETE FROM salah_step_progress WHERE childId = :childId AND stepId = :stepId")
     suspend fun delete(childId: Long, stepId: String)
+}
+
+@Dao
+interface StarValuesDao {
+    @Query("SELECT * FROM star_values WHERE id = 1")
+    fun observe(): Flow<StarValuesEntity?>
+
+    @Query("SELECT * FROM star_values WHERE id = 1")
+    suspend fun get(): StarValuesEntity?
+
+    @Upsert
+    suspend fun upsert(values: StarValuesEntity)
+}
+
+/** Whole tables, for saving and restoring a backup file. */
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM child")
+    suspend fun children(): List<ChildEntity>
+
+    @Query("SELECT * FROM past_target")
+    suspend fun pastTargets(): List<PastTargetEntity>
+
+    @Query("SELECT * FROM salah_log")
+    suspend fun salahLogs(): List<SalahLogEntity>
+
+    @Query("SELECT * FROM star_ledger")
+    suspend fun starLedger(): List<StarLedgerEntity>
+
+    @Query("SELECT * FROM quran_plan")
+    suspend fun quranPlans(): List<QuranPlanEntity>
+
+    @Query("SELECT * FROM quran_range")
+    suspend fun quranRanges(): List<QuranRangeEntity>
+
+    @Query("SELECT * FROM quran_session")
+    suspend fun quranSessions(): List<QuranSessionEntity>
+
+    @Query("SELECT * FROM seerah_progress")
+    suspend fun seerahProgress(): List<SeerahProgressEntity>
+
+    @Query("SELECT * FROM reward")
+    suspend fun rewards(): List<RewardEntity>
+
+    @Query("SELECT * FROM redemption")
+    suspend fun redemptions(): List<RedemptionEntity>
+
+    @Query("SELECT * FROM good_deed")
+    suspend fun goodDeeds(): List<GoodDeedEntity>
+
+    @Query("SELECT * FROM good_deed_log")
+    suspend fun goodDeedLogs(): List<GoodDeedLogEntity>
+
+    @Query("SELECT * FROM dua_progress")
+    suspend fun duaProgress(): List<DuaProgressEntity>
+
+    @Query("SELECT * FROM salah_step_progress")
+    suspend fun salahSteps(): List<SalahStepProgressEntity>
+
+    @Insert
+    suspend fun insertChildren(rows: List<ChildEntity>)
+
+    @Insert
+    suspend fun insertPastTargets(rows: List<PastTargetEntity>)
+
+    @Insert
+    suspend fun insertSalahLogs(rows: List<SalahLogEntity>)
+
+    @Insert
+    suspend fun insertStarLedger(rows: List<StarLedgerEntity>)
+
+    @Insert
+    suspend fun insertQuranPlans(rows: List<QuranPlanEntity>)
+
+    @Insert
+    suspend fun insertQuranRanges(rows: List<QuranRangeEntity>)
+
+    @Insert
+    suspend fun insertQuranSessions(rows: List<QuranSessionEntity>)
+
+    @Insert
+    suspend fun insertSeerahProgress(rows: List<SeerahProgressEntity>)
+
+    @Insert
+    suspend fun insertRewards(rows: List<RewardEntity>)
+
+    @Insert
+    suspend fun insertRedemptions(rows: List<RedemptionEntity>)
+
+    @Insert
+    suspend fun insertGoodDeeds(rows: List<GoodDeedEntity>)
+
+    @Insert
+    suspend fun insertGoodDeedLogs(rows: List<GoodDeedLogEntity>)
+
+    @Insert
+    suspend fun insertDuaProgress(rows: List<DuaProgressEntity>)
+
+    @Insert
+    suspend fun insertSalahSteps(rows: List<SalahStepProgressEntity>)
+
+    /** Takes everything recorded for the children with it. */
+    @Query("DELETE FROM child")
+    suspend fun deleteChildren()
+
+    @Query("DELETE FROM reward")
+    suspend fun deleteRewards()
+
+    @Query("DELETE FROM star_values")
+    suspend fun deleteStarValues()
 }

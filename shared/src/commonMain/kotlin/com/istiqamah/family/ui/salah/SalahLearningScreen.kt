@@ -37,11 +37,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.SalahLearningJourney
 import com.istiqamah.family.domain.SalahSection
 import com.istiqamah.family.domain.SalahStep
 import com.istiqamah.family.domain.SalahStepStage
-import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.duas.ArabicStyle
 import com.istiqamah.family.ui.duas.StageChip
@@ -253,6 +254,6 @@ private fun StepDetails(step: SalahStep, stage: SalahStepStage?, kidMode: Boolea
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StageChip("Not started", stage == null) { onStage(null) }
         StageChip("Learning", stage == SalahStepStage.LEARNING) { onStage(SalahStepStage.LEARNING) }
-        StageChip("Learnt +${StarRules().salahStepLearnt} ★", stage == SalahStepStage.LEARNT) { onStage(SalahStepStage.LEARNT) }
+        StageChip("Learnt ${starsLabel(LocalStarRules.current.salahStepLearnt)}".trim(), stage == SalahStepStage.LEARNT) { onStage(SalahStepStage.LEARNT) }
     }
 }

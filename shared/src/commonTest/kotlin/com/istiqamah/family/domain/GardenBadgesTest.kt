@@ -63,7 +63,7 @@ class BadgesTest {
         surahs: Map<Int, LocalDate> = emptyMap(),
         firstStory: LocalDate? = null,
         unitsDone: Map<Int, LocalDate> = emptyMap(),
-    ) = BadgeInput(targets, counted, surahs, firstStory, seerahUnits, unitsDone, (1..8).associateWith { 2 to 5 })
+    ) = BadgeInput(Targets(targets), counted, surahs, firstStory, seerahUnits, unitsDone, (1..8).associateWith { 2 to 5 })
 
     private fun badge(i: BadgeInput, id: String) = Badges.all(i).first { it.id == id }
 

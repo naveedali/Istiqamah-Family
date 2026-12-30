@@ -27,11 +27,11 @@ class GoodDeedRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-    private val rules: StarRules = StarRules(),
+    defaults: StarRules = StarRules(),
 ) {
     private val childDao = db.childDao()
     private val deedDao = db.goodDeedDao()
-    private val stars = StarAwarder(db, rules)
+    private val stars = StarAwarder(db, defaults)
 
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
@@ -98,12 +98,13 @@ class GoodDeedRepository(
         require(deed != null && deed.childId == childId && deed.active) { "No active habit $deedId for child $childId" }
         val date = today()
         val isNew = deedDao.insertLog(GoodDeedLogEntity(childId, deedId, date)) != -1L
-        val awarded = if (isNew) stars.award(childId, date, StarSource.GOOD_DEED, sourceId(deedId, date), rules.goodDeed) else 0
+        val requested = if (isNew) stars.rules().goodDeed else 0
+        val awarded = if (isNew) stars.award(childId, date, StarSource.GOOD_DEED, sourceId(deedId, date), requested) else 0
         LogResult(
             praise = Praise.deedLineFor(deedId.toInt() + date.day),
             starsAwarded = awarded,
             waitingForApproval = false,
-            cappedBy = if (isNew) rules.goodDeed - awarded else 0,
+            cappedBy = requested - awarded,
             lanternLit = false,
         )
     }

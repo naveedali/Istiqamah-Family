@@ -21,7 +21,7 @@ data class Badge(
 
 /** One child's history, as the badge rules need it. */
 data class BadgeInput(
-    val targetPrayers: Set<Prayer>,
+    val targets: Targets,
     /** For each day, the prayers that count (prayed in any way, and approved). Missed prayers simply aren't here. */
     val counted: Map<LocalDate, Set<Prayer>>,
     val surahsDone: Map<Int, LocalDate>,
@@ -67,7 +67,7 @@ object Badges {
      * the first such week; [Badge.times] counts every such week.
      */
     fun fullLanternWeek(input: BadgeInput): Badge {
-        val litDays = input.counted.filter { (_, prayers) -> Lanterns.isLit(input.targetPrayers, prayers) }.keys.sorted()
+        val litDays = input.counted.filter { (day, prayers) -> Lanterns.isLit(input.targets.on(day), prayers) }.keys.sorted()
         // litDays is sorted, so the weeks come out in order too.
         val weeks = litDays.groupBy { Lanterns.weekOf(it).first() }
         val full = weeks.filterValues { Lanterns.isFullLanternWeek(it.size) }

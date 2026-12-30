@@ -17,3 +17,6 @@ fun formatTime(time: LocalTime): String {
     val suffix = if (time.hour < 12) "AM" else "PM"
     return "$hour12:${time.minute.toString().padStart(2, '0')} $suffix"
 }
+
+/** "20 Dec 2026". */
+fun formatDate(date: LocalDate): String = "${date.day} ${monthsShort[date.month.ordinal]} ${date.year}"

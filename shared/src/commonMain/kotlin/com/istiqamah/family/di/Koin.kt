@@ -1,5 +1,7 @@
 package com.istiqamah.family.di
 
+import com.istiqamah.family.data.BackupRepository
+import com.istiqamah.family.ui.settings.SettingsViewModel
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GardenRepository
 import com.istiqamah.family.data.GardenSeenStore
@@ -63,8 +65,9 @@ val sharedModule = module {
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
     single { SupportRepository(get(), get()) }
+    single { BackupRepository(get(), get(), get(), get(), get()) }
     viewModel { RootViewModel(get(), get()) }
-    viewModel { SetupViewModel(get()) }
+    viewModel { SetupViewModel(get(), get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
@@ -78,6 +81,7 @@ val sharedModule = module {
     viewModel { params -> ReportViewModel(params.get(), get()) }
     viewModel { ReminderSettingsViewModel(get(), get(), get()) }
     viewModel { SupportViewModel(get()) }
+    viewModel { SettingsViewModel(get(), get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {
