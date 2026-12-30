@@ -12,6 +12,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.abs
 import kotlin.time.Instant
 
 data class DayPrayerTimes(val date: LocalDate, val times: Map<Prayer, Instant>)
@@ -30,9 +31,7 @@ class PrayerTimesCalculator {
         longitude: Double,
         method: CalculationMethod,
     ): DayPrayerTimes {
-        val coordinates = Coordinates(latitude, longitude)
-        val params = method.parameters.copy(highLatitudeRule = HighLatitudeRule.recommendedFor(coordinates))
-        val pt = PrayerTimes(coordinates, DateComponents(date.year, date.month.ordinal + 1, date.day), params)
+        val pt = adhanTimes(date, latitude, longitude, method)
         return DayPrayerTimes(
             date = date,
             times = mapOf(
@@ -43,6 +42,32 @@ class PrayerTimesCalculator {
                 Prayer.ISHA to pt.isha,
             ),
         )
+    }
+
+    /**
+     * In the far north the sun may not rise or set for weeks. adhan2 then throws, or puts Asr before
+     * Dhuhr when the sun barely clears the horizon. On those days this uses the nearest latitude, on
+     * the same longitude, that gives a normal day.
+     */
+    private fun adhanTimes(date: LocalDate, latitude: Double, longitude: Double, method: CalculationMethod): PrayerTimes {
+        val day = DateComponents(date.year, date.month.ordinal + 1, date.day)
+        fun at(usable: Double): PrayerTimes {
+            val coordinates = Coordinates(usable, longitude)
+            return PrayerTimes(coordinates, day, method.parameters.copy(highLatitudeRule = HighLatitudeRule.recommendedFor(coordinates)))
+        }
+        var usable = latitude
+        while (abs(usable) > POLAR_REGION_STARTS) {
+            val times = try {
+                at(usable)
+            } catch (_: IllegalStateException) {
+                null
+            }
+            if (times != null && times.fajr < times.dhuhr && times.dhuhr < times.asr && times.asr < times.maghrib && times.maghrib < times.isha) {
+                return times
+            }
+            usable -= if (usable > 0) LATITUDE_STEP else -LATITUDE_STEP
+        }
+        return at(usable)
     }
 
     /** The next prayer after [now], rolling over to tomorrow's Fajr after Isha. */
@@ -59,5 +84,10 @@ class PrayerTimesCalculator {
         val (prayer, at) = upcoming?.let { it.key to it.value }
             ?: (Prayer.FAJR to timesFor(today.plus(DatePeriod(days = 1)), latitude, longitude, method).times.getValue(Prayer.FAJR))
         return NextPrayer(prayer, at, at.toLocalDateTime(timeZone).time)
+    }
+
+    private companion object {
+        const val POLAR_REGION_STARTS = 60.0
+        const val LATITUDE_STEP = 0.25
     }
 }

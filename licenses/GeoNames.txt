@@ -1,0 +1,10 @@
+City names, regions, coordinates and time zones come from GeoNames, https://www.geonames.org
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Changes made: reduced to the fields the app needs, coordinates rounded, some country names and
+time zone ids replaced, accents removed from search names, and places that share a name, region and
+district merged. See tools/cities/build_cities.py.
+
+The data is provided "as is", without warranty of accuracy, timeliness or completeness.

@@ -13,10 +13,18 @@ data class City(
     val longitude: Double,
     val timeZoneId: String,
     val method: CalculationMethod,
+    /** State, province or district, shown so that parents can tell places with the same name apart. */
+    val region: String = "",
 ) {
-    val label: String get() = "$name, $country"
+    val label: String get() = "$name, $area"
+
+    /** Everything after the name, such as "Illinois, United States". */
+    val area: String get() = listOf(region, country).filter { it.isNotEmpty() }.joinToString()
 }
 
+/**
+ * The short list shown before the parent types anything. Every other place comes from [CityDirectory].
+ */
 object Cities {
     private val mwl = CalculationMethod.MUSLIM_WORLD_LEAGUE
     private val isna = CalculationMethod.NORTH_AMERICA
@@ -94,9 +102,18 @@ object Cities {
         City("Auckland", "New Zealand", -36.8485, 174.7633, "Pacific/Auckland", mwl),
     )
 
-    fun search(query: String): List<City> {
-        val q = query.trim()
-        if (q.isEmpty()) return all
-        return all.filter { it.name.contains(q, ignoreCase = true) || it.country.contains(q, ignoreCase = true) }
+    /** The method most masjids in the country use, for places outside the short list. */
+    fun methodFor(countryCode: String): CalculationMethod = when (countryCode) {
+        "GB", "IM", "JE", "GG" -> msc
+        "US", "CA", "PR", "VI" -> isna
+        "PK", "IN", "BD", "AF" -> karachi
+        "SA", "BH" -> uaq
+        "EG" -> egypt
+        "AE" -> dubai
+        "QA" -> qatar
+        "KW" -> kuwait
+        "SG", "MY", "ID", "BN" -> sg
+        "TR" -> turkey
+        else -> mwl
     }
 }
