@@ -97,7 +97,7 @@ fun KidShopScreen(
     val shop by viewModel.shop.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val data = shop ?: return
-    Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
+    Box(Modifier.fillMaxSize().kidBackdrop()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(IfColors.Emerald)
@@ -125,7 +125,7 @@ fun KidShopScreen(
             }
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (data.items.isEmpty() && data.goals.isEmpty()) {
-                    Text(t("No rewards yet. Your stars are saved safely!"), style = MaterialTheme.typography.bodyLarge, color = IfColors.Muted)
+                    Text(t("No rewards yet. Your stars are saved safely!"), Modifier.kidPaper(), style = MaterialTheme.typography.bodyLarge, color = IfColors.Muted)
                 }
                 data.goals.forEach { goal -> GoalCard(data, goal, onAdd = { viewModel.addStars(goal.progress.reward.id, it) }) }
                 data.items.forEach { item -> ShopCard(data, item, onAsk = { viewModel.ask(item.reward.id) }) }
