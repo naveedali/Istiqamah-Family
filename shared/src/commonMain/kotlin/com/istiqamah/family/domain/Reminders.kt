@@ -1,8 +1,10 @@
 package com.istiqamah.family.domain
 
-import kotlinx.datetime.LocalDate
+import com.istiqamah.family.i18n.joinNames
+import com.istiqamah.family.i18n.t
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 /** What the parent chose. Everything is on by default, with no delay. */
 data class ReminderSettings(
@@ -54,20 +56,13 @@ object ReminderPlanner {
         }.sortedBy { it.at }
     }
 
-    fun title(prayer: Prayer): String = "${prayer.displayName} is in"
+    fun title(prayer: Prayer): String = t("{0} is in", prayer.displayName)
 
-    fun body(names: String): String = "Check in with $names."
+    fun body(names: String): String = t("Check in with {0}.", names)
 
     /** The children who have Salah on and this prayer as a target, in order; null if none. */
     fun namesFor(prayer: Prayer, children: List<ReminderChild>): String? =
         children.filter { it.salahOn && prayer in it.targets }.map { it.name }.takeIf { it.isNotEmpty() }?.let(::joinNames)
-
-    /** "Yusuf", "Yusuf and Maryam", "Ali, Yusuf and Maryam". */
-    fun joinNames(names: List<String>): String = when (names.size) {
-        0 -> ""
-        1 -> names[0]
-        else -> names.dropLast(1).joinToString(", ") + " and " + names.last()
-    }
 
     private fun LocalDate.plusDays(n: Int): LocalDate =
         kotlinx.datetime.LocalDate.fromEpochDays(toEpochDays() + n)

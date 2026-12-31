@@ -1,12 +1,18 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.msg
+import com.istiqamah.family.i18n.t
+
 /** The five daily prayers, in order. */
-enum class Prayer(val displayName: String) {
-    FAJR("Fajr"),
-    DHUHR("Dhuhr"),
-    ASR("Asr"),
-    MAGHRIB("Maghrib"),
-    ISHA("Isha"),
+enum class Prayer(private val english: String) {
+    FAJR(msg("Fajr")),
+    DHUHR(msg("Dhuhr")),
+    ASR(msg("Asr")),
+    MAGHRIB(msg("Maghrib")),
+    ISHA(msg("Isha")),
+    ;
+
+    val displayName: String get() = t(english)
 }
 
 /**
@@ -28,7 +34,11 @@ enum class LoggedBy { PARENT, CHILD }
 /** Learning tracks a parent can switch on per child. */
 enum class Track { SALAH, QURAN, SEERAH, GOOD_DEEDS }
 
-enum class QuranMode { QAIDA, READING, HIFZ }
+enum class QuranMode(private val english: String) {
+    QAIDA(msg("Qaida")), READING(msg("Reading")), HIFZ(msg("Hifz"));
+
+    val label: String get() = t(english)
+}
 
 /** Where a ledger entry came from. Spending is the only negative source. */
 enum class StarSource { SALAH, QURAN, HIFZ_MEMORISED, REVISION, SEERAH_HEARD, SEERAH_ANSWERED, SEERAH_ACTIVITY, GOOD_DEED, DUA_MEMORISED, SALAH_STEP, SPEND }

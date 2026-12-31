@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.istiqamah.family.i18n.placeName
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.pin.PinPad
@@ -31,12 +33,12 @@ fun CitySettingsScreen(
 ) {
     var chosen by remember { mutableStateOf<City?>(null) }
     Column(Modifier.fillMaxSize().background(IfColors.Cream)) {
-        TopBar(title = "Settings", subtitle = "City", onBack = onBack)
-        CityStep("Where does your family live now?", onChoose = { chosen = it })
+        TopBar(title = t("Settings"), subtitle = t("City"), onBack = onBack)
+        CityStep(t("Where does your family live now?"), onChoose = { chosen = it })
     }
     chosen?.let { city ->
         PinDialog(
-            action = "change your city to ${city.name}",
+            action = t("change your city to {0}", placeName(city.name)),
             verify = verifyPin,
             onUnlocked = {
                 chosen = null
@@ -63,12 +65,12 @@ fun ChangePinScreen(
         first = null
     }
     Column(Modifier.fillMaxSize().background(IfColors.Cream)) {
-        TopBar(title = "Settings", subtitle = "Parent PIN", onBack = onBack)
+        TopBar(title = t("Settings"), subtitle = t("Parent PIN"), onBack = onBack)
         if (verified) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 PinPad(
-                    title = if (first == null) "Choose a new PIN" else "Enter the new PIN again",
-                    subtitle = "If you forget it, the only way back in is to reinstall the app and restore a backup.",
+                    title = if (first == null) t("Choose a new PIN") else t("Enter the new PIN again"),
+                    subtitle = t("If you forget it, the only way back in is to reinstall the app and restore a backup."),
                     error = error,
                     onComplete = { pin ->
                         when (first) {
@@ -79,7 +81,7 @@ fun ChangePinScreen(
                             pin -> viewModel.changePin(pin, onBack)
                             else -> {
                                 first = null
-                                error = "The PINs didn't match. Start again."
+                                error = t("The PINs didn't match. Start again.")
                             }
                         }
                     },
@@ -89,7 +91,7 @@ fun ChangePinScreen(
     }
     if (!verified) {
         PinDialog(
-            action = "change it",
+            action = t("change it"),
             alwaysAsk = true,
             verify = verifyPin,
             onUnlocked = { verified = true },

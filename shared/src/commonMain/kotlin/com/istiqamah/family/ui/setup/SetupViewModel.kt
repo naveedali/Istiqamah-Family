@@ -12,6 +12,9 @@ import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Pin
 import com.istiqamah.family.domain.RewardDraft
 import com.istiqamah.family.domain.RewardRules
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.LanguageRepository
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
 import com.istiqamah.family.ui.backup.OpenResult
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +42,11 @@ data class SetupState(
     val backup: Backup? = null,
 )
 
-class SetupViewModel(private val repository: FamilyRepository, private val backups: BackupRepository) : ViewModel() {
+class SetupViewModel(
+    private val repository: FamilyRepository,
+    private val backups: BackupRepository,
+    private val languages: LanguageRepository,
+) : ViewModel() {
     private val _state = MutableStateFlow(SetupState())
     val state: StateFlow<SetupState> = _state.asStateFlow()
 
@@ -48,13 +55,18 @@ class SetupViewModel(private val repository: FamilyRepository, private val backu
 
     fun start() = _state.update { it.copy(step = SetupStep.CITY, error = null) }
 
+    fun chooseLanguage(language: Language) {
+        languages.choose(language)
+        _state.update { it.copy(error = null) } // It was written in the old language.
+    }
+
     fun chooseCity(city: City) = _state.update { it.copy(city = city, step = SetupStep.PIN) }
 
     /** A backup file picked on the welcome screen. */
     fun openBackup(result: OpenResult) = _state.update {
         when (result) {
             OpenResult.Cancelled -> it
-            OpenResult.Failed -> it.copy(error = "That file couldn't be opened.")
+            OpenResult.Failed -> it.copy(error = t("That file couldn't be opened."))
             is OpenResult.Opened -> try {
                 it.copy(backup = Backup.parse(result.text), step = SetupStep.PIN, error = null)
             } catch (e: BackupProblem) {
@@ -84,10 +96,10 @@ class SetupViewModel(private val repository: FamilyRepository, private val backu
 
     private fun nextPin(pin: String) = _state.update { s ->
         when {
-            !Pin.isValidFormat(pin) -> s.copy(pinError = "Use ${Pin.LENGTH} digits")
+            !Pin.isValidFormat(pin) -> s.copy(pinError = t("Use {0} digits", Pin.LENGTH))
             !s.awaitingPinConfirm -> s.copy(pin = pin, awaitingPinConfirm = true, pinError = null)
             pin == s.pin -> s.copy(step = SetupStep.CHILDREN, awaitingPinConfirm = false, pinError = null)
-            else -> s.copy(pin = null, awaitingPinConfirm = false, pinError = "The PINs didn't match. Start again.")
+            else -> s.copy(pin = null, awaitingPinConfirm = false, pinError = t("The PINs didn't match. Start again."))
         }
     }
 
@@ -115,7 +127,7 @@ class SetupViewModel(private val repository: FamilyRepository, private val backu
 
     /** From the children step to the optional rewards step. */
     fun toRewards() = _state.update {
-        if (it.children.isEmpty()) it.copy(error = "Add at least one child") else it.copy(step = SetupStep.REWARDS, error = null)
+        if (it.children.isEmpty()) it.copy(error = t("Add at least one child")) else it.copy(step = SetupStep.REWARDS, error = null)
     }
 
     fun toggleReward(index: Int) = _state.update { s ->
@@ -135,13 +147,13 @@ class SetupViewModel(private val repository: FamilyRepository, private val backu
         val city = s.city ?: return
         val pin = s.pin ?: return
         if (s.children.isEmpty()) {
-            _state.update { it.copy(error = "Add at least one child") }
+            _state.update { it.copy(error = t("Add at least one child")) }
             return
         }
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             runCatching { repository.completeSetup(pin, city, s.children, chosen) }
-                .onFailure { e -> _state.update { it.copy(saving = false, error = e.message ?: "Couldn't save") } }
+                .onFailure { e -> _state.update { it.copy(saving = false, error = e.message ?: t("Couldn't save")) } }
             // On success the root observes the new family row and moves to the dashboard.
         }
     }

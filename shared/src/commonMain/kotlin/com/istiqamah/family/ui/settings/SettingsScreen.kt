@@ -32,9 +32,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.MAX_CHILDREN
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.placeName
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.backup.rememberBackupFiles
 import com.istiqamah.family.ui.components.ChildAvatar
 import com.istiqamah.family.ui.components.SectionTitle
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.format.formatDate
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
@@ -66,6 +71,7 @@ fun SettingsScreen(
     val files = rememberBackupFiles(viewModel::backupContent, viewModel::onSaved, viewModel::onOpened)
     var pending by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var replacing by remember { mutableStateOf(false) }
+    var choosingLanguage by remember { mutableStateOf(false) }
 
     SettingsContent(
         children = children.orEmpty(),
@@ -79,10 +85,13 @@ fun SettingsScreen(
         onOpenCity = onOpenCity,
         onOpenPin = onOpenPin,
         onOpenReminders = onOpenReminders,
-        onSaveBackup = { pending = "save a backup" to { files.save(viewModel.backupFileName()) } },
-        onRestoreBackup = { pending = "restore a backup" to files::open },
+        onOpenLanguage = { choosingLanguage = true },
+        onSaveBackup = { pending = t("save a backup") to { files.save(viewModel.backupFileName()) } },
+        onRestoreBackup = { pending = t("restore a backup") to files::open },
     )
 
+    // No PIN: Settings is already behind it, and someone who can't read this language needs a way out.
+    if (choosingLanguage) LanguageDialog(onChoose = viewModel::chooseLanguage, onDismiss = { choosingLanguage = false })
     pending?.let { (action, run) ->
         PinDialog(
             action = action,
@@ -97,7 +106,7 @@ fun SettingsScreen(
     toRestore?.let { backup ->
         if (replacing) {
             PinDialog(
-                action = "replace everything on this phone",
+                action = t("replace everything on this phone"),
                 alwaysAsk = true,
                 verify = verifyPin,
                 onUnlocked = {
@@ -113,15 +122,14 @@ fun SettingsScreen(
             AlertDialog(
                 onDismissRequest = viewModel::cancelRestore,
                 containerColor = IfColors.Cream,
-                title = { Text("Restore this backup?", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(t("Restore this backup?"), style = MaterialTheme.typography.titleLarge) },
                 text = {
                     Text(
-                        "It has ${backup.names}, saved on ${formatDate(backup.savedOn)}. Everything on this phone now, " +
-                            "including anything logged since then, will be replaced. Your PIN stays the same.",
+                        t("It has {0}, saved on {1}. Everything on this phone now, including anything logged since then, will be replaced. Your PIN stays the same.", backup.names, formatDate(backup.savedOn)),
                     )
                 },
-                confirmButton = { TextButton(onClick = { replacing = true }) { Text("Replace everything", color = IfColors.Emerald) } },
-                dismissButton = { TextButton(onClick = viewModel::cancelRestore) { Text("Cancel", color = IfColors.Muted) } },
+                confirmButton = { TextButton(onClick = { replacing = true }) { Text(t("Replace everything"), color = IfColors.Emerald) } },
+                dismissButton = { TextButton(onClick = viewModel::cancelRestore) { Text(t("Cancel"), color = IfColors.Muted) } },
             )
         }
     }
@@ -140,11 +148,12 @@ internal fun SettingsContent(
     onOpenCity: () -> Unit,
     onOpenPin: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenLanguage: () -> Unit,
     onSaveBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = "Parents", subtitle = "Settings", onBack = onBack)
+        TopBar(title = t("Parents"), subtitle = t("Settings"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             message?.let {
                 Text(
@@ -154,36 +163,35 @@ internal fun SettingsContent(
                     color = IfColors.Emerald,
                 )
             }
-            SectionTitle("Children")
+            SectionTitle(t("Children"))
             children.forEach { child ->
                 val band = ageBandFor(child.birthYear)
                 SettingRow(
                     icon = { ChildAvatar(child, 36.dp) },
                     title = child.name,
                     // The band is saved with the child, so a birthday year needs a parent to look at the targets.
-                    subtitle = if (band != child.ageBand) "Now a ${band.label}. Open to update their prayers."
+                    subtitle = if (band != child.ageBand) t("Now a {0}. Open to update their prayers.", band.label)
                     else "${band.label} · ${targetSummary(band, child.targetPrayers)}",
                     onClick = { onOpenChild(child.id) },
                 )
             }
             if (children.size < MAX_CHILDREN) {
-                TextButton(onClick = { onOpenChild(null) }) { Text("+ Add a child", color = IfColors.Emerald) }
+                TextButton(onClick = { onOpenChild(null) }) { Text(t("+ Add a child"), color = IfColors.Emerald) }
             }
-            SectionTitle("Family")
-            SettingRow("⭐", "Star values", "How many stars each thing earns", onOpenStars)
-            SettingRow("🕌", "City", cityName, onOpenCity)
-            SettingRow("🔔", "Prayer reminders", "Which prayers, and when", onOpenReminders)
-            SettingRow("🔑", "Parent PIN", "Change your 4-digit PIN", onOpenPin)
-            SectionTitle("Backup")
+            SectionTitle(t("Family"))
+            SettingRow("⭐", t("Star values"), t("How many stars each thing earns"), onOpenStars)
+            SettingRow("🕌", t("City"), placeName(cityName), onOpenCity)
+            SettingRow("🌐", t("Language"), AppLanguage.current.nativeName, onOpenLanguage)
+            SettingRow("🔔", t("Prayer reminders"), t("Which prayers, and when"), onOpenReminders)
+            SettingRow("🔑", t("Parent PIN"), t("Change your 4-digit PIN"), onOpenPin)
+            SectionTitle(t("Backup"))
             Text(
-                "Everything stays on this phone, so if it is lost, so are your family's stars and progress. A backup is a file you " +
-                    "save wherever you like. It has your children's names and birth years and isn't locked with a password, " +
-                    "so keep it somewhere private.",
+                t("Everything stays on this phone, so if it is lost, so are your family's stars and progress. A backup is a file you save wherever you like. It has your children's names and birth years and isn't locked with a password, so keep it somewhere private."),
                 style = MaterialTheme.typography.bodySmall,
                 color = IfColors.Muted,
             )
-            SettingRow("💾", "Save a backup", lastBackup?.let { "Last saved ${formatDate(it)}" } ?: "Not saved yet", onSaveBackup)
-            SettingRow("📂", "Restore a backup", "Replaces everything on this phone", onRestoreBackup)
+            SettingRow("💾", t("Save a backup"), lastBackup?.let { t("Last saved {0}", formatDate(it)) } ?: t("Not saved yet"), onSaveBackup)
+            SettingRow("📂", t("Restore a backup"), t("Replaces everything on this phone"), onRestoreBackup)
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
     }
@@ -191,7 +199,7 @@ internal fun SettingsContent(
 
 @Composable
 private fun SettingRow(icon: String, title: String, subtitle: String, onClick: () -> Unit) =
-    SettingRow({ Text(icon, style = MaterialTheme.typography.titleLarge) }, title, subtitle, onClick)
+    SettingRow({ Symbol(icon, style = MaterialTheme.typography.titleLarge) }, title, subtitle, onClick)
 
 @Composable
 private fun SettingRow(icon: @Composable () -> Unit, title: String, subtitle: String, onClick: () -> Unit) {
@@ -205,6 +213,6 @@ private fun SettingRow(icon: @Composable () -> Unit, title: String, subtitle: St
             Text(title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
-        Text("›", style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald)
+        Symbol("›", style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald)
     }
 }

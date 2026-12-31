@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.istiqamah.family.i18n.placeName
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
 import com.istiqamah.family.prayer.CityDirectory
 import com.istiqamah.family.ui.theme.IfColors
@@ -58,7 +60,7 @@ internal fun CityPicker(query: String, onQueryChange: (String) -> Unit, popular:
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        label = { Text("Search any city or town") },
+        label = { Text(t("Search any city or town")) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -66,13 +68,13 @@ internal fun CityPicker(query: String, onQueryChange: (String) -> Unit, popular:
     LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val cities = results
         when {
-            cities == null -> item { Hint("Searching…") }
+            cities == null -> item { Hint(t("Searching…")) }
             cities.isEmpty() -> item {
-                Hint("No place found. Check the spelling, or choose the nearest town. Prayer times will be almost the same.")
+                Hint(t("No place found. Check the spelling, or choose the nearest town. Prayer times will be almost the same."))
             }
             else -> items(cities) { city -> CityRow(city, onClick = { onChoose(city) }) }
         }
-        item { Hint("City data: GeoNames (geonames.org), CC BY 4.0") }
+        item { Hint(t("City data: GeoNames (geonames.org), CC BY 4.0")) }
     }
 }
 
@@ -82,8 +84,8 @@ private fun CityRow(city: City, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.Card)
             .clickable(onClick = onClick).padding(14.dp),
     ) {
-        Text(city.name, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
-        Text(city.area, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        Text(placeName(city.name), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+        Text(placeName(city.area), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
     }
 }
 

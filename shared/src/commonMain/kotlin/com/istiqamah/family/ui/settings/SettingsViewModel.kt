@@ -11,6 +11,9 @@ import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.FamilyEntity
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.LanguageRepository
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
 import com.istiqamah.family.ui.backup.OpenResult
 import com.istiqamah.family.ui.backup.SaveResult
@@ -22,7 +25,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** Every change here is a parent action: the screens ask for the PIN before calling it. */
-class SettingsViewModel(private val repository: FamilyRepository, private val backups: BackupRepository) : ViewModel() {
+class SettingsViewModel(
+    private val repository: FamilyRepository,
+    private val backups: BackupRepository,
+    private val languages: LanguageRepository,
+) : ViewModel() {
     val family: StateFlow<FamilyEntity?> = repository.family.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Null until loaded. */
@@ -50,6 +57,11 @@ class SettingsViewModel(private val repository: FamilyRepository, private val ba
     fun changeCity(city: City, onDone: () -> Unit) = change(onDone) { repository.changeCity(city) }
     fun changeStarRules(rules: StarRules, onDone: () -> Unit) = change(onDone) { repository.changeStarRules(rules) }
 
+    fun chooseLanguage(language: Language) {
+        languages.choose(language)
+        _message.value = null // It was written in the old language.
+    }
+
     // ---- Backup ------------------------------------------------------------------------------
 
     fun backupFileName(): String = backups.fileName()
@@ -59,17 +71,17 @@ class SettingsViewModel(private val repository: FamilyRepository, private val ba
         when (result) {
             SaveResult.SAVED -> {
                 backups.markSaved()
-                _message.value = "Backup saved. Keep a copy somewhere other than this phone."
+                _message.value = t("Backup saved. Keep a copy somewhere other than this phone.")
             }
             SaveResult.CANCELLED -> Unit
-            SaveResult.FAILED -> _message.value = "The backup couldn't be saved. Try another place."
+            SaveResult.FAILED -> _message.value = t("The backup couldn't be saved. Try another place.")
         }
     }
 
     fun onOpened(result: OpenResult) {
         when (result) {
             OpenResult.Cancelled -> Unit
-            OpenResult.Failed -> _message.value = "That file couldn't be opened."
+            OpenResult.Failed -> _message.value = t("That file couldn't be opened.")
             is OpenResult.Opened -> try {
                 _toRestore.value = Backup.parse(result.text)
                 _message.value = null
@@ -89,7 +101,7 @@ class SettingsViewModel(private val repository: FamilyRepository, private val ba
         viewModelScope.launch {
             _message.value = try {
                 backups.restore(backup)
-                "Your backup is restored."
+                t("Your backup is restored.")
             } catch (e: BackupProblem) {
                 e.message
             }

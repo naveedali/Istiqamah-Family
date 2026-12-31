@@ -9,27 +9,33 @@ import com.istiqamah.family.domain.DuaLibrary
 import com.istiqamah.family.domain.DuaStage
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.Language
 import com.istiqamah.family.resources.Res
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
-/** Loads the bundled duas once. A teacher's reviewed file can replace en.json without code changes. */
-class DuaContent(private val load: suspend () -> String = { Res.readBytes(PATH).decodeToString() }) {
+/** Loads the bundled duas once per language. A teacher\'s reviewed file can replace en.json or ur.json without code changes. */
+class DuaContent(private val load: suspend (Language) -> String = { Res.readBytes(path(it)).decodeToString() }) {
     private val mutex = Mutex()
-    private var cached: DuaLibrary? = null
+    private val cached = mutableMapOf<Language, DuaLibrary>()
 
-    suspend fun library(): DuaLibrary = mutex.withLock { cached ?: DuaLibrary.parse(load()).also { cached = it } }
+    /** Changing the language only changes the words: ids, order and Arabic are the same in every file. */
+    suspend fun library(language: Language = AppLanguage.current): DuaLibrary = mutex.withLock {
+        cached.getOrPut(language) { DuaLibrary.parse(load(language)) }
+    }
 
+    /** The library in the app's language, again each time that changes. */
+    val libraryFlow: Flow<DuaLibrary> = AppLanguage.changes.map { library(it) }
     companion object {
-        const val PATH = "files/duas/en.json"
+        fun path(language: Language) = "files/duas/${language.code}.json"
     }
 }
 
@@ -48,7 +54,7 @@ class DuaRepository(
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
     fun journey(childId: Long): Flow<DuaJourney?> =
-        combine(childDao.observe(childId), duaDao.observeProgress(childId), flow { emit(content.library()) }) { child, rows, library ->
+        combine(childDao.observe(childId), duaDao.observeProgress(childId), content.libraryFlow) { child, rows, library ->
             child ?: return@combine null
             DuaJourney(child.name, library.duas, rows.associate { it.duaId to it.stage })
         }

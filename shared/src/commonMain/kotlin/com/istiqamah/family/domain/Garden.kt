@@ -1,5 +1,7 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import kotlinx.datetime.LocalDate
 
 enum class PlantKind { SURAH, SEERAH_UNIT }
@@ -26,11 +28,11 @@ object Garden {
     fun plants(surahsDone: Map<Int, LocalDate>, unitsDone: Map<Int, LocalDate>, unitTitle: (Int) -> String): List<Plant> {
         val surahs = surahsDone.map { (surah, date) ->
             val name = Surahs.name(surah)
-            Plant(PlantKind.SURAH, "surah:$surah", name, "$name · memorised ${shortDate(date)}", date, surah)
+            Plant(PlantKind.SURAH, "surah:$surah", name, t("{0} · memorised {1}", name, shortDate(date)), date, surah)
         }
         val units = unitsDone.map { (unit, date) ->
-            val name = "Unit $unit · ${unitTitle(unit)}"
-            Plant(PlantKind.SEERAH_UNIT, "unit:$unit", name, "$name · completed ${shortDate(date)}", date, unit)
+            val name = t("Unit {0} · {1}", unit, unitTitle(unit))
+            Plant(PlantKind.SEERAH_UNIT, "unit:$unit", name, t("{0} · completed {1}", name, shortDate(date)), date, unit)
         }
         return (surahs + units).sortedWith(compareBy<Plant>({ it.date }, { it.kind.ordinal }, { it.variant }))
     }
@@ -52,9 +54,9 @@ object Garden {
 
     /** The praise when new plants grow in. */
     fun growLine(newPlants: Int): String =
-        if (newPlants == 1) "MashaAllah! A new plant grew in your garden 🌱" else "MashaAllah! $newPlants new plants grew in your garden 🌱"
+        plural(newPlants, "MashaAllah! A new plant grew in your garden 🌱", "MashaAllah! {0} new plants grew in your garden 🌱")
 
-    const val EMPTY_LINE = "Your first plant grows when you memorise a surah or finish a Seerah unit."
+    val EMPTY_LINE: String get() = t("Your first plant grows when you memorise a surah or finish a Seerah unit.")
 
     /** FNV-1a: the same on every platform, unlike String.hashCode guarantees. */
     fun hash(text: String): Int {
@@ -66,6 +68,5 @@ object Garden {
         return h and 0x7FFFFFFF
     }
 
-    private val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-    fun shortDate(date: LocalDate) = "${date.day} ${months[date.month.ordinal]}"
+    fun shortDate(date: LocalDate) = "${date.day} ${monthName(date)}"
 }

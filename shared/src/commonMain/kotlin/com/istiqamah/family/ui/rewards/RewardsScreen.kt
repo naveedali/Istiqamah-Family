@@ -45,21 +45,25 @@ import com.istiqamah.family.data.PendingItem
 import com.istiqamah.family.data.RewardsOverview
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.RewardEntity
+import com.istiqamah.family.domain.Garden
 import com.istiqamah.family.domain.RewardDraft
 import com.istiqamah.family.domain.RewardRules
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.i18n.ltr
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.components.SectionTitle
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.format.formatTime
 import com.istiqamah.family.ui.quran.Toast
 import com.istiqamah.family.ui.setup.IfChip
 import com.istiqamah.family.ui.theme.IfColors
+import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 import org.koin.compose.viewmodel.koinViewModel
 
 private data class Editing(val reward: RewardEntity?)
@@ -78,16 +82,16 @@ fun RewardsScreen(onBack: () -> Unit, viewModel: RewardsViewModel = koinViewMode
             item {
                 Row(Modifier.statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = "Back" },
+                        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = t("Back") },
                         contentAlignment = Alignment.Center,
-                    ) { Text("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald) }
-                    Text("Rewards", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                    Pill("Parent PIN on", IfColors.Chip, IfColors.Muted, Modifier.padding(end = 8.dp))
+                    ) { Symbol("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald) }
+                    Text(t("Rewards"), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    Pill(t("Parent PIN on"), IfColors.Chip, IfColors.Muted, Modifier.padding(end = 8.dp))
                 }
             }
-            item { SectionTitle("Waiting for you (${pending.size})", Modifier.padding(horizontal = 16.dp)) }
+            item { SectionTitle(t("Waiting for you ({0})", pending.size), Modifier.padding(horizontal = 16.dp)) }
             if (pending.isEmpty()) {
-                item { Text("Nothing waiting. Alhamdulillah!", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = IfColors.Muted) }
+                item { Text(t("Nothing waiting. Alhamdulillah!"), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = IfColors.Muted) }
             }
             items(pending, key = { it.key }) { item ->
                 PendingCard(item, onApprove = { viewModel.approve(item) }, onDecline = { viewModel.decline(item) })
@@ -100,8 +104,8 @@ fun RewardsScreen(onBack: () -> Unit, viewModel: RewardsViewModel = koinViewMode
                 }
                 item {
                     Row(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle("Rewards", Modifier.weight(1f))
-                        TextButton(onClick = { editing = Editing(null) }) { Text("+ Add reward", color = IfColors.Emerald) }
+                        SectionTitle(t("Rewards"), Modifier.weight(1f))
+                        TextButton(onClick = { editing = Editing(null) }) { Text(t("+ Add reward"), color = IfColors.Emerald) }
                     }
                 }
                 rewardGroups(data).forEach { (title, rewards) ->
@@ -112,25 +116,25 @@ fun RewardsScreen(onBack: () -> Unit, viewModel: RewardsViewModel = koinViewMode
                     }
                 }
                 if (data.rewards.isEmpty()) {
-                    item { Text("No rewards yet. Add one, or let praise lead for now.", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted) }
+                    item { Text(t("No rewards yet. Add one, or let praise lead for now."), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted) }
                 }
-                item { SectionTitle("Stars", Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) }
+                item { SectionTitle(t("Stars"), Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) }
                 items(data.children, key = { "stars-${it.child.id}" }) { summary ->
                     IfCard(Modifier.padding(horizontal = 16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(summary.child.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                            StarFigure("Earned", summary.totals.earned)
-                            StarFigure("Spent", summary.totals.spent)
-                            StarFigure("Balance", summary.totals.balance)
+                            StarFigure(t("Earned"), summary.totals.earned)
+                            StarFigure(t("Spent"), summary.totals.spent)
+                            StarFigure(t("Balance"), summary.totals.balance)
                         }
                     }
                 }
                 if (data.recentSpending.isNotEmpty()) {
-                    item { SectionTitle("Recent spending", Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) }
+                    item { SectionTitle(t("Recent spending"), Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) }
                     items(data.recentSpending.withIndex().toList(), key = { "spend-${it.index}" }) { (_, line) ->
                         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${line.emoji}  ${line.childName} · ${line.title}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                            Text("−${line.stars} ★", style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
+                            Text("${line.emoji}  ${line.childName} · ${RewardRules.displayTitle(line.title)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            Text(ltr("−${line.stars} ★"), style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
                         }
                     }
                 }
@@ -167,9 +171,9 @@ private val PendingItem.key: String
     }
 
 private fun rewardGroups(data: RewardsOverview): List<Pair<String, List<RewardEntity>>> = buildList {
-    data.shared.takeIf { it.isNotEmpty() }?.let { add("For everyone" to it) }
-    data.goals.map { it.reward }.takeIf { it.isNotEmpty() }?.let { add("Family goals" to it) }
-    data.children.forEach { c -> data.forChild(c.child.id).takeIf { it.isNotEmpty() }?.let { add("For ${c.child.name}" to it) } }
+    data.shared.takeIf { it.isNotEmpty() }?.let { add(t("For everyone") to it) }
+    data.goals.map { it.reward }.takeIf { it.isNotEmpty() }?.let { add(t("Family goals") to it) }
+    data.children.forEach { c -> data.forChild(c.child.id).takeIf { it.isNotEmpty() }?.let { add(t("For {0}", c.child.name) to it) } }
 }
 
 @Composable
@@ -179,21 +183,21 @@ private fun PendingCard(item: PendingItem, onApprove: () -> Unit, onDecline: () 
             when (item) {
                 is PendingItem.Prayer -> {
                     val log = item.approval.log
-                    Text("${item.child.name} logged ${log.prayer.displayName}${statusSuffix(log.status)}", style = MaterialTheme.typography.titleSmall)
+                    Text(loggedText(item.child.name, log.prayer.displayName, log.status), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "${whenText(log.loggedAtEpochMs)} · +${item.approval.starsIfApproved} stars if approved",
+                        t("{0} · {1} stars if approved", whenText(log.loggedAtEpochMs), ltr("+${item.approval.starsIfApproved}")),
                         style = MaterialTheme.typography.bodySmall,
                         color = IfColors.Muted,
                     )
                 }
                 is PendingItem.Redemption -> {
                     Text(
-                        if (item.isContribution) "${item.child.name} wants to add ${item.redemption.price} stars to ${item.reward.title}"
-                        else "${item.child.name} wants ${item.reward.emoji} ${item.reward.title}",
+                        if (item.isContribution) t("{0} wants to add {1} stars to {2}", item.child.name, item.redemption.price, RewardRules.displayTitle(item.reward.title))
+                        else t("{0} wants {1} {2}", item.child.name, item.reward.emoji, RewardRules.displayTitle(item.reward.title)),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        (if (item.isContribution) "" else "${item.redemption.price} stars · ") + "balance ${item.balance}",
+                        if (item.isContribution) t("balance {0}", item.balance) else t("{0} stars · balance {1}", item.redemption.price, item.balance),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (item.balance < item.redemption.price) IfColors.Ink else IfColors.Muted,
                     )
@@ -204,14 +208,14 @@ private fun PendingCard(item: PendingItem, onApprove: () -> Unit, onDecline: () 
                 Box(
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(IfColors.Emerald).clickable(onClick = onApprove).padding(12.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("Approve", color = IfColors.Card, style = MaterialTheme.typography.labelLarge) }
+                ) { Text(t("Approve"), color = IfColors.Card, style = MaterialTheme.typography.labelLarge) }
                 Box(
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, IfColors.Line, RoundedCornerShape(12.dp))
                         .clickable(onClick = onDecline).padding(12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        if (item is PendingItem.Prayer) "Ask ${item.child.name}" else "Not now",
+                        if (item is PendingItem.Prayer) t("Ask {0}", item.child.name) else t("Not now"),
                         color = IfColors.Ink,
                         style = MaterialTheme.typography.labelLarge,
                     )
@@ -221,17 +225,17 @@ private fun PendingCard(item: PendingItem, onApprove: () -> Unit, onDecline: () 
     }
 }
 
-private fun statusSuffix(status: SalahStatus) = when (status) {
-    SalahStatus.PRAYED_WITH_FAMILY -> " at the masjid or with family"
-    SalahStatus.PRAYED_LATE -> " (a little late)"
-    else -> ""
+private fun loggedText(name: String, prayer: String, status: SalahStatus): String = when (status) {
+    SalahStatus.PRAYED_WITH_FAMILY -> t("{0} logged {1} at the masjid or with family", name, prayer)
+    SalahStatus.PRAYED_LATE -> t("{0} logged {1} (a little late)", name, prayer)
+    else -> t("{0} logged {1}", name, prayer)
 }
 
 private fun whenText(epochMs: Long): String {
     val tz = TimeZone.currentSystemDefault()
     val at = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(tz)
     val today = kotlin.time.Clock.System.now().toLocalDateTime(tz).date
-    val day = if (at.date == today) "Today" else "${at.date.day} ${at.date.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)}"
+    val day = if (at.date == today) t("Today") else Garden.shortDate(at.date)
     return "$day ${formatTime(at.time)}"
 }
 
@@ -241,12 +245,12 @@ private fun FadingTipCard(child: ChildEntity, childRewardCount: Int, onRaise: ()
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Mint).padding(14.dp),
     ) {
         Text(
-            "${child.name} is 10+. Consider raising star prices and leaning on praise, so rewards slowly step back.",
+            t("{0} is 10+. Consider raising star prices and leaning on praise, so rewards slowly step back.", child.name),
             style = MaterialTheme.typography.bodyMedium,
             color = IfColors.Ink,
         )
         if (childRewardCount > 0) {
-            TextButton(onClick = onRaise) { Text("Raise ${child.name}'s prices by 25%", color = IfColors.Emerald) }
+            TextButton(onClick = onRaise) { Text(t("Raise {0}'s prices by 25%", child.name), color = IfColors.Emerald) }
         }
     }
 }
@@ -256,17 +260,18 @@ private fun RewardRow(reward: RewardEntity, goal: GoalProgress?, onClick: () -> 
     IfCard(Modifier.padding(horizontal = 16.dp).clickable(onClick = onClick)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(reward.emoji, style = MaterialTheme.typography.titleLarge)
+                Symbol(reward.emoji, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.width(12.dp))
-                Text(reward.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text(RewardRules.displayTitle(reward.title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                 Text("${reward.price} ★", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
             }
             if (goal != null) {
                 Spacer(Modifier.height(8.dp))
                 ProgressBar(goal.fraction)
                 Text(
-                    if (goal.reached) "Reached, MashaAllah! ${goal.pooled} of ${goal.target} stars"
-                    else "${goal.pooled} of ${goal.target} stars pooled" + if (goal.pending > 0) " · ${goal.pending} waiting" else "",
+                    if (goal.reached) t("Reached, MashaAllah! {0} of {1} stars", goal.pooled, goal.target)
+                    else if (goal.pending > 0) t("{0} of {1} stars pooled · {2} waiting", goal.pooled, goal.target, goal.pending)
+                    else t("{0} of {1} stars pooled", goal.pooled, goal.target),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                 )
@@ -298,7 +303,7 @@ private fun RewardEditor(
     onArchive: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
-    var title by remember { mutableStateOf(reward?.title.orEmpty()) }
+    var title by remember { mutableStateOf(reward?.title?.let(RewardRules::displayTitle).orEmpty()) }
     var emoji by remember { mutableStateOf(reward?.emoji ?: RewardRules.EMOJIS.first()) }
     var price by remember { mutableStateOf(reward?.price?.toString() ?: "50") }
     var scope by remember { mutableStateOf(reward?.scope ?: RewardScope.SHARED) }
@@ -306,10 +311,10 @@ private fun RewardEditor(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = IfColors.Cream,
-        title = { Text(if (reward == null) "New reward" else "Edit reward", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(if (reward == null) t("New reward") else t("Edit reward"), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(title, { title = it.take(60) }, label = { Text("Name") }, singleLine = true)
+                OutlinedTextField(title, { title = it.take(60) }, label = { Text(t("Name")) }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     RewardRules.EMOJIS.take(6).forEach { EmojiChoice(it, it == emoji) { emoji = it } }
                 }
@@ -319,13 +324,13 @@ private fun RewardEditor(
                 OutlinedTextField(
                     price,
                     { price = it.filter(Char::isDigit).take(4) },
-                    label = { Text(if (scope == RewardScope.FAMILY_GOAL) "Stars to pool" else "Price in stars") },
+                    label = { Text(if (scope == RewardScope.FAMILY_GOAL) t("Stars to pool") else t("Price in stars")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    IfChip("Everyone", scope == RewardScope.SHARED) { scope = RewardScope.SHARED }
-                    IfChip("Family goal", scope == RewardScope.FAMILY_GOAL) { scope = RewardScope.FAMILY_GOAL }
+                    IfChip(t("Everyone"), scope == RewardScope.SHARED) { scope = RewardScope.SHARED }
+                    IfChip(t("Family goal"), scope == RewardScope.FAMILY_GOAL) { scope = RewardScope.FAMILY_GOAL }
                 }
                 if (children.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -338,7 +343,7 @@ private fun RewardEditor(
                     }
                 }
                 if (onArchive != null) {
-                    TextButton(onClick = onArchive) { Text("Archive this reward", color = IfColors.Muted) }
+                    TextButton(onClick = onArchive) { Text(t("Archive this reward"), color = IfColors.Muted) }
                 }
             }
         },
@@ -347,9 +352,9 @@ private fun RewardEditor(
                 onClick = {
                     onSave(RewardDraft(title, emoji, price.toIntOrNull() ?: 0, scope, childId.takeIf { scope == RewardScope.CHILD }))
                 },
-            ) { Text("Save", color = IfColors.Emerald) }
+            ) { Text(t("Save"), color = IfColors.Emerald) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = IfColors.Muted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel"), color = IfColors.Muted) } },
     )
 }
 
@@ -359,5 +364,5 @@ private fun EmojiChoice(emoji: String, selected: Boolean, onClick: () -> Unit) {
         Modifier.size(38.dp).clip(CircleShape).background(if (selected) IfColors.GoldSoft else IfColors.Card)
             .border(1.5.dp, if (selected) IfColors.Gold else IfColors.Line, CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(emoji) }
+    ) { Symbol(emoji) }
 }

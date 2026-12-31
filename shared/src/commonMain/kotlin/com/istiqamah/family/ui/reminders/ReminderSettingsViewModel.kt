@@ -6,6 +6,8 @@ import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.data.ReminderSettingsRepository
 import com.istiqamah.family.domain.ReminderSettings
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.format.formatTime
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,12 +25,13 @@ class ReminderSettingsViewModel(
     val settings: StateFlow<ReminderSettings> = repository.settings
 
     /** "Next: Asr at 3:12 PM · Yusuf and Maryam", or null when nothing is planned. */
-    val next: StateFlow<String?> = combine(repository.settings, family.family) { s, _ -> s }
+    val next: StateFlow<String?> = combine(repository.settings, family.family, AppLanguage.changes) { s, _, _ -> s }
         .mapLatest {
             scheduler.next()?.let { (r, zone) ->
                 val local = r.at.toLocalDateTime(zone)
-                val day = if (local.date == scheduler.today(zone)) "" else " tomorrow"
-                "Next: ${r.prayer.displayName}$day at ${formatTime(local.time)} · ${r.names}"
+                val time = formatTime(local.time)
+                if (local.date == scheduler.today(zone)) t("Next: {0} at {1} · {2}", r.prayer.displayName, time, r.names)
+                else t("Next: {0} tomorrow at {1} · {2}", r.prayer.displayName, time, r.names)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

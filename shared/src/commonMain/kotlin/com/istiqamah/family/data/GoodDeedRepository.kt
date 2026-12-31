@@ -12,12 +12,14 @@ import com.istiqamah.family.domain.Praise
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Track
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.t
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 /**
  * Good deeds: habits a parent chooses for each child. A child ticks them in kid mode, one star a
@@ -43,12 +45,12 @@ class GoodDeedRepository(
 
     /** One line per child for the dashboard, such as "Good deeds: 2 of 4 today". */
     fun summaries(date: LocalDate): Flow<Map<Long, String>> =
-        combine(childDao.observeAll(), deedDao.observeAllActive(), deedDao.observeLogsOn(date)) { kids, deeds, logs ->
+        combine(childDao.observeAll(), deedDao.observeAllActive(), deedDao.observeLogsOn(date), AppLanguage.changes) { kids, deeds, logs, _ ->
             val done = logs.map { it.deedId }.toSet()
             val byChild = deeds.groupBy { it.childId }
             kids.associate { child ->
                 val mine = byChild[child.id].orEmpty()
-                child.id to if (mine.isEmpty()) "Good deeds: none chosen yet" else "Good deeds: ${mine.count { it.id in done }} of ${mine.size} today"
+                child.id to if (mine.isEmpty()) t("Good deeds: none chosen yet") else t("Good deeds: {0} of {1} today", mine.count { it.id in done }, mine.size)
             }
         }
 
@@ -62,12 +64,12 @@ class GoodDeedRepository(
 
     /** Adds a habit, or brings back an archived one with the same name. */
     suspend fun add(childId: Long, draft: DeedDraft) = write {
-        val title = draft.title.trim()
-        require(GoodDeedRules.isValidTitle(title)) { "A habit needs a name of up to ${GoodDeedRules.MAX_TITLE} letters" }
+        val title = GoodDeedRules.storedTitle(draft.title.trim())
+        require(GoodDeedRules.isValidTitle(title)) { t("A habit needs a name of up to {0} letters", GoodDeedRules.MAX_TITLE) }
         val all = deedDao.deeds(childId)
         val same = all.firstOrNull { it.title.equals(title, ignoreCase = true) }
         if (same?.active == true) return@write
-        require(all.count { it.active } < GoodDeedRules.MAX_ACTIVE) { "Up to ${GoodDeedRules.MAX_ACTIVE} habits at a time" }
+        require(all.count { it.active } < GoodDeedRules.MAX_ACTIVE) { t("Up to {0} habits at a time", GoodDeedRules.MAX_ACTIVE) }
         val last = (all.maxOfOrNull { it.sortOrder } ?: -1) + 1
         if (same != null) {
             deedDao.updateDeed(same.copy(active = true, emoji = draft.emoji, sortOrder = last))

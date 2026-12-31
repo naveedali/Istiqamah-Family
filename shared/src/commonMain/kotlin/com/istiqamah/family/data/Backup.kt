@@ -22,6 +22,9 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.ReminderSettings
 import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.joinNames
+import com.istiqamah.family.i18n.t
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.Serializable
@@ -65,7 +68,7 @@ data class Backup(
 ) {
     /** "Ali, Yusuf and Maryam", to check it's the right file before restoring. */
     val names: String
-        get() = children.map { it.name }.let { if (it.size < 2) it.joinToString() else it.dropLast(1).joinToString() + " and " + it.last() }
+        get() = joinNames(children.map { it.name })
 
     fun toJson(): String = json.encodeToString(serializer(), this)
 
@@ -88,13 +91,13 @@ data class Backup(
         fun parse(text: String): Backup {
             val root = runCatching { json.parseToJsonElement(text) as JsonObject }.getOrNull()
             val app = runCatching { root?.get("app")?.jsonPrimitive?.contentOrNull }.getOrNull()
-            if (root == null || app != APP) throw BackupProblem("That file isn't an Istiqamah Family backup, or it is incomplete.")
+            if (root == null || app != APP) throw BackupProblem(t("That file isn't an Istiqamah Family backup, or it is incomplete."))
             val version = runCatching { root["version"]?.jsonPrimitive?.intOrNull }.getOrNull()
             if (version != null && version > AppDatabase.VERSION) {
-                throw BackupProblem("This backup was made by a newer version of the app. Update the app, then try again.")
+                throw BackupProblem(t("This backup was made by a newer version of the app. Update the app, then try again."))
             }
             return runCatching { json.decodeFromJsonElement<Backup>(root).also { it.check() } }
-                .getOrElse { throw BackupProblem("That backup file is damaged and can't be restored.") }
+                .getOrElse { throw BackupProblem(t("That backup file is damaged and can't be restored.")) }
         }
     }
 }
@@ -113,7 +116,8 @@ data class BackupFamily(
     val language: String,
     val starCap: Int,
 ) {
-    constructor(f: FamilyEntity) : this(f.cityName, f.latitude, f.longitude, f.timeZoneId, f.calculationMethod, f.language, f.starCap)
+    constructor(f: FamilyEntity, language: Language) :
+        this(f.cityName, f.latitude, f.longitude, f.timeZoneId, f.calculationMethod, language.code, f.starCap)
 
     fun toEntity(pinHash: String) = FamilyEntity(
         pinHash = pinHash,

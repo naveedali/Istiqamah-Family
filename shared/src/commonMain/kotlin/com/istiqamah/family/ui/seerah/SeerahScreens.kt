@@ -44,21 +44,26 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.domain.SeerahRules
 import com.istiqamah.family.data.LogResult
 import com.istiqamah.family.data.SeerahJourney
 import com.istiqamah.family.domain.LessonProgress
 import com.istiqamah.family.domain.SeerahLesson
+import com.istiqamah.family.domain.SeerahRules
 import com.istiqamah.family.domain.SeerahStep
+import com.istiqamah.family.i18n.ltr
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.SectionTitle
+import com.istiqamah.family.ui.components.Symbol
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
+import kotlin.random.Random
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import kotlin.random.Random
 
 // ---- Library ------------------------------------------------------------------------------------
 
@@ -75,20 +80,20 @@ fun SeerahLibraryScreen(
     val data = journey ?: return
     val next = data.nextLesson
     LazyColumn(Modifier.fillMaxSize().background(IfColors.Cream), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { TopBar(title = "${data.childName} · Seerah", subtitle = "Seerah stories", onBack = onBack) }
+        item { TopBar(title = t("{0} · Seerah", data.childName), subtitle = t("Seerah stories"), onBack = onBack) }
         item {
             Column(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(IfColors.Emerald).padding(18.dp),
             ) {
-                Text("${data.heardCount} of ${data.library.lessons.size} stories heard", style = MaterialTheme.typography.titleLarge, color = IfColors.Card)
+                Text(t("{0} of {1} stories heard", data.heardCount, data.library.lessons.size), style = MaterialTheme.typography.titleLarge, color = IfColors.Card)
                 Text(
-                    next?.let { "Next: ${it.title}" } ?: "Every story heard, MashaAllah!",
+                    next?.let { t("Next: {0}", it.title) } ?: t("Every story heard, MashaAllah!"),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Card.copy(alpha = 0.75f),
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "🌱 ${data.completedUnits} unit${if (data.completedUnits == 1) "" else "s"} complete · ${data.unitsCompletedThisMonth} grown this month ›",
+                    plural(data.completedUnits, "🌱 {0} unit complete · {1} grown this month ›", "🌱 {0} units complete · {1} grown this month ›", data.unitsCompletedThisMonth),
                     Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onOpenGarden).padding(vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = IfColors.Gold,
@@ -99,8 +104,8 @@ fun SeerahLibraryScreen(
             val lessons = data.library.lessonsIn(unit.number)
             item(key = "unit-${unit.number}") {
                 Row(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle("Unit ${unit.number} · ${unit.title}", Modifier.weight(1f))
-                    Text("${data.heardIn(unit.number)} of ${lessons.size} heard", style = MaterialTheme.typography.labelMedium, color = IfColors.Muted)
+                    SectionTitle(t("Unit {0} · {1}", unit.number, unit.title), Modifier.weight(1f))
+                    Text(t("{0} of {1} heard", data.heardIn(unit.number), lessons.size), style = MaterialTheme.typography.labelMedium, color = IfColors.Muted)
                 }
             }
             items(lessons, key = { it.id }) { lesson ->
@@ -122,7 +127,7 @@ private fun LessonRow(lesson: SeerahLesson, progress: LessonProgress, isNext: Bo
         Text("${lesson.order}", Modifier.width(30.dp), style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
         Column(Modifier.weight(1f)) {
             Text(lesson.title, style = MaterialTheme.typography.titleSmall)
-            Text(if (isNext) "Next story · about ${lesson.readMinutes} min" else "About ${lesson.readMinutes} min", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(if (isNext) t("Next story · about {0} min", lesson.readMinutes) else t("About {0} min", lesson.readMinutes), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             SeerahStep.entries.forEach { step ->
@@ -130,7 +135,7 @@ private fun LessonRow(lesson: SeerahLesson, progress: LessonProgress, isNext: Bo
                 Box(
                     Modifier.size(12.dp).clip(CircleShape)
                         .background(if (done) IfColors.Emerald else IfColors.Chip)
-                        .semantics { contentDescription = "${step.label}: ${if (done) "done" else "not yet"}" },
+                        .semantics { contentDescription = if (done) t("{0}: done", step.label) else t("{0}: not yet", step.label) },
                 )
             }
         }
@@ -168,10 +173,10 @@ fun SeerahLessonScreen(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.GoldSoft).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("📖")
+                    Symbol("📖")
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Read aloud together · about ${lesson.readMinutes} minute${if (lesson.readMinutes == 1) "" else "s"}",
+                        plural(lesson.readMinutes, "Read aloud together · about {0} minute", "Read aloud together · about {0} minutes"),
                         style = MaterialTheme.typography.titleSmall,
                         color = IfColors.Emerald,
                     )
@@ -182,12 +187,12 @@ fun SeerahLessonScreen(
                     Spacer(Modifier.height(12.dp))
                 }
                 Text(
-                    "Source: ${lesson.source}" + if (lesson.reviewed) "" else " · to be reviewed by a teacher",
+                    if (lesson.reviewed) t("Source: {0}", lesson.source) else t("Source: {0} · to be reviewed by a teacher", lesson.source),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                 )
                 Spacer(Modifier.height(12.dp))
-                SectionTitle("Talk about it")
+                SectionTitle(t("Talk about it"))
                 lesson.questions.forEachIndexed { i, question ->
                     Row(Modifier.padding(vertical = 4.dp)) {
                         Box(Modifier.size(24.dp).clip(CircleShape).background(IfColors.Mint), contentAlignment = Alignment.Center) {
@@ -198,7 +203,7 @@ fun SeerahLessonScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                SectionTitle("Family activity")
+                SectionTitle(t("Family activity"))
                 IfCard {
                     Column {
                         Text(lesson.activity.label, style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
@@ -224,17 +229,17 @@ fun SeerahLessonScreen(
         AlertDialog(
             onDismissRequest = { undo = null },
             containerColor = IfColors.Cream,
-            title = { Text("Undo ${step.label.lowercase()}?", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("For a step ticked by mistake. Its stars will be taken back.") },
+            title = { Text(t("Undo {0}?", step.label.lowercase()), style = MaterialTheme.typography.titleLarge) },
+            text = { Text(t("For a step ticked by mistake. Its stars will be taken back.")) },
             confirmButton = {
-                TextButton(onClick = { askingPin = true }) { Text("Undo with PIN", color = IfColors.Emerald) }
+                TextButton(onClick = { askingPin = true }) { Text(t("Undo with PIN"), color = IfColors.Emerald) }
             },
-            dismissButton = { TextButton(onClick = { undo = null }) { Text("Keep it", color = IfColors.Muted) } },
+            dismissButton = { TextButton(onClick = { undo = null }) { Text(t("Keep it"), color = IfColors.Muted) } },
         )
     }
     if (askingPin) {
         PinDialog(
-            action = "undo a step on this story",
+            action = t("undo a step on this story"),
             verify = verifyPin,
             onUnlocked = {
                 askingPin = false
@@ -255,12 +260,12 @@ private fun LessonHeader(data: SeerahJourney, lesson: SeerahLesson, onBack: () -
             .statusBarsPadding().padding(bottom = 16.dp),
     ) {
         Box(
-            Modifier.padding(8.dp).size(44.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = "Back" },
+            Modifier.padding(8.dp).size(44.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = t("Back") },
             contentAlignment = Alignment.Center,
-        ) { Text("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Card) }
+        ) { Symbol("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Card) }
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text(
-                "Unit ${unit.number} · ${unit.title} · Lesson ${lesson.order} of ${data.library.lessons.size}".uppercase(),
+                t("Unit {0} · {1} · Lesson {2} of {3}", unit.number, unit.title, lesson.order, data.library.lessons.size).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = IfColors.Gold,
             )
@@ -275,7 +280,7 @@ private fun LessonHeader(data: SeerahJourney, lesson: SeerahLesson, onBack: () -
 /** A quiet night: stars, a crescent and mountains. The unit number varies the scene a little. */
 @Composable
 fun NightScene(seed: Int, modifier: Modifier = Modifier) {
-    Canvas(modifier.semantics { contentDescription = "A night sky over mountains" }) {
+    Canvas(modifier.semantics { contentDescription = t("A night sky over mountains") }) {
         val w = size.width
         val h = size.height
         drawRect(Brush.verticalGradient(listOf(Color(0xFF041A15), IfColors.EmeraldSoft)))
@@ -323,8 +328,8 @@ private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (Se
         SeerahStep.entries.forEach { step ->
             val done = progress.isDone(step)
             val label = when (step) {
-                SeerahStep.HEARD -> "Heard"
-                SeerahStep.ANSWERED -> "Answered"
+                SeerahStep.HEARD -> t("Heard")
+                SeerahStep.ANSWERED -> t("Answered")
                 SeerahStep.ACTIVITY -> activityLabel
             }
             val stars = SeerahRules.starsFor(step, rules)
@@ -334,12 +339,12 @@ private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (Se
                     .background(if (done) IfColors.Emerald else IfColors.Card)
                     .border(1.5.dp, if (done) IfColors.Emerald else if (step == next) IfColors.Gold else IfColors.Line, shape)
                     .clickable { onStep(step) }
-                    .semantics { contentDescription = if (done) "$label: done" else if (stars > 0) "$label, earns $stars stars" else label }
+                    .semantics { contentDescription = if (done) t("{0}: done", label) else if (stars > 0) t("{0}, earns {1} stars", label, stars) else label }
                     .padding(vertical = 12.dp, horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (done) "✓ $label" else if (stars > 0) "$label +$stars" else label,
+                    if (done) "✓ $label" else if (stars > 0) "$label " + ltr("+$stars") else label,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (done) IfColors.Card else IfColors.Emerald,
                     textAlign = TextAlign.Center,
@@ -359,11 +364,11 @@ private fun StoryCelebration(result: LogResult, onDone: () -> Unit) {
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
-                    result.starsAwarded > 0 -> Text("+${result.starsAwarded} ★", style = MaterialTheme.typography.displaySmall, color = IfColors.Gold)
-                    result.cappedBy > 0 -> Text("All of today's stars are collected!", textAlign = TextAlign.Center)
+                    result.starsAwarded > 0 -> Text(starsLabel(result.starsAwarded), style = MaterialTheme.typography.displaySmall, color = IfColors.Gold)
+                    result.cappedBy > 0 -> Text(t("All of today's stars are collected!"), textAlign = TextAlign.Center)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDone) { Text("Alhamdulillah", color = IfColors.Emerald) } },
+        confirmButton = { TextButton(onClick = onDone) { Text(t("Alhamdulillah"), color = IfColors.Emerald) } },
     )
 }

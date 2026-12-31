@@ -11,28 +11,35 @@ import com.istiqamah.family.domain.SeerahLibrary
 import com.istiqamah.family.domain.SeerahRules
 import com.istiqamah.family.domain.SeerahStep
 import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.resources.Res
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
-/** Loads the bundled lessons once. A teacher's reviewed file can replace en.json without code changes. */
-class SeerahContent(private val load: suspend () -> String = { Res.readBytes(PATH).decodeToString() }) {
+/** Loads the bundled lessons once per language. A teacher\'s reviewed file can replace en.json or ur.json without code changes. */
+class SeerahContent(private val load: suspend (Language) -> String = { Res.readBytes(path(it)).decodeToString() }) {
     private val mutex = Mutex()
-    private var cached: SeerahLibrary? = null
+    private val cached = mutableMapOf<Language, SeerahLibrary>()
 
-    suspend fun library(): SeerahLibrary = mutex.withLock {
-        cached ?: SeerahLibrary.parse(load()).also { cached = it }
+    /** Changing the language only changes the words: ids, order and Arabic are the same in every file. */
+    suspend fun library(language: Language = AppLanguage.current): SeerahLibrary = mutex.withLock {
+        cached.getOrPut(language) { SeerahLibrary.parse(load(language)) }
     }
 
+    /** The library in the app's language, again each time that changes. */
+    val libraryFlow: Flow<SeerahLibrary> = AppLanguage.changes.map { library(it) }
+
     companion object {
-        const val PATH = "files/seerah/en.json"
+        fun path(language: Language) = "files/seerah/${language.code}.json"
     }
 }
 
@@ -55,7 +62,7 @@ class SeerahRepository(
 
     suspend fun library(): SeerahLibrary = content.library()
 
-    private val libraryFlow: Flow<SeerahLibrary> = flow { emit(content.library()) }
+    private val libraryFlow: Flow<SeerahLibrary> = content.libraryFlow
 
     /** Everything the library, lesson and kid screens need for one child. */
     fun journey(childId: Long, date: LocalDate): Flow<SeerahJourney?> =
@@ -71,8 +78,8 @@ class SeerahRepository(
             kids.associate { child ->
                 val next = SeerahRules.nextLesson(library, byChild[child.id].orEmpty().map { it.toRule() })
                 child.id to (
-                    next?.let { "Seerah: ${library.unit(it.unit).title}, lesson ${it.order}" }
-                        ?: "Seerah: all ${library.lessons.size} lessons heard"
+                    next?.let { t("Seerah: {0}, lesson {1}", library.unit(it.unit).title, it.order) }
+                        ?: t("Seerah: all {0} lessons heard", library.lessons.size)
                     )
             }
         }
@@ -142,9 +149,9 @@ data class SeerahJourney(
     val kidStory: KidTask?
         get() {
             val heardToday = progress.filter { it.heardOn == date }.maxByOrNull { it.lessonId }
-            if (heardToday != null) return KidTask("Story: ${library.lesson(heardToday.lessonId).title}", "Heard tonight, MashaAllah", doneToday = true)
+            if (heardToday != null) return KidTask(t("Story: {0}", library.lesson(heardToday.lessonId).title), t("Heard tonight, MashaAllah"), doneToday = true)
             val next = nextLesson ?: return null
-            return KidTask("Story: ${next.title}", "Listen tonight with Baba or Mama", doneToday = false)
+            return KidTask(t("Story: {0}", next.title), t("Listen tonight with Baba or Mama"), doneToday = false)
         }
 
     /** The lesson kid mode opens: the one heard today, else the next. */

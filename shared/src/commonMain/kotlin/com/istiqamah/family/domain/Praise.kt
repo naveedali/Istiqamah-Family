@@ -1,47 +1,52 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.msg
+import com.istiqamah.family.i18n.t
+
 /** Praise comes before the star count on every log. */
 object Praise {
     private val lines = listOf(
-        "MashaAllah, well done!",
-        "Allah loves it when you try.",
-        "Beautiful! Keep it up.",
-        "You made your prayer count today.",
-        "SubhanAllah, what a lovely effort.",
-        "Your lantern is getting brighter!",
+        msg("MashaAllah, well done!"),
+        msg("Allah loves it when you try."),
+        msg("Beautiful! Keep it up."),
+        msg("You made your prayer count today."),
+        msg("SubhanAllah, what a lovely effort."),
+        msg("Your lantern is getting brighter!"),
     )
 
-    val intention = "I pray for Allah, and Allah loves it when I try."
+    val intention: String get() = t("I pray for Allah, and Allah loves it when I try.")
 
     private val quranLines = listOf(
-        "MashaAllah, the Quran is in your heart!",
-        "Every letter you read brings reward.",
-        "Beautiful recitation, keep going!",
-        "SubhanAllah, you're learning Allah's words.",
-        "Well done! Your effort is loved by Allah.",
+        msg("MashaAllah, the Quran is in your heart!"),
+        msg("Every letter you read brings reward."),
+        msg("Beautiful recitation, keep going!"),
+        msg("SubhanAllah, you're learning Allah's words."),
+        msg("Well done! Your effort is loved by Allah."),
     )
 
     /** Deterministic so the same log shows the same line on every recomposition. */
-    fun lineFor(seed: Int): String = lines[(seed % lines.size + lines.size) % lines.size]
+    fun lineFor(seed: Int): String = pick(lines, seed)
 
     private val storyLines = listOf(
-        "MashaAllah, you listened so well!",
-        "What a lovely story to learn together.",
-        "The Prophet ﷺ would love how you learn about him.",
-        "Beautiful thinking, well done!",
-        "You're following the best example.",
+        msg("MashaAllah, you listened so well!"),
+        msg("What a lovely story to learn together."),
+        msg("The Prophet ﷺ would love how you learn about him."),
+        msg("Beautiful thinking, well done!"),
+        msg("You're following the best example."),
     )
 
     private val deedLines = listOf(
-        "MashaAllah, what a kind thing to do!",
-        "Small good deeds are big with Allah.",
-        "Beautiful! You made someone's day better.",
-        "Allah sees every good thing you do.",
+        msg("MashaAllah, what a kind thing to do!"),
+        msg("Small good deeds are big with Allah."),
+        msg("Beautiful! You made someone's day better."),
+        msg("Allah sees every good thing you do."),
     )
 
-    fun deedLineFor(seed: Int): String = deedLines[(seed % deedLines.size + deedLines.size) % deedLines.size]
+    fun deedLineFor(seed: Int): String = pick(deedLines, seed)
 
-    fun storyLineFor(seed: Int): String = storyLines[(seed % storyLines.size + storyLines.size) % storyLines.size]
+    fun storyLineFor(seed: Int): String = pick(storyLines, seed)
 
-    fun quranLineFor(seed: Int): String = quranLines[(seed % quranLines.size + quranLines.size) % quranLines.size]
+    fun quranLineFor(seed: Int): String = pick(quranLines, seed)
+
+    private fun pick(lines: List<String>, seed: Int): String = t(lines[seed.mod(lines.size)])
 }

@@ -7,6 +7,7 @@ import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.RangeProposal
+import com.istiqamah.family.i18n.t
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,40 +41,40 @@ class QuranViewModel(
 
     fun setMode(mode: QuranMode) = run { repository.setMode(childId, mode) }
 
-    fun practiseHifz() = run { say(repository.logHifzPractice(childId).starsAwarded, "practice") }
+    fun practiseHifz() = run { say(repository.logHifzPractice(childId).starsAwarded, t("practice")) }
 
-    fun practiseQaida() = run { say(repository.logQaidaPractice(childId).starsAwarded, "Qaida practice") }
+    fun practiseQaida() = run { say(repository.logQaidaPractice(childId).starsAwarded, t("Qaida practice")) }
 
     fun completeLesson() = run {
         repository.completeQaidaLesson(childId)
-        _message.value = "Moved on to the next lesson, MashaAllah"
+        _message.value = t("Moved on to the next lesson, MashaAllah")
     }
 
     fun savePages(pages: Int) = run {
         val result = repository.saveReadingPages(childId, pages)
-        if (pages == 0) _message.value = "Saved: no pages today" else say(result.starsAwarded, "reading")
+        if (pages == 0) _message.value = t("Saved: no pages today") else say(result.starsAwarded, t("reading"))
     }
 
     fun setGoal(pages: Int) = run { repository.setDailyGoal(childId, pages) }
 
     fun saveNote(note: String) = run {
         repository.saveTeacherNote(childId, note)
-        _message.value = "Teacher's note saved"
+        _message.value = t("Teacher's note saved")
     }
 
     fun startRange(proposal: RangeProposal) = run {
         repository.startRange(childId, proposal.surah, proposal.ayahFrom, proposal.ayahTo)
-        _message.value = "Started learning, bismillah"
+        _message.value = t("Started learning, bismillah")
     }
 
     fun markMemorised(rangeId: Long) = run {
         val stars = repository.markMemorised(rangeId)
-        _message.value = if (stars > 0) "Memorised, MashaAllah! +$stars ★" else "Memorised, MashaAllah! (today's stars are all collected)"
+        _message.value = if (stars > 0) t("Memorised, MashaAllah! +{0} ★", stars) else t("Memorised, MashaAllah! (today's stars are all collected)")
     }
 
     fun markRevised(rangeId: Long) = run {
         val stars = repository.markRevised(rangeId)
-        _message.value = if (stars > 0) "Revision done +$stars ★" else "Revision done"
+        _message.value = if (stars > 0) t("Revision done +{0} ★", stars) else t("Revision done")
     }
 
     fun move(index: Int, by: Int) = run { repository.movePath(childId, index, by) }
@@ -81,7 +82,7 @@ class QuranViewModel(
     fun resetPath() = run { repository.resetPath(childId) }
 
     private fun say(stars: Int, what: String) {
-        _message.value = if (stars > 0) "+$stars ★ for $what" else "Saved. Today's $what stars are already in"
+        _message.value = if (stars > 0) t("+{0} ★ for {1}", stars, what) else t("Saved. Today's {0} stars are already in", what)
     }
 
     /** Rule violations (an overlapping range, say) are shown, not thrown. */
@@ -90,7 +91,7 @@ class QuranViewModel(
             try {
                 block()
             } catch (e: IllegalArgumentException) {
-                _message.value = e.message ?: "That didn't work"
+                _message.value = e.message ?: t("That didn't work")
             }
         }
     }

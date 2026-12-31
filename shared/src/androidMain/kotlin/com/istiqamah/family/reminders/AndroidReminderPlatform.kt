@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import com.istiqamah.family.data.ReminderPlatform
 import com.istiqamah.family.domain.Reminder
+import com.istiqamah.family.i18n.t
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -91,13 +92,12 @@ class AndroidReminderPlatform(private val context: Context) : ReminderPlatform {
 
         fun ensureChannel(context: Context) {
             val manager = context.getSystemService(NotificationManager::class.java)
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "Prayer reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                        description = "A gentle reminder at each prayer time to check in with your children"
-                    },
-                )
-            }
+            // Creating it again only renames it, so its name follows the app's language.
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, t("Prayer reminders"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = t("A gentle reminder at each prayer time to check in with your children")
+                },
+            )
         }
     }
 }

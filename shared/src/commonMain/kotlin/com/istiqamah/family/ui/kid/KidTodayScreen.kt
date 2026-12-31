@@ -40,8 +40,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.ChildToday
 import com.istiqamah.family.data.KidTask
 import com.istiqamah.family.data.LogResult
@@ -49,12 +47,17 @@ import com.istiqamah.family.domain.Praise
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Track
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.Lantern
-import com.istiqamah.family.ui.garden.BadgeCelebration
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.ui.components.Symbol
+import com.istiqamah.family.ui.components.starsLabel
+import com.istiqamah.family.ui.deeds.KidDeeds
 import com.istiqamah.family.ui.format.daysShort
+import com.istiqamah.family.ui.garden.BadgeCelebration
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.theme.IfColors
-import com.istiqamah.family.ui.deeds.KidDeeds
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -93,8 +96,8 @@ fun KidTodayScreen(
                 if (data.firstStarOfDay) IntentionCard()
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("My prayers", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    Text("${data.prayersDone} of ${data.child.targetPrayers.size} done", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    Text(t("My prayers"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(t("{0} of {1} done", data.prayersDone, data.child.targetPrayers.size), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -109,7 +112,7 @@ fun KidTodayScreen(
                 }
                 if (Track.SALAH in data.child.tracks) {
                     Spacer(Modifier.height(10.dp))
-                    LinkRow("🕌", "Learn to pray", "Wudu, adhan and prayer, step by step", onOpenSalahLearning)
+                    LinkRow("🕌", t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
                 }
                 val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
                 val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
@@ -118,7 +121,7 @@ fun KidTodayScreen(
                 val habits = deeds?.takeIf { it.enabled }
                 if (task != null || storyTask != null || habits != null) {
                     Spacer(Modifier.height(20.dp))
-                    Text("Today's learning", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Today's learning"), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
                     task?.let { LearningRow(it, icon = "📖", stars = rules.quranSession, onClick = viewModel::logLearning) }
                     if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
@@ -128,12 +131,12 @@ fun KidTodayScreen(
                     }
                     if (habits != null) {
                         if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
-                        LinkRow("🤲", "My duas", "Read and learn everyday duas", onOpenDuas)
+                        LinkRow("🤲", t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
                     }
                 }
                 if (habits != null && habits.active.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
-                    Text("Good deeds", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Good deeds"), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
                     KidDeeds(habits, onToggle = viewModel::toggleDeed)
                 }
@@ -142,7 +145,7 @@ fun KidTodayScreen(
                 if (data.fullLanternWeek) {
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        "🏅 Full Lantern Week! MashaAllah!",
+                        t("🏅 Full Lantern Week! MashaAllah!"),
                         style = MaterialTheme.typography.titleMedium,
                         color = IfColors.Emerald,
                     )
@@ -157,15 +160,15 @@ fun KidTodayScreen(
         AlertDialog(
             onDismissRequest = { choosingFor = null },
             containerColor = IfColors.Cream,
-            title = { Text("${prayer.displayName} prayer", style = MaterialTheme.typography.titleLarge) },
+            title = { Text(t("{0} prayer", prayer.displayName), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KidChoice("I prayed 🤲") { viewModel.log(prayer, SalahStatus.PRAYED); choosingFor = null }
-                    KidChoice("With my family or at the masjid 🕌") { viewModel.log(prayer, SalahStatus.PRAYED_WITH_FAMILY); choosingFor = null }
-                    KidChoice("A little late ⏰") { viewModel.log(prayer, SalahStatus.PRAYED_LATE); choosingFor = null }
+                    KidChoice(t("I prayed 🤲")) { viewModel.log(prayer, SalahStatus.PRAYED); choosingFor = null }
+                    KidChoice(t("With my family or at the masjid 🕌")) { viewModel.log(prayer, SalahStatus.PRAYED_WITH_FAMILY); choosingFor = null }
+                    KidChoice(t("A little late ⏰")) { viewModel.log(prayer, SalahStatus.PRAYED_LATE); choosingFor = null }
                 }
             },
-            confirmButton = { TextButton(onClick = { choosingFor = null }) { Text("Not yet", color = IfColors.Emerald) } },
+            confirmButton = { TextButton(onClick = { choosingFor = null }) { Text(t("Not yet"), color = IfColors.Emerald) } },
         )
     }
 
@@ -173,7 +176,7 @@ fun KidTodayScreen(
 
     if (askingPin) {
         PinDialog(
-            action = "leave kid mode",
+            action = t("leave kid mode"),
             alwaysAsk = true,
             verify = verifyPin,
             onUnlocked = {
@@ -192,13 +195,13 @@ private fun GardenEntry(onClick: () -> Unit) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Mint).clickable(onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("🌱", style = MaterialTheme.typography.headlineSmall)
+        Symbol("🌱", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("My garden", style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
-            Text("See your plants and badges", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(t("My garden"), style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
+            Text(t("See your plants and badges"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
-        Text("›", style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald)
+        Symbol("›", style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald)
     }
 }
 
@@ -217,17 +220,17 @@ private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Little Lanterns", color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
-                Text("Hi ${data.child.name}!", color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+                Text(t("Little Lanterns"), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
+                Text(t("Hi {0}!", data.child.name), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
             }
             Box(
                 Modifier.size(40.dp).clip(CircleShape).border(1.dp, IfColors.Card.copy(alpha = 0.4f), CircleShape)
-                    .clickable(onClick = onLock).semantics { contentDescription = "Parent lock" },
+                    .clickable(onClick = onLock).semantics { contentDescription = t("Parent lock") },
                 contentAlignment = Alignment.Center,
-            ) { Text("🔒") }
+            ) { Symbol("🔒") }
         }
         Spacer(Modifier.height(16.dp))
-        Text("My lanterns this week", color = IfColors.Card.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
+        Text(t("My lanterns this week"), color = IfColors.Card.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             data.lanterns.forEachIndexed { i, day ->
@@ -252,7 +255,7 @@ private fun IntentionCard() {
             .border(1.dp, IfColors.Gold, RoundedCornerShape(18.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("🤍")
+        Symbol("🤍")
         Spacer(Modifier.width(10.dp))
         Text(Praise.intention, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
     }
@@ -310,7 +313,7 @@ private fun LearningRow(task: KidTask, icon: String, stars: Int, alwaysOpen: Boo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
-            Text(icon)
+            Symbol(icon)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -333,14 +336,14 @@ private fun LinkRow(icon: String, title: String, subtitle: String, onClick: () -
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
-            Text(icon)
+            Symbol(icon)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
-        Text("›", style = MaterialTheme.typography.titleLarge, color = IfColors.Emerald)
+        Symbol("›", style = MaterialTheme.typography.titleLarge, color = IfColors.Emerald)
     }
 }
 
@@ -352,18 +355,19 @@ private fun StarsBar(data: ChildToday, onShop: () -> Unit) {
             .background(IfColors.Emerald).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("★", color = IfColors.Gold, style = MaterialTheme.typography.headlineMedium)
+        Symbol("★", color = IfColors.Gold, style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("${data.earnedToday} stars today", color = IfColors.Card, style = MaterialTheme.typography.titleLarge)
+            Text(t("{0} stars today", data.earnedToday), color = IfColors.Card, style = MaterialTheme.typography.titleLarge)
             Text(
-                "${data.balance} saved · " + if (left == 0) "today's lantern is lit!" else "$left more prayer${if (left == 1) "" else "s"} light today's lantern",
+                if (left == 0) t("{0} saved · today's lantern is lit!", data.balance)
+                else plural(left, "{1} saved · {0} more prayer lights today's lantern", "{1} saved · {0} more prayers light today's lantern", data.balance),
                 color = IfColors.Card.copy(alpha = 0.75f),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
         Text(
-            "Shop",
+            t("Shop"),
             Modifier.clip(RoundedCornerShape(50)).background(IfColors.Gold).clickable(onClick = onShop).padding(horizontal = 16.dp, vertical = 10.dp),
             color = IfColors.Emerald,
             style = MaterialTheme.typography.titleSmall,
@@ -388,17 +392,17 @@ private fun Celebration(result: LogResult, name: String, onDone: () -> Unit) {
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
-                    result.waitingForApproval -> Text("Sent to Baba or Mama to check, $name.", textAlign = TextAlign.Center)
-                    result.starsAwarded > 0 -> Text("+${result.starsAwarded} ★", style = MaterialTheme.typography.displaySmall, color = IfColors.Gold)
-                    result.cappedBy > 0 -> Text("You've collected all your stars for today!", textAlign = TextAlign.Center)
+                    result.waitingForApproval -> Text(t("Sent to Baba or Mama to check, {0}.", name), textAlign = TextAlign.Center)
+                    result.starsAwarded > 0 -> Text(starsLabel(result.starsAwarded), style = MaterialTheme.typography.displaySmall, color = IfColors.Gold)
+                    result.cappedBy > 0 -> Text(t("You've collected all your stars for today!"), textAlign = TextAlign.Center)
                 }
                 if (result.lanternLit) {
                     Spacer(Modifier.height(12.dp))
                     Lantern(lit = true, modifier = Modifier.size(width = 36.dp, height = 52.dp))
-                    Text("Today's lantern is lit!", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Today's lantern is lit!"), style = MaterialTheme.typography.titleMedium)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDone) { Text("Alhamdulillah", color = IfColors.Emerald) } },
+        confirmButton = { TextButton(onClick = onDone) { Text(t("Alhamdulillah"), color = IfColors.Emerald) } },
     )
 }

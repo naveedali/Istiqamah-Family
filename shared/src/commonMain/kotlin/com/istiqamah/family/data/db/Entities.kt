@@ -7,9 +7,9 @@ import androidx.room.PrimaryKey
 import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.DuaStage
-import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.HifzRange
 import com.istiqamah.family.domain.LessonProgress
+import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.QuranRules
@@ -35,6 +35,7 @@ data class FamilyEntity(
     val longitude: Double,
     val timeZoneId: String,
     val calculationMethod: String,
+    /** Not read by the app: the language is per phone, in [com.istiqamah.family.i18n.LanguageRepository]. */
     val language: String = "en",
     val starCap: Int,
 ) {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,19 +24,24 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.ltr
 import com.istiqamah.family.ui.theme.IfColors
 
 /** The parent's star values, for every "+2 ★" label. */
 val LocalStarRules = staticCompositionLocalOf { StarRules() }
 
 /** "+2 ★", or nothing when the parent set it to zero. */
-fun starsLabel(stars: Int): String = if (stars > 0) "+$stars ★" else ""
+fun starsLabel(stars: Int): String = if (stars > 0) ltr("+$stars ★") else ""
 
 /** White rounded card used across the parent screens. */
 @Composable
@@ -49,6 +55,26 @@ fun IfCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
+/**
+ * An emoji or a sign such as ★ or ›, standing on its own. Drawn in the phone's own font when the
+ * app is in Nastaliq, whose tall lines would push it off centre and cut it off in a small circle.
+ */
+@Composable
+fun Symbol(
+    symbol: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    style: TextStyle = LocalTextStyle.current,
+) {
+    val own = if (AppLanguage.current.nastaliq) {
+        style.copy(fontFamily = FontFamily.Default, lineHeight = TextUnit.Unspecified, lineHeightStyle = null)
+    } else {
+        style
+    }
+    Text(symbol, modifier, color = color, fontSize = fontSize, style = own)
+}
+
 /** Child's initial on their colour; children's photos are never used. */
 @Composable
 fun ChildAvatar(child: ChildEntity, size: Dp = 44.dp) {
@@ -56,7 +82,7 @@ fun ChildAvatar(child: ChildEntity, size: Dp = 44.dp) {
         Modifier.size(size).clip(CircleShape).background(Color(child.colour)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(child.avatar.emoji, fontSize = (size.value * 0.45f).sp)
+        Symbol(child.avatar.emoji, fontSize = (size.value * 0.45f).sp)
     }
 }
 
@@ -98,7 +124,9 @@ fun Lantern(lit: Boolean, modifier: Modifier = Modifier.size(width = 22.dp, heig
 @Composable
 fun Pill(text: String, background: Color, foreground: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier.clip(RoundedCornerShape(50)).background(background)
+            .padding(horizontal = 10.dp)
+            .padding(top = if (AppLanguage.current.nastaliq) 11.dp else 4.dp, bottom = if (AppLanguage.current.nastaliq) 6.dp else 4.dp),
     ) {
         Text(text, color = foreground, style = MaterialTheme.typography.labelMedium)
     }

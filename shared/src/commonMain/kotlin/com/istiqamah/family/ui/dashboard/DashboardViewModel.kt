@@ -8,13 +8,19 @@ import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SalahLearningRepository
 import com.istiqamah.family.data.SeerahRepository
+import com.istiqamah.family.data.pendingSummary
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
+import com.istiqamah.family.domain.ReportReminder
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.i18n.AppLanguage
 import com.istiqamah.family.prayer.NextPrayer
 import com.istiqamah.family.prayer.PrayerTimesCalculator
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,14 +32,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.istiqamah.family.data.RewardsRepository
-import com.istiqamah.family.data.pendingSummary
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import com.istiqamah.family.domain.ReportReminder
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 data class DashboardState(
     val date: LocalDate? = null,
@@ -85,7 +86,7 @@ class DashboardViewModel(
     )
 
     private val learningLines: Flow<LearningLines> = combine(
-        today.flatMapLatest { quran.summaries(it) },
+        combine(today, AppLanguage.changes) { date, _ -> date }.flatMapLatest { quran.summaries(it) },
         seerah.summaries(),
         today.flatMapLatest { deeds.summaries(it) },
         duas.memorisedCounts(),

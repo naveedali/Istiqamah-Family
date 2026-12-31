@@ -1,5 +1,6 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.t
 import kotlinx.datetime.LocalDate
 
 /**
@@ -49,17 +50,17 @@ object Badges {
         val all = Prayer.entries.toSet()
         val day = input.counted.filterValues { it.containsAll(all) }.keys.minOrNull()
         val best = input.counted.values.maxOfOrNull { it.size } ?: 0
-        return Badge("full_day", "☀️", "All five prayers in one day", day, "Best day so far: $best of 5 prayers")
+        return Badge("full_day", "☀️", t("All five prayers in one day"), day, t("Best day so far: {0} of 5 prayers", best))
     }
 
     fun firstSurah(input: BadgeInput) = Badge(
-        "first_surah", "🌸", "First surah memorised", input.surahsDone.values.minOrNull(),
-        "Memorise your first surah to grow your first flower",
+        "first_surah", "🌸", t("First surah memorised"), input.surahsDone.values.minOrNull(),
+        t("Memorise your first surah to grow your first flower"),
     )
 
     fun firstStory(input: BadgeInput) = Badge(
-        "first_story", "🌙", "First Seerah story heard", input.firstStoryHeard,
-        "Listen to your first story of the Prophet ﷺ",
+        "first_story", "🌙", t("First Seerah story heard"), input.firstStoryHeard,
+        t("Listen to your first story of the Prophet ﷺ"),
     )
 
     /**
@@ -73,15 +74,15 @@ object Badges {
         val full = weeks.filterValues { Lanterns.isFullLanternWeek(it.size) }
         val first = full.values.firstOrNull()?.get(Lanterns.FULL_WEEK_DAYS - 1)
         val best = weeks.values.maxOfOrNull { it.size } ?: 0
-        return Badge("lantern_week", "🏅", "Full Lantern Week", first, "Best week so far: $best of ${Lanterns.FULL_WEEK_DAYS} lanterns", times = full.size)
+        return Badge("lantern_week", "🏅", t("Full Lantern Week"), first, t("Best week so far: {0} of {1} lanterns", best, Lanterns.FULL_WEEK_DAYS), times = full.size)
     }
 
     /** A total, not a streak: a missed or unlogged Fajr never takes a day away. */
     fun fajrDays(input: BadgeInput): Badge {
         val days = input.counted.filterValues { Prayer.FAJR in it }.keys.sorted()
         return Badge(
-            "fajr_40", "🌅", "40 days of Fajr", days.getOrNull(FAJR_DAYS - 1),
-            "Fajr: ${minOf(days.size, FAJR_DAYS)} of $FAJR_DAYS days",
+            "fajr_40", "🌅", t("40 days of Fajr"), days.getOrNull(FAJR_DAYS - 1),
+            t("Fajr: {0} of {1} days", minOf(days.size, FAJR_DAYS), FAJR_DAYS),
         )
     }
 
@@ -89,16 +90,16 @@ object Badges {
         val done = JUZ_AMMA.mapNotNull { input.surahsDone[it] }
         val total = JUZ_AMMA.count()
         return Badge(
-            "juz_amma", "📖", "Juz Amma complete", if (done.size == total) done.max() else null,
-            "${done.size} of $total surahs of Juz Amma",
+            "juz_amma", "📖", t("Juz Amma complete"), if (done.size == total) done.max() else null,
+            t("{0} of {1} surahs of Juz Amma", done.size, total),
         )
     }
 
     fun seerahUnit(input: BadgeInput, unit: SeerahUnit): Badge {
         val (heard, size) = input.unitProgress[unit.number] ?: (0 to 0)
         return Badge(
-            "unit_${unit.number}", "🌳", "Seerah unit ${unit.number}: ${unit.title}", input.unitsDone[unit.number],
-            "$heard of $size stories heard",
+            "unit_${unit.number}", "🌳", t("Seerah unit {0}: {1}", unit.number, unit.title), input.unitsDone[unit.number],
+            t("{0} of {1} stories heard", heard, size),
         )
     }
 
@@ -109,6 +110,6 @@ object Badges {
 
     /** Praise first, then the badge. */
     fun celebration(name: String, badge: Badge): String =
-        if (badge.id == "lantern_week" && badge.times > 1) "MashaAllah, $name! Another Full Lantern Week. That's ${badge.times}!"
-        else "MashaAllah, $name! You earned a new badge."
+        if (badge.id == "lantern_week" && badge.times > 1) t("MashaAllah, {0}! Another Full Lantern Week. That's {1}!", name, badge.times)
+        else t("MashaAllah, {0}! You earned a new badge.", name)
 }

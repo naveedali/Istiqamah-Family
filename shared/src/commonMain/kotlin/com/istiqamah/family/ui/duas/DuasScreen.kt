@@ -38,12 +38,14 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.DuaJourney
 import com.istiqamah.family.domain.Dua
 import com.istiqamah.family.domain.DuaStage
+import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Pill
+import com.istiqamah.family.ui.components.Symbol
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
@@ -68,7 +70,7 @@ fun DuasScreen(
     if (!kidMode) {
         pending?.let { (id, stage) ->
             PinDialog(
-                action = "update ${data.childName}'s duas",
+                action = t("update {0}'s duas", data.childName),
                 verify = verifyPin,
                 onUnlocked = {
                     pending = null
@@ -90,10 +92,10 @@ internal fun DuasContent(
 ) {
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     LazyColumn(Modifier.fillMaxSize().background(IfColors.Cream), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { TopBar(title = if (kidMode) "Little Lanterns" else data.childName, subtitle = if (kidMode) "My duas" else "Duas", onBack = onBack) }
+        item { TopBar(title = if (kidMode) t("Little Lanterns") else data.childName, subtitle = if (kidMode) t("My duas") else t("Duas"), onBack = onBack) }
         item {
             Text(
-                "${data.memorised} of ${data.duas.size} memorised",
+                t("{0} of {1} memorised", data.memorised, data.duas.size),
                 Modifier.padding(horizontal = 20.dp),
                 style = MaterialTheme.typography.titleSmall,
                 color = IfColors.Emerald,
@@ -121,28 +123,28 @@ private fun DuaCard(dua: Dua, stage: DuaStage?, open: Boolean, kidMode: Boolean,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(dua.emoji, style = MaterialTheme.typography.titleLarge)
+            Symbol(dua.emoji, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(12.dp))
             Text(dua.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
             when (stage) {
-                DuaStage.MEMORISED -> Pill("Memorised ✓", IfColors.Mint, IfColors.Emerald)
-                DuaStage.LEARNING -> Pill("Learning", IfColors.GoldSoft, IfColors.Emerald)
+                DuaStage.MEMORISED -> Pill(t("Memorised ✓"), IfColors.Mint, IfColors.Emerald)
+                DuaStage.LEARNING -> Pill(t("Learning"), IfColors.GoldSoft, IfColors.Emerald)
                 null -> Unit
             }
         }
         if (open) {
             Text(dua.arabic, Modifier.fillMaxWidth(), style = ArabicStyle)
-            Text(dua.transliteration, style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
+            dua.transliteration?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald) }
             Text(dua.meaning, style = MaterialTheme.typography.bodyLarge, color = IfColors.Ink)
             if (!kidMode) {
-                Text("Source: ${dua.source}", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                Text(t("Source: {0}", dua.source), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 if (!dua.reviewed) {
-                    Text("Not yet checked by a teacher", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    Text(t("Not yet checked by a teacher"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StageChip("Not started", stage == null) { onStage(null) }
-                    StageChip("Learning", stage == DuaStage.LEARNING) { onStage(DuaStage.LEARNING) }
-                    StageChip("Memorised ${starsLabel(LocalStarRules.current.duaMemorised)}".trim(), stage == DuaStage.MEMORISED) { onStage(DuaStage.MEMORISED) }
+                    StageChip(t("Not started"), stage == null) { onStage(null) }
+                    StageChip(t("Learning"), stage == DuaStage.LEARNING) { onStage(DuaStage.LEARNING) }
+                    StageChip(t("Memorised {0}", starsLabel(LocalStarRules.current.duaMemorised)).trim(), stage == DuaStage.MEMORISED) { onStage(DuaStage.MEMORISED) }
                 }
             }
         }

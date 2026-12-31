@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.ReminderSettings
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
@@ -57,10 +58,10 @@ fun ReminderSettingsScreen(
     val change: (ReminderSettings) -> Unit = { pending = it }
 
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = "Settings", subtitle = "Prayer reminders", onBack = onBack)
+        TopBar(title = t("Settings"), subtitle = t("Prayer reminders"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                "A gentle reminder at each prayer time, naming the children to check in with.",
+                t("A gentle reminder at each prayer time, naming the children to check in with."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = IfColors.Muted,
             )
@@ -68,18 +69,18 @@ fun ReminderSettingsScreen(
             IfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        if (settings.enabled) next ?: "No reminders planned: no child has these prayers as a target." else "Reminders are off.",
+                        if (settings.enabled) next ?: t("No reminders planned: no child has these prayers as a target.") else t("Reminders are off."),
                         style = MaterialTheme.typography.titleSmall,
                         color = IfColors.Emerald,
                     )
                     if (settings.enabled && next != null) {
-                        Text("Example: “Asr is in. Check in with …”", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                        Text(t("Example: “Asr is in. Check in with …”"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                     }
                 }
             }
             IfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ToggleRow("Remind me at prayer times", settings.enabled, bold = true) { change(settings.copy(enabled = it)) }
+                    ToggleRow(t("Remind me at prayer times"), settings.enabled, bold = true) { change(settings.copy(enabled = it)) }
                     Column(Modifier.alpha(if (settings.enabled) 1f else 0.4f)) {
                         Prayer.entries.forEach { prayer ->
                             ToggleRow(prayer.displayName, prayer in settings.prayers, enabled = settings.enabled) { on ->
@@ -91,11 +92,11 @@ fun ReminderSettingsScreen(
             }
             IfCard {
                 Column(Modifier.alpha(if (settings.enabled) 1f else 0.4f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("When", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+                    Text(t("When"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ReminderSettings.DELAYS.forEach { minutes ->
                             DelayChip(
-                                label = if (minutes == 0) "At the adhan" else "$minutes min after",
+                                label = if (minutes == 0) t("At the adhan") else t("{0} min after", minutes),
                                 selected = settings.delayMinutes == minutes,
                                 enabled = settings.enabled,
                                 modifier = Modifier.weight(1f),
@@ -110,7 +111,7 @@ fun ReminderSettingsScreen(
 
     pending?.let { wanted ->
         PinDialog(
-            action = "change prayer reminders",
+            action = t("change prayer reminders"),
             verify = verifyPin,
             onUnlocked = {
                 viewModel.update(wanted)
@@ -125,17 +126,17 @@ fun ReminderSettingsScreen(
 private fun PermissionCard(permission: ReminderPermission) {
     when (permission.permitted) {
         null -> Unit
-        true -> Text("✓ Notifications are allowed on this phone", style = MaterialTheme.typography.bodySmall, color = IfColors.Emerald)
+        true -> Text(t("✓ Notifications are allowed on this phone"), style = MaterialTheme.typography.bodySmall, color = IfColors.Emerald)
         false -> Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(IfColors.GoldSoft).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Notifications are off", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
-                Text("Reminders can't show until this phone allows them.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                Text(t("Notifications are off"), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+                Text(t("Reminders can't show until this phone allows them."), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
             }
             Text(
-                "Turn on",
+                t("Turn on"),
                 Modifier.clip(RoundedCornerShape(50)).background(IfColors.Emerald).clickable(onClick = permission.ask)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 color = IfColors.Card,

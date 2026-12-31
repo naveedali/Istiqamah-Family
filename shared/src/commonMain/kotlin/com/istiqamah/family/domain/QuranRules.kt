@@ -1,5 +1,6 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.t
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -76,7 +77,7 @@ object QuranRules {
     fun isDue(nextReview: LocalDate?, today: LocalDate): Boolean = nextReview != null && nextReview <= today
 
     /** "1-day review", "7-day review", then "30-day review" for every later one. */
-    fun reviewLabel(step: Int): String = "${revisionInterval(step)}-day review"
+    fun reviewLabel(step: Int): String = t("{0}-day review", revisionInterval(step))
 
     /** "Day 4 of learning": the start day counts as day 1. */
     fun learningDay(startedOn: LocalDate, today: LocalDate): Int = (startedOn.daysUntil(today) + 1).coerceAtLeast(1)
@@ -110,7 +111,7 @@ object QuranRules {
     /** "An-Naba 1-15", or just "Al-Fil" when the range is the whole surah. */
     fun label(surah: Int, ayahFrom: Int, ayahTo: Int): String {
         val s = Surahs.get(surah)
-        return if (ayahFrom == 1 && ayahTo == s.ayahCount) s.name else "${s.name} $ayahFrom-$ayahTo"
+        return if (ayahFrom == 1 && ayahTo == s.ayahCount) s.name else t("{0} {1}-{2}", s.name, ayahFrom, ayahTo)
     }
 
     fun isValidRange(surah: Int, ayahFrom: Int, ayahTo: Int): Boolean =

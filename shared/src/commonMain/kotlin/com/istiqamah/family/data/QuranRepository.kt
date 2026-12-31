@@ -16,12 +16,14 @@ import com.istiqamah.family.domain.RangeStage
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Surahs
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 /**
  * The Quran tracker: Qaida lessons, daily reading and hifz with spaced revision.
@@ -121,9 +123,9 @@ class QuranRepository(
     }
 
     suspend fun startRange(childId: Long, surah: Int, ayahFrom: Int, ayahTo: Int): Long = write {
-        require(QuranRules.isValidRange(surah, ayahFrom, ayahTo)) { "Not a valid range of ${Surahs.name(surah)}" }
+        require(QuranRules.isValidRange(surah, ayahFrom, ayahTo)) { t("Not a valid range of {0}", Surahs.name(surah)) }
         val overlaps = quranDao.ranges(childId).any { it.surah == surah && it.ayahFrom <= ayahTo && ayahFrom <= it.ayahTo }
-        require(!overlaps) { "Part of that range has already been started" }
+        require(!overlaps) { t("Part of that range has already been started") }
         val path = planFor(childId).hifzPath
         quranDao.insertRange(
             QuranRangeEntity(
@@ -214,7 +216,7 @@ class QuranRepository(
         // Logging again the same day keeps the one entry, so it shows no new stars.
         val alreadyEarned = (existing?.amount ?: 0) > 0 && amount > 0
         return LogResult(
-            praise = if (amount > 0) Praise.quranLineFor(id.toInt() + type.ordinal) else "Saved. Let's read a little tomorrow, in sha Allah.",
+            praise = if (amount > 0) Praise.quranLineFor(id.toInt() + type.ordinal) else t("Saved. Let's read a little tomorrow, in sha Allah."),
             starsAwarded = if (alreadyEarned) 0 else awarded,
             waitingForApproval = false,
             cappedBy = if (alreadyEarned) 0 else requested - awarded,
@@ -250,13 +252,6 @@ val QuranMode.sessionType: QuranSessionType
         QuranMode.HIFZ -> QuranSessionType.HIFZ_PRACTICE
     }
 
-val QuranMode.label: String
-    get() = when (this) {
-        QuranMode.QAIDA -> "Qaida"
-        QuranMode.READING -> "Reading"
-        QuranMode.HIFZ -> "Hifz"
-    }
-
 /** A row in "Due today": a range being learnt, or a memorised one due for revision. */
 data class DueItem(val range: QuranRangeEntity, val revise: Boolean, val detail: String, val doneToday: Boolean)
 
@@ -289,7 +284,7 @@ data class QuranJourney(
 
     val dueToday: List<DueItem>
         get() = learning.map {
-            DueItem(it, revise = false, detail = "Day ${QuranRules.learningDay(it.startedOn, date)} of learning", doneToday = practisedToday(QuranSessionType.HIFZ_PRACTICE))
+            DueItem(it, revise = false, detail = t("Day {0} of learning", QuranRules.learningDay(it.startedOn, date)), doneToday = practisedToday(QuranSessionType.HIFZ_PRACTICE))
         } + dueRevisions.map {
             DueItem(it, revise = true, detail = QuranRules.reviewLabel(it.reviewStep), doneToday = false)
         }
@@ -297,34 +292,34 @@ data class QuranJourney(
     /** Kid mode's "Today's learning" row: a title, an optional second line, and whether it's done. */
     val kidTask: KidTask?
         get() = when (mode) {
-            QuranMode.QAIDA -> KidTask("Practise Qaida lesson ${plan.qaidaLesson}", null, practisedToday(QuranSessionType.QAIDA))
+            QuranMode.QAIDA -> KidTask(t("Practise Qaida lesson {0}", plan.qaidaLesson), null, practisedToday(QuranSessionType.QAIDA))
             QuranMode.READING -> KidTask(
-                "Read ${plan.dailyGoal} page${if (plan.dailyGoal == 1) "" else "s"} of Quran",
+                plural(plan.dailyGoal, "Read {0} page of Quran", "Read {0} pages of Quran"),
                 null,
                 readingPagesToday >= plan.dailyGoal,
             )
             QuranMode.HIFZ -> {
                 val first = learning.firstOrNull()
-                val revise = dueRevisions.firstOrNull()?.let { "Plus revise ${it.label}" }
+                val revise = dueRevisions.firstOrNull()?.let { t("Plus revise {0}", it.label) }
                 when {
-                    first != null -> KidTask("Practise ${spoken(first)}", revise, practisedToday(QuranSessionType.HIFZ_PRACTICE))
-                    revise != null -> KidTask("Revise ${dueRevisions.first().label}", null, practisedToday(QuranSessionType.HIFZ_PRACTICE))
+                    first != null -> KidTask(t("Practise {0}", spoken(first)), revise, practisedToday(QuranSessionType.HIFZ_PRACTICE))
+                    revise != null -> KidTask(t("Revise {0}", dueRevisions.first().label), null, practisedToday(QuranSessionType.HIFZ_PRACTICE))
                     else -> null
                 }
             }
         }
 
     val summary: String
-        get() = "Quran: " + when (mode) {
-            QuranMode.QAIDA -> "Qaida lesson ${plan.qaidaLesson} of ${QuranRules.QAIDA_LESSONS}"
-            QuranMode.READING -> "$readingPagesToday of ${plan.dailyGoal} pages today"
-            QuranMode.HIFZ -> learning.firstOrNull()?.let { "${it.label} learning" }
-                ?: "$memorisedSurahs of $pathSize surahs memorised"
+        get() = when (mode) {
+            QuranMode.QAIDA -> t("Quran: Qaida lesson {0} of {1}", plan.qaidaLesson, QuranRules.QAIDA_LESSONS)
+            QuranMode.READING -> t("Quran: {0} of {1} pages today", readingPagesToday, plan.dailyGoal)
+            QuranMode.HIFZ -> learning.firstOrNull()?.let { t("Quran: {0} learning", it.label) }
+                ?: t("Quran: {0} of {1} surahs memorised", memorisedSurahs, pathSize)
         }
 
     private fun spoken(range: QuranRangeEntity): String {
         val s = Surahs.get(range.surah)
-        return if (range.ayahFrom == 1 && range.ayahTo == s.ayahCount) s.name else "${s.name} ${range.ayahFrom} to ${range.ayahTo}"
+        return if (range.ayahFrom == 1 && range.ayahTo == s.ayahCount) s.name else t("{0} {1} to {2}", s.name, range.ayahFrom, range.ayahTo)
     }
 }
 

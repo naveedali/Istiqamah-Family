@@ -1,7 +1,5 @@
 package com.istiqamah.family.ui.quran
 
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.domain.QuranTabState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,15 +50,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.DueItem
 import com.istiqamah.family.data.QuranJourney
-import com.istiqamah.family.data.label
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.QuranSessionType
+import com.istiqamah.family.domain.QuranTabState
 import com.istiqamah.family.domain.RangeProposal
 import com.istiqamah.family.domain.Surahs
+import com.istiqamah.family.i18n.ltr
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.components.SectionTitle
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.theme.IfColors
 import kotlinx.coroutines.delay
@@ -88,7 +91,7 @@ fun QuranScreen(
     val data = journey ?: return
     Box(Modifier.fillMaxSize().background(IfColors.Cream)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            TopBar(title = "${data.child.name}'s Quran", subtitle = "Daily plan: ${data.mode.label}", onBack = onBack)
+            TopBar(title = t("{0}'s Quran", data.child.name), subtitle = t("Daily plan: {0}", data.mode.label), onBack = onBack)
             val tab = QuranTabState(viewed = viewed ?: data.mode, plan = data.mode)
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ModeTabs(viewed = tab.viewed, plan = tab.plan, onView = { viewed = it })
@@ -100,7 +103,7 @@ fun QuranScreen(
                 }
                 if (tab.isCurrentPlan) TeacherNote(data.teacherNote, onSave = viewModel::saveNote)
                 data.learning.firstOrNull()?.takeIf { tab.isCurrentPlan && data.mode == QuranMode.HIFZ }?.let { range ->
-                    GoldButton("Mark ${range.label} memorised" + points(LocalStarRules.current.hifzMemorised, " · ")) { viewModel.markMemorised(range.id) }
+                    GoldButton(t("Mark {0} memorised", range.label) + points(LocalStarRules.current.hifzMemorised, " · ")) { viewModel.markMemorised(range.id) }
                 }
                 Spacer(Modifier.navigationBarsPadding().height(24.dp))
             }
@@ -118,21 +121,21 @@ fun QuranScreen(
         AlertDialog(
             onDismissRequest = { confirmMode = null },
             containerColor = IfColors.Cream,
-            title = { Text("Make ${mode.label} ${data.child.name}'s daily plan?", style = MaterialTheme.typography.titleLarge) },
+            title = { Text(t("Make {0} {1}'s daily plan?", mode.label, data.child.name), style = MaterialTheme.typography.titleLarge) },
             text = { Text(QuranTabState(viewed = mode, plan = data.mode).confirmText(data.child.name), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmMode = null
                     pendingMode = mode
-                }) { Text("Make it the plan", color = IfColors.Emerald) }
+                }) { Text(t("Make it the plan"), color = IfColors.Emerald) }
             },
-            dismissButton = { TextButton(onClick = { confirmMode = null }) { Text("Cancel", color = IfColors.Muted) } },
+            dismissButton = { TextButton(onClick = { confirmMode = null }) { Text(t("Cancel"), color = IfColors.Muted) } },
         )
     }
 
     pendingMode?.let { mode ->
         PinDialog(
-            action = "make ${mode.label} ${data.child.name}'s daily Quran plan",
+            action = t("make {0} {1}'s daily Quran plan", mode.label, data.child.name),
             verify = verifyPin,
             onUnlocked = {
                 pendingMode = null
@@ -162,9 +165,9 @@ internal fun TopBar(title: String, subtitle: String, onBack: () -> Unit, action:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = "Back" },
+            Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = t("Back") },
             contentAlignment = Alignment.Center,
-        ) { Text("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald) }
+        ) { Symbol("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald) }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = IfColors.Muted)
             Text(subtitle, style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
@@ -174,7 +177,7 @@ internal fun TopBar(title: String, subtitle: String, onBack: () -> Unit, action:
 }
 
 /** " · +10" on a button, or nothing when the parent set it to zero. */
-private fun points(stars: Int, before: String) = if (stars > 0) "$before+$stars" else ""
+private fun points(stars: Int, before: String) = if (stars > 0) before + ltr("+$stars") else ""
 
 /** Tabs only change what is shown. A gold dot marks the daily plan. */
 @Composable
@@ -189,7 +192,7 @@ private fun ModeTabs(viewed: QuranMode, plan: QuranMode, onView: (QuranMode) -> 
                 Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
                     .background(if (selected) IfColors.Card else Color.Transparent)
                     .clickable { onView(mode) }.padding(vertical = 10.dp)
-                    .semantics { contentDescription = mode.label + if (mode == plan) ", daily plan" else "" },
+                    .semantics { contentDescription = if (mode == plan) t("{0}, daily plan", mode.label) else mode.label },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -208,9 +211,9 @@ private fun ModeTabs(viewed: QuranMode, plan: QuranMode, onView: (QuranMode) -> 
 private fun PlanStatus(tab: QuranTabState, childName: String, onMakePlan: () -> Unit) {
     if (tab.isCurrentPlan) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Pill("✓ Current plan: ${tab.plan.label}", IfColors.Mint, IfColors.Emerald)
+            Pill(t("✓ Current plan: {0}", tab.plan.label), IfColors.Mint, IfColors.Emerald)
             Spacer(Modifier.width(8.dp))
-            Text("Shown in kid mode and on the dashboard", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(t("Shown in kid mode and on the dashboard"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
     } else {
         Column(
@@ -218,7 +221,7 @@ private fun PlanStatus(tab: QuranTabState, childName: String, onMakePlan: () -> 
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                "You're looking at ${tab.viewed.label}. $childName's daily plan is ${tab.plan.label}. Progress here is kept.",
+                t("You're looking at {0}. {1}'s daily plan is {2}. Progress here is kept.", tab.viewed.label, childName, tab.plan.label),
                 style = MaterialTheme.typography.bodyMedium,
                 color = IfColors.Ink,
             )
@@ -234,33 +237,33 @@ private fun HifzContent(data: QuranJourney, plants: Int, viewModel: QuranViewMod
     ProgressCard(
         value = data.memorisedSurahs,
         total = data.pathSize,
-        title = "${data.memorisedSurahs} of ${data.pathSize} surahs",
-        subtitle = if (data.isDefaultPath) "Juz Amma, from An-Nas upward" else "Your own path",
-        footer = "🌱 $plants garden plant${if (plants == 1) "" else "s"} grown this month ›",
+        title = t("{0} of {1} surahs", data.memorisedSurahs, data.pathSize),
+        subtitle = if (data.isDefaultPath) t("Juz Amma, from An-Nas upward") else t("Your own path"),
+        footer = plural(plants, "🌱 {0} garden plant grown this month ›", "🌱 {0} garden plants grown this month ›"),
         onFooterClick = onOpenGarden,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SectionTitle("Due today", Modifier.weight(1f))
-        TextButton(onClick = onOpenPath) { Text("Edit path ›", color = IfColors.Emerald) }
+        SectionTitle(t("Due today"), Modifier.weight(1f))
+        TextButton(onClick = onOpenPath) { Text(t("Edit path ›"), color = IfColors.Emerald) }
     }
     if (!canLog) return
     val due = data.dueToday
     if (due.isEmpty()) {
-        Text("Nothing due today. Start the next part of the path below.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        Text(t("Nothing due today. Start the next part of the path below."), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
     }
     due.forEach { item ->
         DueRow(item, onCheck = { if (item.revise) viewModel.markRevised(item.range.id) else viewModel.practiseHifz() })
     }
     data.nextProposal?.let { next ->
         NextRangeCard(next, onStart = { onStartNext(next) })
-    } ?: Text("The whole path is started, MashaAllah. Add surahs in Edit path.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+    } ?: Text(t("The whole path is started, MashaAllah. Add surahs in Edit path."), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
 }
 
 @Composable
 private fun DueRow(item: DueItem, onCheck: () -> Unit) {
     IfCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (item.revise) Pill("Revise", IfColors.Mint, IfColors.Emerald) else Pill("Learning", IfColors.GoldSoft, IfColors.Emerald)
+            if (item.revise) Pill(t("Revise"), IfColors.Mint, IfColors.Emerald) else Pill(t("Learning"), IfColors.GoldSoft, IfColors.Emerald)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(item.range.label, style = MaterialTheme.typography.titleSmall)
@@ -268,7 +271,7 @@ private fun DueRow(item: DueItem, onCheck: () -> Unit) {
             }
             CheckButton(
                 done = item.doneToday,
-                label = if (item.revise) "Mark ${item.range.label} revised" else "Log practice of ${item.range.label}",
+                label = if (item.revise) t("Mark {0} revised", item.range.label) else t("Log practice of {0}", item.range.label),
                 onClick = onCheck,
             )
         }
@@ -282,9 +285,9 @@ internal fun CheckButton(done: Boolean, label: String, onClick: () -> Unit) {
             .background(if (done) IfColors.Emerald else IfColors.Card)
             .border(1.5.dp, IfColors.Emerald, CircleShape)
             .clickable(enabled = !done, onClick = onClick)
-            .semantics { contentDescription = if (done) "$label: done" else label },
+            .semantics { contentDescription = if (done) t("{0}: done", label) else label },
         contentAlignment = Alignment.Center,
-    ) { Text("✓", color = if (done) IfColors.Card else IfColors.Emerald, style = MaterialTheme.typography.titleMedium) }
+    ) { Symbol("✓", color = if (done) IfColors.Card else IfColors.Emerald, style = MaterialTheme.typography.titleMedium) }
 }
 
 @Composable
@@ -295,10 +298,10 @@ internal fun NextRangeCard(next: RangeProposal, onStart: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Next on the path", style = MaterialTheme.typography.labelMedium, color = IfColors.Muted)
+            Text(t("Next on the path"), style = MaterialTheme.typography.labelMedium, color = IfColors.Muted)
             Text(QuranRules.label(next.surah, next.ayahFrom, next.ayahTo), style = MaterialTheme.typography.titleSmall)
         }
-        Text("Start ›", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+        Text(t("Start ›"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
     }
 }
 
@@ -311,20 +314,20 @@ internal fun StartRangeDialog(proposal: RangeProposal, onStart: (RangeProposal) 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = IfColors.Cream,
-        title = { Text("Start ${surah.name}", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(t("Start {0}", surah.name), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("${surah.ayahCount} ayahs in all", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                Stepper("From ayah", from, onChange = { from = it.coerceIn(1, to) })
-                Stepper("To ayah", to, onChange = { to = it.coerceIn(from, surah.ayahCount) })
+                Text(t("{0} ayahs in all", surah.ayahCount), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                Stepper(t("From ayah"), from, onChange = { from = it.coerceIn(1, to) })
+                Stepper(t("To ayah"), to, onChange = { to = it.coerceIn(from, surah.ayahCount) })
             }
         },
         confirmButton = {
             TextButton(onClick = { onStart(proposal.copy(ayahFrom = from, ayahTo = to)) }) {
-                Text("Start learning", color = IfColors.Emerald)
+                Text(t("Start learning"), color = IfColors.Emerald)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = IfColors.Muted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel"), color = IfColors.Muted) } },
     )
 }
 
@@ -336,15 +339,15 @@ private fun QaidaContent(data: QuranJourney, viewModel: QuranViewModel, canLog: 
     ProgressCard(
         value = lesson - 1,
         total = QuranRules.QAIDA_LESSONS,
-        title = "Lesson $lesson of ${QuranRules.QAIDA_LESSONS}",
-        subtitle = "Noorani Qaida",
-        footer = if (lesson == QuranRules.QAIDA_LESSONS) "Last lesson! Reading mode comes next." else "${QuranRules.QAIDA_LESSONS - lesson} lessons after this one",
+        title = t("Lesson {0} of {1}", lesson, QuranRules.QAIDA_LESSONS),
+        subtitle = t("Noorani Qaida"),
+        footer = if (lesson == QuranRules.QAIDA_LESSONS) t("Last lesson! Reading mode comes next.") else t("{0} lessons after this one", QuranRules.QAIDA_LESSONS - lesson),
     )
     if (!canLog) return
     val practised = data.practisedToday(QuranSessionType.QAIDA)
-    GoldButton(if (practised) "Practised today ✓" else "Practised today" + points(LocalStarRules.current.quranSession, " "), enabled = !practised, onClick = viewModel::practiseQaida)
+    GoldButton(if (practised) t("Practised today ✓") else t("Practised today") + points(LocalStarRules.current.quranSession, " "), enabled = !practised, onClick = viewModel::practiseQaida)
     if (lesson < QuranRules.QAIDA_LESSONS) {
-        OutlineButton("Lesson complete, move to lesson ${lesson + 1}", onClick = viewModel::completeLesson)
+        OutlineButton(t("Lesson complete, move to lesson {0}", lesson + 1), onClick = viewModel::completeLesson)
     }
 }
 
@@ -357,19 +360,19 @@ private fun ReadingContent(data: QuranJourney, viewModel: QuranViewModel, canLog
     ProgressCard(
         value = minOf(pages, goal),
         total = goal,
-        title = "$pages of $goal page${if (goal == 1) "" else "s"} today",
-        subtitle = "Daily reading",
-        footer = if (data.readingPagesToday >= goal) "Today's goal is met, MashaAllah" else "A little every day",
+        title = plural(goal, "{1} of {0} page today", "{1} of {0} pages today", pages),
+        subtitle = t("Daily reading"),
+        footer = if (data.readingPagesToday >= goal) t("Today's goal is met, MashaAllah") else t("A little every day"),
     )
     if (!canLog) return
     IfCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Stepper("Pages read today", pages, onChange = { pages = it.coerceIn(0, 604) })
-            Stepper("Daily goal", goal, onChange = { viewModel.setGoal(it.coerceIn(1, 604)) })
+            Stepper(t("Pages read today"), pages, onChange = { pages = it.coerceIn(0, 604) })
+            Stepper(t("Daily goal"), goal, onChange = { viewModel.setGoal(it.coerceIn(1, 604)) })
         }
     }
     GoldButton(
-        if (pages == data.readingPagesToday && pages > 0) "Saved ✓" else "Save pages" + points(LocalStarRules.current.quranSession, " · "),
+        if (pages == data.readingPagesToday && pages > 0) t("Saved ✓") else t("Save pages") + points(LocalStarRules.current.quranSession, " · "),
         enabled = pages != data.readingPagesToday,
         onClick = { viewModel.savePages(pages) },
     )
@@ -421,12 +424,12 @@ private fun ProgressRing(fraction: Float, label: String, size: Dp) {
 private fun TeacherNote(saved: String, onSave: (String) -> Unit) {
     var text by remember(saved) { mutableStateOf(saved) }
     Column {
-        SectionTitle("Teacher's note")
+        SectionTitle(t("Teacher's note"))
         OutlinedTextField(
             value = text,
             onValueChange = { text = it.take(500) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("What the teacher said today", color = IfColors.Muted) },
+            placeholder = { Text(t("What the teacher said today"), color = IfColors.Muted) },
             minLines = 2,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = IfColors.Emerald,
@@ -437,7 +440,7 @@ private fun TeacherNote(saved: String, onSave: (String) -> Unit) {
         )
         if (text.trim() != saved) {
             TextButton(onClick = { onSave(text) }, modifier = Modifier.align(Alignment.End)) {
-                Text("Save note", color = IfColors.Emerald)
+                Text(t("Save note"), color = IfColors.Emerald)
             }
         }
     }
@@ -447,9 +450,9 @@ private fun TeacherNote(saved: String, onSave: (String) -> Unit) {
 internal fun Stepper(label: String, value: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        StepButton("−", "Fewer: $label") { onChange(value - 1) }
+        StepButton("−", t("Fewer: {0}", label)) { onChange(value - 1) }
         Text("$value", Modifier.width(44.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        StepButton("+", "More: $label") { onChange(value + 1) }
+        StepButton("+", t("More: {0}", label)) { onChange(value + 1) }
     }
 }
 
@@ -459,7 +462,7 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
         Modifier.size(36.dp).clip(CircleShape).background(IfColors.Chip).clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { Text(symbol, style = MaterialTheme.typography.titleMedium, color = IfColors.Emerald) }
+    ) { Symbol(symbol, style = MaterialTheme.typography.titleMedium, color = IfColors.Emerald) }
 }
 
 @Composable

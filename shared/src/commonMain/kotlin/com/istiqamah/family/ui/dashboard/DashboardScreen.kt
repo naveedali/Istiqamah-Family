@@ -34,34 +34,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.ui.components.starsLabel
-import com.istiqamah.family.data.ChildSummary
-import com.istiqamah.family.domain.ReportReminder
-import com.istiqamah.family.data.ReminderSettingsRepository
-import com.istiqamah.family.ui.reminders.rememberReminderPermission
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import org.koin.compose.koinInject
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.istiqamah.family.data.ChildSummary
+import com.istiqamah.family.data.ReminderSettingsRepository
+import com.istiqamah.family.data.SupportRepository
 import com.istiqamah.family.data.db.SalahLogEntity
+import com.istiqamah.family.domain.Garden
 import com.istiqamah.family.domain.Prayer
+import com.istiqamah.family.domain.ReportReminder
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Track
+import com.istiqamah.family.i18n.placeName
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.ChildAvatar
 import com.istiqamah.family.ui.components.IfCard
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.components.StarCount
+import com.istiqamah.family.ui.components.Symbol
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.format.formatDayHeader
 import com.istiqamah.family.ui.format.formatTime
 import com.istiqamah.family.ui.pin.PinDialog
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import com.istiqamah.family.data.SupportRepository
+import com.istiqamah.family.ui.reminders.rememberReminderPermission
 import com.istiqamah.family.ui.support.SupportCard
 import com.istiqamah.family.ui.theme.IfColors
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 private data class PinRequest(val reason: String, val action: () -> Unit)
@@ -97,7 +102,7 @@ fun DashboardScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Header(state, onRewards = { pinRequest = PinRequest("open Rewards", onOpenApprovals) }, onReport = { onOpenReport(0) }, onReminders = onOpenReminders, onSettings = { pinRequest = PinRequest("open Settings", onOpenSettings) }) }
+        item { Header(state, onRewards = { pinRequest = PinRequest(t("open Rewards"), onOpenApprovals) }, onReport = { onOpenReport(0) }, onReminders = onOpenReminders, onSettings = { pinRequest = PinRequest(t("open Settings"), onOpenSettings) }) }
         if (!cardDismissed && permission.permitted == false) {
             item { ReminderCard(onTurnOn = permission.ask, onNotNow = reminderSettings::dismissCard) }
         }
@@ -109,7 +114,7 @@ fun DashboardScreen(
                 ApprovalBanner(
                     count = state.pendingCount,
                     text = state.pendingSummary.orEmpty(),
-                    onReview = { pinRequest = PinRequest("review your children's requests", onOpenApprovals) },
+                    onReview = { pinRequest = PinRequest(t("review your children's requests"), onOpenApprovals) },
                 )
             }
         }
@@ -117,7 +122,7 @@ fun DashboardScreen(
             item {
                 SupportCard(
                     onOpen = {
-                        pinRequest = PinRequest("open the store") {
+                        pinRequest = PinRequest(t("open the store")) {
                             support.dismissReminder()
                             onOpenSupport()
                         }
@@ -145,14 +150,14 @@ fun DashboardScreen(
                 onSalahLearning = { onOpenSalahLearning(summary.child.id) },
                 onSelfLoggingChange = { enabled ->
                     pinRequest = PinRequest(
-                        if (enabled) "let ${summary.child.name} log their own prayers" else "stop ${summary.child.name} logging their own prayers",
+                        if (enabled) t("let {0} log their own prayers", summary.child.name) else t("stop {0} logging their own prayers", summary.child.name),
                     ) { viewModel.setSelfLogging(summary.child.id, enabled) }
                 },
             )
         }
         item {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onClick = { pinRequest = PinRequest("open the store", onOpenSupport) }) { Text("💛 Support the app", color = IfColors.Muted) }
+                TextButton(onClick = { pinRequest = PinRequest(t("open the store"), onOpenSupport) }) { Text(t("💛 Support the app"), color = IfColors.Muted) }
             }
         }
         item { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
@@ -201,25 +206,25 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
             Text(state.date?.let(::formatDayHeader).orEmpty(), Modifier.weight(1f), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
             Box(
                 Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onReminders)
-                    .semantics { contentDescription = "Prayer reminders" },
+                    .semantics { contentDescription = t("Prayer reminders") },
                 contentAlignment = Alignment.Center,
-            ) { Text("🔔", style = MaterialTheme.typography.titleMedium) }
+            ) { Symbol("🔔", style = MaterialTheme.typography.titleMedium) }
             Box(
                 Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onSettings)
-                    .semantics { contentDescription = "Settings" },
+                    .semantics { contentDescription = t("Settings") },
                 contentAlignment = Alignment.Center,
-            ) { Text("⚙️", style = MaterialTheme.typography.titleMedium) }
+            ) { Symbol("⚙️", color = IfColors.Card, style = MaterialTheme.typography.titleMedium) }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Our family today", Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+            Text(t("Our family today"), Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Report ›",
+                t("Report ›"),
                 Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onReport).padding(horizontal = 10.dp, vertical = 6.dp),
                 color = IfColors.Gold,
                 style = MaterialTheme.typography.labelLarge,
             )
             Text(
-                "Rewards ›",
+                t("Rewards ›"),
                 Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onRewards).padding(horizontal = 10.dp, vertical = 6.dp),
                 color = IfColors.Gold,
                 style = MaterialTheme.typography.labelLarge,
@@ -232,7 +237,7 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Next prayer · ${state.cityName.substringBefore(',')}", color = IfColors.Card.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                    Text(t("Next prayer · {0}", placeName(state.cityName.substringBefore(','))), color = IfColors.Card.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
                     Text("${next.prayer.displayName} · ${formatTime(next.localTime)}", color = IfColors.Card, style = MaterialTheme.typography.titleMedium)
                 }
                 state.minutesToNext?.let { Pill(inMinutes(it), IfColors.Gold, IfColors.Emerald) }
@@ -242,9 +247,9 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
 }
 
 private fun inMinutes(minutes: Long): String = when {
-    minutes < 1 -> "now"
-    minutes < 60 -> "in $minutes min"
-    else -> "in ${minutes / 60} h ${minutes % 60} min"
+    minutes < 1 -> t("now")
+    minutes < 60 -> t("in {0} min", minutes)
+    else -> t("in {0} h {1} min", minutes / 60, minutes % 60)
 }
 
 /** Shown once, until dismissed or notifications are allowed. Never asks cold at launch. */
@@ -255,20 +260,20 @@ private fun ReminderCard(onTurnOn: () -> Unit, onNotNow: () -> Unit) {
             .background(IfColors.GoldSoft).padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("🔔", style = MaterialTheme.typography.titleLarge)
+            Symbol("🔔", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Prayer reminders", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+                Text(t("Prayer reminders"), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
                 Text(
-                    "Get a gentle reminder at each prayer time to check in with your children.",
+                    t("Get a gentle reminder at each prayer time to check in with your children."),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                 )
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onNotNow) { Text("Not now", color = IfColors.Muted) }
-            TextButton(onClick = onTurnOn) { Text("Turn on", color = IfColors.Emerald) }
+            TextButton(onClick = onNotNow) { Text(t("Not now"), color = IfColors.Muted) }
+            TextButton(onClick = onTurnOn) { Text(t("Turn on"), color = IfColors.Emerald) }
         }
     }
 }
@@ -281,13 +286,13 @@ private fun ReportCard(title: String, onOpen: () -> Unit) {
             .background(IfColors.Mint).clickable(onClick = onOpen).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("📜", style = MaterialTheme.typography.titleLarge)
+        Symbol("📜", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
-            Text("Each child's week and one gentle focus", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(t("Each child's week and one gentle focus"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
-        Text("Open", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+        Text(t("Open"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
     }
 }
 
@@ -303,7 +308,7 @@ private fun ApprovalBanner(count: Int, text: String, onReview: () -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
-        Text("Review", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+        Text(t("Review"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
     }
 }
 
@@ -333,10 +338,10 @@ private fun ChildCard(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(child.name, style = MaterialTheme.typography.titleMedium)
-                    Text("Age ${summary.age} · ${subtitle(summary)}", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    Text(t("Age {0} · {1}", summary.age, subtitle(summary)), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 }
                 Text(
-                    "🌱 Garden ›",
+                    t("🌱 Garden ›"),
                     Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onGarden).padding(horizontal = 8.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = IfColors.Emerald,
@@ -359,17 +364,17 @@ private fun ChildCard(
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (summary.lanternLit) "Today's lantern is lit" else "${remaining(summary)} to light today's lantern",
+                    if (summary.lanternLit) t("Today's lantern is lit") else t("{0} to light today's lantern", remaining(summary)),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = onKidMode) { Text("Kid mode ›", color = IfColors.Emerald) }
+                TextButton(onClick = onKidMode) { Text(t("Kid mode ›"), color = IfColors.Emerald) }
             }
             if (Track.SALAH in child.tracks) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(salahLearningLine.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                    TextButton(onClick = onSalahLearning) { Text("Learn to pray ›", color = IfColors.Emerald) }
+                    TextButton(onClick = onSalahLearning) { Text(t("Learn to pray ›"), color = IfColors.Emerald) }
                 }
             }
             val showQuran = Track.QURAN in child.tracks
@@ -380,25 +385,25 @@ private fun ChildCard(
                         if (showQuran) Text(quranLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                         if (showSeerah) Text(seerahLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                     }
-                    if (showQuran) TextButton(onClick = onQuran) { Text("Quran ›", color = IfColors.Emerald) }
-                    if (showSeerah) TextButton(onClick = onSeerah) { Text("Seerah ›", color = IfColors.Emerald) }
+                    if (showQuran) TextButton(onClick = onQuran) { Text(t("Quran ›"), color = IfColors.Emerald) }
+                    if (showSeerah) TextButton(onClick = onSeerah) { Text(t("Seerah ›"), color = IfColors.Emerald) }
                 }
             }
             if (Track.GOOD_DEEDS in child.tracks) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(deedsLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                        Text("Duas memorised: $duasMemorised", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                        Text(t("Duas memorised: {0}", duasMemorised), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                     }
-                    TextButton(onClick = onGoodDeeds) { Text("Good deeds ›", color = IfColors.Emerald) }
-                    TextButton(onClick = onDuas) { Text("Duas ›", color = IfColors.Emerald) }
+                    TextButton(onClick = onGoodDeeds) { Text(t("Good deeds ›"), color = IfColors.Emerald) }
+                    TextButton(onClick = onDuas) { Text(t("Duas ›"), color = IfColors.Emerald) }
                 }
             } else {
-                TextButton(onClick = onGoodDeeds) { Text("+ Add good deeds and duas", color = IfColors.Muted) }
+                TextButton(onClick = onGoodDeeds) { Text(t("+ Add good deeds and duas"), color = IfColors.Muted) }
             }
             if (child.ageBand.canSelfLog) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${child.name} logs their own prayers", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Ink)
+                    Text(t("{0} logs their own prayers", child.name), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Ink)
                     Switch(
                         checked = child.selfLogging,
                         onCheckedChange = onSelfLoggingChange,
@@ -411,14 +416,14 @@ private fun ChildCard(
 }
 
 private fun subtitle(summary: ChildSummary): String = when {
-    summary.child.selfLogging -> "logs own prayers"
-    summary.child.targetPrayers.size == Prayer.entries.size -> "practising all five"
-    else -> "${summary.child.targetPrayers.size} practice prayer${if (summary.child.targetPrayers.size == 1) "" else "s"}"
+    summary.child.selfLogging -> t("logs own prayers")
+    summary.child.targetPrayers.size == Prayer.entries.size -> t("practising all five")
+    else -> plural(summary.child.targetPrayers.size, "{0} practice prayer", "{0} practice prayers")
 }
 
 private fun remaining(summary: ChildSummary): String {
     val left = summary.child.targetPrayers.count { p -> summary.logs[p]?.let { it.approved && it.status.counts } != true }
-    return "$left more prayer${if (left == 1) "" else "s"}"
+    return plural(left, "{0} more prayer", "{0} more prayers")
 }
 
 @Composable
@@ -453,14 +458,14 @@ private fun StatusSheet(
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("$childName · ${prayer.displayName}", style = MaterialTheme.typography.titleLarge)
             if (current != null && !current.approved) {
-                Text("$childName logged this. Picking a status approves it.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                Text(t("{0} logged this. Picking a status approves it.", childName), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
             }
-            StatusOption("Prayed", starsLabel(rules.prayed), current?.status == SalahStatus.PRAYED) { onPick(SalahStatus.PRAYED) }
-            StatusOption("With family or at the masjid", starsLabel(rules.prayedWithFamily), current?.status == SalahStatus.PRAYED_WITH_FAMILY) { onPick(SalahStatus.PRAYED_WITH_FAMILY) }
-            StatusOption("Prayed late", starsLabel(rules.prayedLate), current?.status == SalahStatus.PRAYED_LATE) { onPick(SalahStatus.PRAYED_LATE) }
-            StatusOption("Missed", "Private, no stars lost", current?.status == SalahStatus.MISSED) { onPick(SalahStatus.MISSED) }
+            StatusOption(t("Prayed"), starsLabel(rules.prayed), current?.status == SalahStatus.PRAYED) { onPick(SalahStatus.PRAYED) }
+            StatusOption(t("With family or at the masjid"), starsLabel(rules.prayedWithFamily), current?.status == SalahStatus.PRAYED_WITH_FAMILY) { onPick(SalahStatus.PRAYED_WITH_FAMILY) }
+            StatusOption(t("Prayed late"), starsLabel(rules.prayedLate), current?.status == SalahStatus.PRAYED_LATE) { onPick(SalahStatus.PRAYED_LATE) }
+            StatusOption(t("Missed"), t("Private, no stars lost"), current?.status == SalahStatus.MISSED) { onPick(SalahStatus.MISSED) }
             if (current != null) {
-                TextButton(onClick = onClear) { Text("Clear this log", color = IfColors.Muted) }
+                TextButton(onClick = onClear) { Text(t("Clear this log"), color = IfColors.Muted) }
             }
         }
     }

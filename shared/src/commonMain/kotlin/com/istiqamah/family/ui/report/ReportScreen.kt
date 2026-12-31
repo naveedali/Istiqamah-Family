@@ -44,10 +44,14 @@ import com.istiqamah.family.data.ChildWeek
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.PrayerDot
 import com.istiqamah.family.domain.Track
+import com.istiqamah.family.i18n.ltr
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.ChildAvatar
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Lantern
 import com.istiqamah.family.ui.components.Pill
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.pin.LocalParentUnlock
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
@@ -78,13 +82,13 @@ fun ReportScreen(
         Modifier.fillMaxSize().background(IfColors.Cream),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { TopBar(title = "Weekly report", subtitle = ui.week.title, onBack = onBack) }
+        item { TopBar(title = t("Weekly report"), subtitle = ui.week.title, onBack = onBack) }
         item {
             WeekSwitcher(
                 label = when {
-                    ui.isThisWeek -> "This week · ${ui.week.daysSoFar(ui.today)} of 7 days so far"
-                    ui.week.next().contains(ui.today) -> "Last week"
-                    else -> "Earlier week"
+                    ui.isThisWeek -> t("This week · {0} of 7 days so far", ui.week.daysSoFar(ui.today))
+                    ui.week.next().contains(ui.today) -> t("Last week")
+                    else -> t("Earlier week")
                 },
                 canGoLater = ui.canGoLater,
                 onEarlier = viewModel::earlier,
@@ -121,7 +125,7 @@ fun ReportScreen(
 
     if (askPin) {
         PinDialog(
-            action = "show missed prayers",
+            action = t("show missed prayers"),
             verify = verifyPin,
             onUnlocked = {
                 askPin = false
@@ -138,9 +142,9 @@ private fun WeekSwitcher(label: String, canGoLater: Boolean, onEarlier: () -> Un
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.Chip).padding(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        WeekArrow("‹", "Earlier week", enabled = true, onClick = onEarlier)
+        WeekArrow("‹", t("Earlier week"), enabled = true, onClick = onEarlier)
         Text(label, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge, color = IfColors.Ink)
-        WeekArrow("›", "Later week", enabled = canGoLater, onClick = onLater)
+        WeekArrow("›", t("Later week"), enabled = canGoLater, onClick = onLater)
     }
 }
 
@@ -153,7 +157,7 @@ private fun WeekArrow(symbol: String, description: String, enabled: Boolean, onC
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(symbol, style = MaterialTheme.typography.headlineSmall, color = if (enabled) IfColors.Emerald else IfColors.Line)
+        Symbol(symbol, style = MaterialTheme.typography.headlineSmall, color = if (enabled) IfColors.Emerald else IfColors.Line)
     }
 }
 
@@ -161,8 +165,8 @@ private fun WeekArrow(symbol: String, description: String, enabled: Boolean, onC
 private fun MissedToggle(showMissed: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Show missed prayers", style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
-            Text("Only you see these. Children never do.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(t("Show missed prayers"), style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
+            Text(t("Only you see these. Children never do."), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
         Switch(
             checked = showMissed,
@@ -181,25 +185,25 @@ private fun ChildWeekCard(week: ChildWeek, daysSoFar: Int, showMissed: Boolean) 
                 ChildAvatar(child)
                 Spacer(Modifier.width(12.dp))
                 Text(child.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                if (week.fullLanternWeek) Pill("Full Lantern Week 🏅", IfColors.GoldSoft, IfColors.Emerald)
+                if (week.fullLanternWeek) Pill(t("Full Lantern Week 🏅"), IfColors.GoldSoft, IfColors.Emerald)
             }
             if (Track.SALAH in child.tracks) {
-                Section("Lanterns · ${week.litDays} lit") { LanternRow(week, daysSoFar) }
-                Section("Salah") { SalahGrid(week, daysSoFar, showMissed) }
+                Section(t("Lanterns · {0} lit", week.litDays)) { LanternRow(week, daysSoFar) }
+                Section(t("Salah")) { SalahGrid(week, daysSoFar, showMissed) }
                 Text(salahLine(week, daysSoFar, showMissed), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 if (week.salahStepsLearnt > 0) {
                     Text(
-                        "Learning to pray: ${week.salahStepsLearnt} step${if (week.salahStepsLearnt == 1) "" else "s"} learnt",
+                        plural(week.salahStepsLearnt, "Learning to pray: {0} step learnt", "Learning to pray: {0} steps learnt"),
                         style = MaterialTheme.typography.bodySmall,
                         color = IfColors.Muted,
                     )
                 }
             }
-            if (Track.QURAN in child.tracks) Section("Quran") { Lines(quranLines(week)) }
-            if (Track.SEERAH in child.tracks) Section("Seerah") { Lines(listOf(seerahLine(week))) }
-            if (Track.GOOD_DEEDS in child.tracks) Section("Good deeds") { Lines(listOf(goodDeedsLine(week))) }
-            Section("Stars") {
-                Lines(listOf("+${week.stars.earned} earned · ${week.stars.spent} spent · balance ★ ${week.stars.balance}"))
+            if (Track.QURAN in child.tracks) Section(t("Quran")) { Lines(quranLines(week)) }
+            if (Track.SEERAH in child.tracks) Section(t("Seerah")) { Lines(listOf(seerahLine(week))) }
+            if (Track.GOOD_DEEDS in child.tracks) Section(t("Good deeds")) { Lines(listOf(goodDeedsLine(week))) }
+            Section(t("Stars")) {
+                Lines(listOf(t("{0} earned · {1} spent · balance ★ {2}", ltr("+${week.stars.earned}"), week.stars.spent, week.stars.balance)))
             }
             FocusBox(week.focus.text)
         }
@@ -219,7 +223,8 @@ private fun Lines(lines: List<String>) {
     lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink) }
 }
 
-private val DayLetters = listOf("M", "T", "W", "T", "F", "S", "S")
+/** One letter per day, Monday first. */
+private val DayLetters: List<String> get() = t("M T W T F S S").split(' ')
 
 @Composable
 private fun LanternRow(week: ChildWeek, daysSoFar: Int) {
@@ -253,10 +258,10 @@ private fun SalahGrid(week: ChildWeek, daysSoFar: Int, showMissed: Boolean) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Legend(PrayerDot.PRAYED, "Prayed")
-            Legend(PrayerDot.WITH_FAMILY, "Together")
-            Legend(PrayerDot.LATE, "Late")
-            if (showMissed) Legend(PrayerDot.MISSED, "Missed") else Legend(PrayerDot.NOT_LOGGED, "Not logged")
+            Legend(PrayerDot.PRAYED, t("Prayed"))
+            Legend(PrayerDot.WITH_FAMILY, t("Together"))
+            Legend(PrayerDot.LATE, t("Late"))
+            if (showMissed) Legend(PrayerDot.MISSED, t("Missed")) else Legend(PrayerDot.NOT_LOGGED, t("Not logged"))
         }
     }
 }
@@ -266,11 +271,11 @@ private fun Dot(dot: PrayerDot, size: Int = 18) {
     val shape = CircleShape
     val base = Modifier.size(size.dp).clip(shape)
     val description = when (dot) {
-        PrayerDot.PRAYED -> "prayed"
-        PrayerDot.WITH_FAMILY -> "prayed together"
-        PrayerDot.LATE -> "prayed late"
-        PrayerDot.NOT_LOGGED -> "not logged"
-        PrayerDot.MISSED -> "missed"
+        PrayerDot.PRAYED -> t("prayed")
+        PrayerDot.WITH_FAMILY -> t("prayed together")
+        PrayerDot.LATE -> t("prayed late")
+        PrayerDot.NOT_LOGGED -> t("not logged")
+        PrayerDot.MISSED -> t("missed")
     }
     val modifier = when (dot) {
         PrayerDot.PRAYED -> base.background(IfColors.Emerald)
@@ -297,39 +302,39 @@ private fun FocusBox(text: String) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.GoldSoft).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text("This week's focus", style = MaterialTheme.typography.labelMedium, color = IfColors.Emerald)
+        Text(t("This week's focus"), style = MaterialTheme.typography.labelMedium, color = IfColors.Emerald)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
     }
 }
 
 private fun salahLine(week: ChildWeek, daysSoFar: Int, showMissed: Boolean): String {
     val (counted, possible) = week.targetPrayersCounted(daysSoFar)
-    val parts = mutableListOf("$counted of $possible target prayers")
-    if (Prayer.FAJR in week.child.targetPrayers) parts += "Fajr ${week.prayerDays[Prayer.FAJR] ?: 0} of $daysSoFar days"
-    if (showMissed) parts += "${week.grid.missedCount()} missed"
+    val parts = mutableListOf(t("{0} of {1} target prayers", counted, possible))
+    if (Prayer.FAJR in week.child.targetPrayers) parts += t("Fajr {0} of {1} days", week.prayerDays[Prayer.FAJR] ?: 0, daysSoFar)
+    if (showMissed) parts += t("{0} missed", week.grid.missedCount())
     return parts.joinToString(" · ")
 }
 
 private fun quranLines(week: ChildWeek): List<String> {
     val q = week.quran
     val lines = mutableListOf<String>()
-    lines += if (q.sessions == 0) "No sessions logged" else "${q.sessions} session${if (q.sessions == 1) "" else "s"}"
-    if (q.qaidaDays > 0) lines += "Qaida practised on ${q.qaidaDays} day${if (q.qaidaDays == 1) "" else "s"}"
-    if (q.readingPages > 0) lines += "${q.readingPages} page${if (q.readingPages == 1) "" else "s"} read"
-    if (q.hifzDays > 0) lines += "Hifz practice on ${q.hifzDays} day${if (q.hifzDays == 1) "" else "s"}"
-    if (q.memorisedThisWeek.isNotEmpty()) lines += "Memorised: ${q.memorisedThisWeek.joinToString(", ")}"
-    if (q.revisionsDone > 0) lines += "${q.revisionsDone} revision${if (q.revisionsDone == 1) "" else "s"} done"
-    if (q.dueNow > 0 || q.overdueNow > 0) lines += "Now: ${q.dueNow} due today · ${q.overdueNow} overdue"
+    lines += if (q.sessions == 0) t("No sessions logged") else plural(q.sessions, "{0} session", "{0} sessions")
+    if (q.qaidaDays > 0) lines += plural(q.qaidaDays, "Qaida practised on {0} day", "Qaida practised on {0} days")
+    if (q.readingPages > 0) lines += plural(q.readingPages, "{0} page read", "{0} pages read")
+    if (q.hifzDays > 0) lines += plural(q.hifzDays, "Hifz practice on {0} day", "Hifz practice on {0} days")
+    if (q.memorisedThisWeek.isNotEmpty()) lines += t("Memorised: {0}", q.memorisedThisWeek.joinToString(t(", ")))
+    if (q.revisionsDone > 0) lines += plural(q.revisionsDone, "{0} revision done", "{0} revisions done")
+    if (q.dueNow > 0 || q.overdueNow > 0) lines += t("Now: {0} due today · {1} overdue", q.dueNow, q.overdueNow)
     return lines
 }
 
 private fun seerahLine(week: ChildWeek): String {
     val s = week.seerah
-    return "${s.heard} heard · ${s.answered} answered · ${s.activities} activit${if (s.activities == 1) "y" else "ies"}"
+    return plural(s.activities, "{1} heard · {2} answered · {0} activity", "{1} heard · {2} answered · {0} activities", s.heard, s.answered)
 }
 
 private fun goodDeedsLine(week: ChildWeek): String {
     val g = week.goodDeeds
-    val duas = if (g.duasMemorised == 0) "" else " · ${g.duasMemorised} dua${if (g.duasMemorised == 1) "" else "s"} memorised"
-    return "${g.done} this week$duas"
+    val duas = if (g.duasMemorised == 0) "" else " · " + plural(g.duasMemorised, "{0} dua memorised", "{0} duas memorised")
+    return t("{0} this week{1}", g.done, duas)
 }

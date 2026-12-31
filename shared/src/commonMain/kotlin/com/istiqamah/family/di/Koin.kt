@@ -1,41 +1,42 @@
 package com.istiqamah.family.di
 
 import com.istiqamah.family.data.BackupRepository
-import com.istiqamah.family.ui.settings.SettingsViewModel
+import com.istiqamah.family.data.DuaContent
+import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GardenRepository
 import com.istiqamah.family.data.GardenSeenStore
-import com.istiqamah.family.ui.garden.GardenViewModel
-import com.istiqamah.family.data.KidModeLock
-import com.istiqamah.family.domain.ParentUnlock
-import com.istiqamah.family.data.DuaContent
-import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.GoodDeedRepository
+import com.istiqamah.family.data.KidModeLock
 import com.istiqamah.family.data.QuranRepository
-import com.istiqamah.family.data.SalahLearningContent
-import com.istiqamah.family.data.SalahLearningRepository
-import com.istiqamah.family.ui.salah.SalahLearningViewModel
-import com.istiqamah.family.ui.deeds.GoodDeedsViewModel
-import com.istiqamah.family.ui.duas.DuasViewModel
 import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.data.ReminderSettingsRepository
 import com.istiqamah.family.data.ReportRepository
-import com.istiqamah.family.ui.report.ReportViewModel
-import com.istiqamah.family.ui.reminders.ReminderSettingsViewModel
 import com.istiqamah.family.data.RewardsRepository
+import com.istiqamah.family.data.SalahLearningContent
+import com.istiqamah.family.data.SalahLearningRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.data.SupportRepository
-import com.istiqamah.family.ui.support.SupportViewModel
+import com.istiqamah.family.domain.ParentUnlock
+import com.istiqamah.family.i18n.LanguageRepository
 import com.istiqamah.family.prayer.PrayerTimesCalculator
-import com.istiqamah.family.ui.kid.KidShopViewModel
-import com.istiqamah.family.ui.rewards.RewardsViewModel
+import com.istiqamah.family.ui.RootViewModel
 import com.istiqamah.family.ui.dashboard.DashboardViewModel
+import com.istiqamah.family.ui.deeds.GoodDeedsViewModel
+import com.istiqamah.family.ui.duas.DuasViewModel
+import com.istiqamah.family.ui.garden.GardenViewModel
+import com.istiqamah.family.ui.kid.KidShopViewModel
 import com.istiqamah.family.ui.kid.KidTodayViewModel
 import com.istiqamah.family.ui.quran.QuranViewModel
+import com.istiqamah.family.ui.reminders.ReminderSettingsViewModel
+import com.istiqamah.family.ui.report.ReportViewModel
+import com.istiqamah.family.ui.rewards.RewardsViewModel
+import com.istiqamah.family.ui.salah.SalahLearningViewModel
 import com.istiqamah.family.ui.seerah.SeerahViewModel
+import com.istiqamah.family.ui.settings.SettingsViewModel
 import com.istiqamah.family.ui.setup.SetupViewModel
-import com.istiqamah.family.ui.RootViewModel
+import com.istiqamah.family.ui.support.SupportViewModel
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
@@ -46,6 +47,8 @@ import org.koin.dsl.module
 expect val platformModule: Module
 
 val sharedModule = module {
+    // Created at start so reminders fired without the app open are in the right language.
+    single(createdAtStart = true) { LanguageRepository(get()) }
     single { FamilyRepository(get()) }
     single { QuranRepository(get()) }
     single { GoodDeedRepository(get()) }
@@ -65,9 +68,9 @@ val sharedModule = module {
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
     single { SupportRepository(get(), get()) }
-    single { BackupRepository(get(), get(), get(), get(), get()) }
+    single { BackupRepository(get(), get(), get(), get(), get(), languages = get()) }
     viewModel { RootViewModel(get(), get()) }
-    viewModel { SetupViewModel(get(), get()) }
+    viewModel { SetupViewModel(get(), get(), get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
@@ -81,7 +84,7 @@ val sharedModule = module {
     viewModel { params -> ReportViewModel(params.get(), get()) }
     viewModel { ReminderSettingsViewModel(get(), get(), get()) }
     viewModel { SupportViewModel(get()) }
-    viewModel { SettingsViewModel(get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {
