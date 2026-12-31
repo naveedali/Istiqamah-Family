@@ -42,6 +42,9 @@ import com.istiqamah.family.data.KidShop
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.ShopItem
 import com.istiqamah.family.domain.Praise
+import com.istiqamah.family.domain.RewardRules
+import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.quran.Stepper
 import com.istiqamah.family.ui.quran.Toast
 import com.istiqamah.family.ui.rewards.ProgressBar
@@ -66,16 +69,16 @@ class KidShopViewModel(private val childId: Long, private val rewards: RewardsRe
         _message.value = null
     }
 
-    fun ask(rewardId: Long) = run { rewards.requestRedemption(childId, rewardId); "Sent to Baba or Mama to check" }
+    fun ask(rewardId: Long) = run { rewards.requestRedemption(childId, rewardId); t("Sent to Baba or Mama to check") }
 
-    fun addStars(rewardId: Long, stars: Int) = run { rewards.contribute(childId, rewardId, stars); "Sent to Baba or Mama to check" }
+    fun addStars(rewardId: Long, stars: Int) = run { rewards.contribute(childId, rewardId, stars); t("Sent to Baba or Mama to check") }
 
     private fun run(block: suspend () -> String) {
         viewModelScope.launch {
             _message.value = try {
                 block()
             } catch (e: IllegalArgumentException) {
-                e.message ?: "Not right now"
+                e.message ?: t("Not right now")
             }
         }
     }
@@ -102,12 +105,12 @@ fun KidShopScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = "Back to my day" },
+                        Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBack).semantics { contentDescription = t("Back to my day") },
                         contentAlignment = Alignment.Center,
-                    ) { Text("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Card) }
+                    ) { Symbol("‹", style = MaterialTheme.typography.headlineMedium, color = IfColors.Card) }
                     Column(Modifier.weight(1f)) {
-                        Text("${data.child.name}'s shop", color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
-                        Text("★ ${data.balance} stars", color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
+                        Text(t("{0}'s shop", data.child.name), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
+                        Text(t("★ {0} stars", data.balance), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -115,14 +118,14 @@ fun KidShopScreen(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(IfColors.EmeraldSoft).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("🤍")
+                    Symbol("🤍")
                     Spacer(Modifier.width(10.dp))
                     Text(Praise.intention, style = MaterialTheme.typography.bodyMedium, color = IfColors.Card)
                 }
             }
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (data.items.isEmpty() && data.goals.isEmpty()) {
-                    Text("No rewards yet. Your stars are saved safely!", style = MaterialTheme.typography.bodyLarge, color = IfColors.Muted)
+                    Text(t("No rewards yet. Your stars are saved safely!"), style = MaterialTheme.typography.bodyLarge, color = IfColors.Muted)
                 }
                 data.goals.forEach { goal -> GoalCard(data, goal, onAdd = { viewModel.addStars(goal.progress.reward.id, it) }) }
                 data.items.forEach { item -> ShopCard(data, item, onAsk = { viewModel.ask(item.reward.id) }) }
@@ -144,18 +147,18 @@ private fun ShopCard(shop: KidShop, item: ShopItem, onAsk: () -> Unit) {
     val reward = item.reward
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Card).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(reward.emoji, style = MaterialTheme.typography.headlineSmall)
+            Symbol(reward.emoji, style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.width(12.dp))
-            Text(reward.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(RewardRules.displayTitle(reward.title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             Text("${reward.price} ★", style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
         }
         Spacer(Modifier.height(8.dp))
         ProgressBar(shop.balance.toFloat() / reward.price)
         Spacer(Modifier.height(8.dp))
         when {
-            item.waiting -> Text("Waiting for Baba or Mama", style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
-            shop.canAfford(item) -> GoldAction("Ask to redeem", onAsk)
-            else -> Text("${reward.price - shop.available} more stars to go", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            item.waiting -> Text(t("Waiting for Baba or Mama"), style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
+            shop.canAfford(item) -> GoldAction(t("Ask to redeem"), onAsk)
+            else -> Text(t("{0} more stars to go", reward.price - shop.available), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
     }
 }
@@ -169,24 +172,24 @@ private fun GoalCard(shop: KidShop, goal: GoalItem, onAdd: (Int) -> Unit) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.GoldSoft)
             .border(1.dp, IfColors.Gold, RoundedCornerShape(18.dp)).padding(14.dp),
     ) {
-        Text("Family goal", style = MaterialTheme.typography.labelMedium, color = IfColors.Emerald)
+        Text(t("Family goal"), style = MaterialTheme.typography.labelMedium, color = IfColors.Emerald)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(progress.reward.emoji, style = MaterialTheme.typography.headlineSmall)
+            Symbol(progress.reward.emoji, style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.width(12.dp))
-            Text(progress.reward.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(RewardRules.displayTitle(progress.reward.title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
         }
         Spacer(Modifier.height(8.dp))
         ProgressBar(progress.fraction)
-        Text("${progress.pooled} of ${progress.target} stars together", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        Text(t("{0} of {1} stars together", progress.pooled, progress.target), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         Spacer(Modifier.height(8.dp))
         when {
-            progress.reached -> Text("We did it together, MashaAllah!", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
-            goal.waitingStars != null -> Text("Your ${goal.waitingStars} stars are waiting for Baba or Mama", style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
-            max <= 0 -> Text("Collect more stars to add some", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            progress.reached -> Text(t("We did it together, MashaAllah!"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+            goal.waitingStars != null -> Text(t("Your {0} stars are waiting for Baba or Mama", goal.waitingStars), style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
+            max <= 0 -> Text(t("Collect more stars to add some"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
             else -> {
-                Stepper("Stars to add", stars, onChange = { stars = it.coerceIn(1, max) })
+                Stepper(t("Stars to add"), stars, onChange = { stars = it.coerceIn(1, max) })
                 Spacer(Modifier.height(6.dp))
-                GoldAction("Add $stars stars") { onAdd(stars) }
+                GoldAction(t("Add {0} stars", stars)) { onAdd(stars) }
             }
         }
     }

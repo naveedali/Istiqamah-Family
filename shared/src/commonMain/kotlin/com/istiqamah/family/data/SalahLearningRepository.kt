@@ -9,26 +9,34 @@ import com.istiqamah.family.domain.SalahSection
 import com.istiqamah.family.domain.SalahStepStage
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarSource
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.resources.Res
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
-/** Loads the bundled steps once. A teacher's reviewed file can replace en.json without code changes. */
-class SalahLearningContent(private val load: suspend () -> String = { Res.readBytes(PATH).decodeToString() }) {
+/** Loads the bundled steps once per language. A teacher\'s reviewed file can replace en.json or ur.json without code changes. */
+class SalahLearningContent(private val load: suspend (Language) -> String = { Res.readBytes(path(it)).decodeToString() }) {
     private val mutex = Mutex()
-    private var cached: SalahGuide? = null
+    private val cached = mutableMapOf<Language, SalahGuide>()
 
-    suspend fun guide(): SalahGuide = mutex.withLock { cached ?: SalahGuide.parse(load()).also { cached = it } }
+    /** Changing the language only changes the words: ids, order and Arabic are the same in every file. */
+    suspend fun guide(language: Language = AppLanguage.current): SalahGuide = mutex.withLock {
+        cached.getOrPut(language) { SalahGuide.parse(load(language)) }
+    }
 
+    /** The guide in the app's language, again each time that changes. */
+    val guideFlow: Flow<SalahGuide> = AppLanguage.changes.map { guide(it) }
     companion object {
-        const val PATH = "files/salah/en.json"
+        fun path(language: Language) = "files/salah/${language.code}.json"
     }
 }
 
@@ -47,17 +55,17 @@ class SalahLearningRepository(
     fun today(): LocalDate = clock.now().toLocalDateTime(timeZone()).date
 
     fun journey(childId: Long): Flow<SalahLearningJourney?> =
-        combine(childDao.observe(childId), learningDao.observeProgress(childId), flow { emit(content.guide()) }) { child, rows, guide ->
+        combine(childDao.observe(childId), learningDao.observeProgress(childId), content.guideFlow) { child, rows, guide ->
             child ?: return@combine null
             SalahLearningJourney(child.name, guide.sections, rows.associate { it.stepId to it.stage })
         }
 
     /** One line per child for the dashboard, such as "Learning to pray: 12 of 43 steps". */
     fun summaries(): Flow<Map<Long, String>> =
-        combine(childDao.observeAll(), learningDao.observeAllProgress(), flow { emit(content.guide()) }) { kids, rows, guide ->
+        combine(childDao.observeAll(), learningDao.observeAllProgress(), content.guideFlow) { kids, rows, guide ->
             val steps = guide.steps.map { it.id }.toSet()
             val learnt = rows.filter { it.stage == SalahStepStage.LEARNT && it.stepId in steps }.groupingBy { it.childId }.eachCount()
-            kids.associate { it.id to "Learning to pray: ${learnt[it.id] ?: 0} of ${steps.size} steps" }
+            kids.associate { it.id to t("Learning to pray: {0} of {1} steps", learnt[it.id] ?: 0, steps.size) }
         }
 
     /**

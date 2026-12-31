@@ -38,7 +38,9 @@ import com.istiqamah.family.data.QuranJourney
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.RangeProposal
 import com.istiqamah.family.domain.Surahs
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.Pill
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.theme.IfColors
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
@@ -60,11 +62,11 @@ fun QuranPathScreen(
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 TopBar(
-                    title = "${data.child.name} · Hifz",
-                    subtitle = "Hifz path",
+                    title = t("{0} · Hifz", data.child.name),
+                    subtitle = t("Hifz path"),
                     onBack = onBack,
                     action = {
-                        if (!data.isDefaultPath) TextButton(onClick = viewModel::resetPath) { Text("Reset", color = IfColors.Emerald) }
+                        if (!data.isDefaultPath) TextButton(onClick = viewModel::resetPath) { Text(t("Reset"), color = IfColors.Emerald) }
                     },
                 )
             }
@@ -73,7 +75,7 @@ fun QuranPathScreen(
                     data.nextProposal?.let { NextRangeCard(it, onStart = { proposal = it }) }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Surahs are learnt from the top. Started surahs keep their place in the journey.",
+                        t("Surahs are learnt from the top. Started surahs keep their place in the journey."),
                         style = MaterialTheme.typography.bodySmall,
                         color = IfColors.Muted,
                     )
@@ -134,17 +136,17 @@ private fun PathRow(index: Int, surah: Int, status: PathStatus, canMoveUp: Boole
         Text("${index + 1}", Modifier.width(28.dp), style = MaterialTheme.typography.labelLarge, color = IfColors.Muted)
         Column(Modifier.weight(1f)) {
             Text(s.name, style = MaterialTheme.typography.titleSmall)
-            Text("Surah ${s.number} · ${s.ayahCount} ayahs", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(t("Surah {0} · {1} ayahs", s.number, s.ayahCount), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
         when (status) {
-            PathStatus.MEMORISED -> Pill("Memorised", IfColors.Mint, IfColors.Emerald)
-            PathStatus.STARTED -> Pill("Started", IfColors.GoldSoft, IfColors.Emerald)
+            PathStatus.MEMORISED -> Pill(t("Memorised"), IfColors.Mint, IfColors.Emerald)
+            PathStatus.STARTED -> Pill(t("Started"), IfColors.GoldSoft, IfColors.Emerald)
             PathStatus.NOT_STARTED -> {}
         }
         Spacer(Modifier.width(8.dp))
-        MoveButton("▲", "Move ${s.name} up", canMoveUp) { onMove(-1) }
+        MoveButton("▲", t("Move {0} up", s.name), canMoveUp) { onMove(-1) }
         Spacer(Modifier.width(4.dp))
-        MoveButton("▼", "Move ${s.name} down", canMoveDown) { onMove(1) }
+        MoveButton("▼", t("Move {0} down", s.name), canMoveDown) { onMove(1) }
     }
 }
 
@@ -154,5 +156,5 @@ private fun MoveButton(symbol: String, description: String, enabled: Boolean, on
         Modifier.size(34.dp).clip(CircleShape).background(if (enabled) IfColors.Chip else IfColors.Chip.copy(alpha = 0.4f))
             .clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { Text(symbol, style = MaterialTheme.typography.labelMedium, color = if (enabled) IfColors.Emerald else IfColors.Muted) }
+    ) { Symbol(symbol, style = MaterialTheme.typography.labelMedium, color = if (enabled) IfColors.Emerald else IfColors.Muted) }
 }

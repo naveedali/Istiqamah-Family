@@ -12,12 +12,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,15 +49,22 @@ import com.istiqamah.family.domain.AgeBand
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
+import com.istiqamah.family.domain.RewardRules
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.domain.isValidTarget
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.Cities
 import com.istiqamah.family.ui.backup.rememberBackupFiles
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Lantern
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.format.formatDate
 import com.istiqamah.family.ui.pin.PinPad
+import com.istiqamah.family.ui.settings.LanguageChips
 import com.istiqamah.family.ui.theme.IfColors
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -68,20 +74,20 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
     Column(Modifier.fillMaxSize().background(IfColors.Cream).safeDrawingPadding()) {
         if (state.step != SetupStep.WELCOME) {
             TextButton(onClick = viewModel::back, modifier = Modifier.padding(start = 8.dp)) {
-                Text("‹ Back", color = IfColors.Emerald)
+                Text(t("‹ Back"), color = IfColors.Emerald)
             }
         }
         when (state.step) {
             SetupStep.WELCOME -> {
                 val files = rememberBackupFiles(content = { "" }, onSaved = {}, onOpened = viewModel::openBackup)
-                Welcome(state.error, state.saving, onStart = viewModel::start, onRestore = files::open)
+                Welcome(state.error, state.saving, onLanguage = viewModel::chooseLanguage, onStart = viewModel::start, onRestore = files::open)
             }
-            SetupStep.CITY -> CityStep("Where does your family live?", onChoose = viewModel::chooseCity)
+            SetupStep.CITY -> CityStep(t("Where does your family live?"), onChoose = viewModel::chooseCity)
             SetupStep.PIN -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 PinPad(
-                    title = if (state.awaitingPinConfirm) "Enter the PIN again" else "Set a parent PIN",
-                    subtitle = state.backup?.let { "Then your backup of ${it.names} from ${formatDate(it.savedOn)} is restored." }
-                        ?: "Settings, approvals and spending stars sit behind this PIN.",
+                    title = if (state.awaitingPinConfirm) t("Enter the PIN again") else t("Set a parent PIN"),
+                    subtitle = state.backup?.let { t("Then your backup of {0} from {1} is restored.", it.names, formatDate(it.savedOn)) }
+                        ?: t("Settings, approvals and spending stars sit behind this PIN."),
                     error = state.pinError,
                     onComplete = viewModel::enterPin,
                 )
@@ -93,24 +99,27 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun Welcome(error: String?, restoring: Boolean, onStart: () -> Unit, onRestore: () -> Unit) {
+private fun Welcome(error: String?, restoring: Boolean, onLanguage: (Language) -> Unit, onStart: () -> Unit, onRestore: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(28.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        LanguageChips(onLanguage)
+        Spacer(Modifier.height(32.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(5) { Lantern(lit = true) } }
         Spacer(Modifier.height(24.dp))
-        Text("Istiqamah Family", style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald)
+        Text(t("Istiqamah Family"), style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Track each child's Salah, Quran and Seerah, and celebrate their effort with stars and lanterns.",
+            t("Track each child's Salah, Quran and Seerah, and celebrate their effort with stars and lanterns."),
             style = MaterialTheme.typography.bodyLarge,
             color = IfColors.Muted,
+            textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))
-        PrimaryButton(if (restoring) "Restoring…" else "Get started", enabled = !restoring, onClick = onStart)
-        TextButton(onClick = onRestore, enabled = !restoring) { Text("Restore from a backup", color = IfColors.Emerald) }
+        PrimaryButton(if (restoring) t("Restoring…") else t("Get started"), enabled = !restoring, onClick = onStart)
+        TextButton(onClick = onRestore, enabled = !restoring) { Text(t("Restore from a backup"), color = IfColors.Emerald) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
     }
 }
@@ -121,7 +130,7 @@ internal fun CityStep(title: String, onChoose: (com.istiqamah.family.prayer.City
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Text(title, style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
         Text(
-            "Prayer times are worked out on the phone from your city. The app never asks for your location.",
+            t("Prayer times are worked out on the phone from your city. The app never asks for your location."),
             style = MaterialTheme.typography.bodyMedium,
             color = IfColors.Muted,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
@@ -135,9 +144,9 @@ internal fun CityStep(title: String, onChoose: (com.istiqamah.family.prayer.City
 private fun ChildrenStep(state: SetupState, viewModel: SetupViewModel) {
     var editing by remember { mutableStateOf(state.children.isEmpty()) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-        Text("Your children", style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
+        Text(t("Your children"), style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
         Text(
-            "Only a first name or nickname and birth year. Targets follow each child's age.",
+            t("Only a first name or nickname and birth year. Targets follow each child's age."),
             style = MaterialTheme.typography.bodyMedium,
             color = IfColors.Muted,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
@@ -146,7 +155,7 @@ private fun ChildrenStep(state: SetupState, viewModel: SetupViewModel) {
             val band = viewModel.ageBandFor(child.birthYear)
             IfCard(Modifier.padding(bottom = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(child.avatar.emoji, style = MaterialTheme.typography.headlineSmall)
+                    Symbol(child.avatar.emoji, style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(child.name, style = MaterialTheme.typography.titleMedium)
@@ -156,7 +165,7 @@ private fun ChildrenStep(state: SetupState, viewModel: SetupViewModel) {
                             color = IfColors.Muted,
                         )
                     }
-                    TextButton(onClick = { viewModel.removeChild(index) }) { Text("Remove", color = IfColors.Muted) }
+                    TextButton(onClick = { viewModel.removeChild(index) }) { Text(t("Remove"), color = IfColors.Muted) }
                 }
             }
         }
@@ -171,12 +180,12 @@ private fun ChildrenStep(state: SetupState, viewModel: SetupViewModel) {
                 onCancel = if (state.children.isEmpty()) null else ({ editing = false }),
             )
         } else if (state.children.size < MAX_CHILDREN) {
-            TextButton(onClick = { editing = true }) { Text("+ Add another child", color = IfColors.Emerald) }
+            TextButton(onClick = { editing = true }) { Text(t("+ Add another child"), color = IfColors.Emerald) }
         }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp)) }
         Spacer(Modifier.height(16.dp))
         if (!editing) {
-            PrimaryButton("Next", enabled = state.children.isNotEmpty(), onClick = viewModel::toRewards)
+            PrimaryButton(t("Next"), enabled = state.children.isNotEmpty(), onClick = viewModel::toRewards)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -185,9 +194,9 @@ private fun ChildrenStep(state: SetupState, viewModel: SetupViewModel) {
 @Composable
 private fun RewardsStep(state: SetupState, viewModel: SetupViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-        Text("First rewards", style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
+        Text(t("First rewards"), style = MaterialTheme.typography.headlineSmall, color = IfColors.Ink)
         Text(
-            "Optional. Children save stars and ask; nothing is spent until you approve. You can change these any time.",
+            t("Optional. Children save stars and ask; nothing is spent until you approve. You can change these any time."),
             style = MaterialTheme.typography.bodyMedium,
             color = IfColors.Muted,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
@@ -198,9 +207,9 @@ private fun RewardsStep(state: SetupState, viewModel: SetupViewModel) {
                     Text(choice.draft.emoji, style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(choice.draft.title, style = MaterialTheme.typography.titleSmall)
+                        Text(RewardRules.displayTitle(choice.draft.title), style = MaterialTheme.typography.titleSmall)
                         if (choice.draft.scope == RewardScope.FAMILY_GOAL) {
-                            Text("Family goal: everyone adds stars", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                            Text(t("Family goal: everyone adds stars"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                         }
                     }
                     OutlinedTextField(
@@ -209,7 +218,7 @@ private fun RewardsStep(state: SetupState, viewModel: SetupViewModel) {
                         modifier = Modifier.width(76.dp),
                         enabled = choice.selected,
                         singleLine = true,
-                        suffix = { Text("★") },
+                        suffix = { Symbol("★") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
                     Switch(choice.selected, onCheckedChange = { viewModel.toggleReward(index) }, Modifier.padding(start = 8.dp))
@@ -218,18 +227,18 @@ private fun RewardsStep(state: SetupState, viewModel: SetupViewModel) {
         }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp)) }
         Spacer(Modifier.height(16.dp))
-        PrimaryButton(if (state.saving) "Saving…" else "Finish setup", enabled = !state.saving, onClick = { viewModel.finish() })
+        PrimaryButton(if (state.saving) t("Saving…") else t("Finish setup"), enabled = !state.saving, onClick = { viewModel.finish() })
         TextButton(onClick = viewModel::skipRewards, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
-            Text("Skip for now", color = IfColors.Muted)
+            Text(t("Skip for now"), color = IfColors.Muted)
         }
         Spacer(Modifier.height(24.dp))
     }
 }
 
 internal fun targetSummary(band: AgeBand, prayers: Set<Prayer>): String = when (band) {
-    AgeBand.EARLY_LEARNER -> "${prayers.size} practice prayer${if (prayers.size == 1) "" else "s"}"
-    AgeBand.SALAH_LEARNER -> "practising all five"
-    AgeBand.YOUNG_PRACTISER -> "all five, logs with your approval"
+    AgeBand.EARLY_LEARNER -> plural(prayers.size, "{0} practice prayer", "{0} practice prayers")
+    AgeBand.SALAH_LEARNER -> t("practising all five")
+    AgeBand.YOUNG_PRACTISER -> t("all five, logs with your approval")
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -240,7 +249,7 @@ internal fun ChildForm(
     onSave: (ChildDraft) -> Unit,
     onCancel: (() -> Unit)?,
     initial: ChildDraft? = null,
-    saveLabel: String = "Add child",
+    saveLabel: String = t("Add child"),
 ) {
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
     var yearText by remember { mutableStateOf(initial?.birthYear?.toString().orEmpty()) }
@@ -256,17 +265,17 @@ internal fun ChildForm(
 
     IfCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(name, { name = it.take(20) }, label = { Text("First name or nickname") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { name = it.take(20) }, label = { Text(t("First name or nickname")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
                 yearText,
                 { yearText = it.filter(Char::isDigit).take(4) },
-                label = { Text("Birth year") },
+                label = { Text(t("Birth year")) },
                 supportingText = {
                     Text(
                         when {
-                            yearText.length < 4 -> "Ages 4 to 14"
-                            band == null -> "Istiqamah Family is for ages 4 to 14"
-                            else -> "${band.label}, age ${currentYear - year}"
+                            yearText.length < 4 -> t("Ages 4 to 14")
+                            band == null -> t("Istiqamah Family is for ages 4 to 14")
+                            else -> t("{0}, age {1}", band.label, currentYear - year)
                         },
                     )
                 },
@@ -274,7 +283,7 @@ internal fun ChildForm(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text("Avatar", style = MaterialTheme.typography.labelLarge)
+            Text(t("Avatar"), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Avatar.entries.forEach { a ->
                     Box(
@@ -282,11 +291,11 @@ internal fun ChildForm(
                             .background(if (a == avatar) IfColors.Gold else IfColors.Chip)
                             .clickable { avatar = a },
                         contentAlignment = Alignment.Center,
-                    ) { Text(a.emoji) }
+                    ) { Symbol(a.emoji) }
                 }
             }
             if (band == AgeBand.EARLY_LEARNER) {
-                Text("Practice prayers (pick 1 or 2)", style = MaterialTheme.typography.labelLarge)
+                Text(t("Practice prayers (pick 1 or 2)"), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Prayer.entries.forEach { p ->
                         val selected = target.orEmpty().contains(p)
@@ -298,18 +307,18 @@ internal fun ChildForm(
                     }
                 }
             }
-            Text("Tracks", style = MaterialTheme.typography.labelLarge)
+            Text(t("Tracks"), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                IfChip("Salah", true) {}
-                listOf(Track.QURAN to "Quran", Track.SEERAH to "Seerah", Track.GOOD_DEEDS to "Good deeds").forEach { (t, label) ->
+                IfChip(t("Salah"), true) {}
+                listOf(Track.QURAN to t("Quran"), Track.SEERAH to t("Seerah"), Track.GOOD_DEEDS to t("Good deeds")).forEach { (t, label) ->
                     IfChip(label, t in tracks) { tracks = if (t in tracks) tracks - t else tracks + t }
                 }
             }
             if (Track.QURAN in tracks) {
-                Text("Quran mode", style = MaterialTheme.typography.labelLarge)
+                Text(t("Quran mode"), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(QuranMode.QAIDA to "Qaida", QuranMode.READING to "Reading", QuranMode.HIFZ to "Hifz").forEach { (m, label) ->
-                        IfChip(label, quranMode == m) { quranMode = m }
+                    QuranMode.entries.forEach { m ->
+                        IfChip(m.label, quranMode == m) { quranMode = m }
                     }
                 }
             }
@@ -322,7 +331,7 @@ internal fun ChildForm(
                         onSave(ChildDraft(name.trim(), avatar, year!!, tracks, quranMode, target))
                     },
                 )
-                if (onCancel != null) TextButton(onClick = onCancel) { Text("Cancel", color = IfColors.Muted) }
+                if (onCancel != null) TextButton(onClick = onCancel) { Text(t("Cancel"), color = IfColors.Muted) }
             }
         }
     }
@@ -333,7 +342,8 @@ fun IfChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
+        // Nastaliq letters hang below the line, so the chip needs more room.
+        label = { Text(label, Modifier.padding(vertical = if (AppLanguage.current.nastaliq) 6.dp else 0.dp)) },
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = IfColors.Emerald,
             selectedLabelColor = IfColors.Card,
@@ -348,7 +358,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier.fillMaxWidth(), en
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(52.dp),
+        modifier = modifier.heightIn(min = 52.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(containerColor = IfColors.Emerald, contentColor = IfColors.Card),
     ) { Text(text, style = MaterialTheme.typography.titleSmall) }

@@ -23,6 +23,7 @@ import com.istiqamah.family.domain.Garden
 import com.istiqamah.family.domain.Plant
 import com.istiqamah.family.domain.PlantKind
 import com.istiqamah.family.domain.PlantSpot
+import com.istiqamah.family.i18n.plural
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -58,7 +59,7 @@ fun GardenCanvas(
         modifier
             .fillMaxWidth()
             .height(SKY_HEIGHT + ROW_HEIGHT * rows)
-            .semantics { contentDescription = "Garden with ${plants.size} plant${if (plants.size == 1) "" else "s"}" }
+            .semantics { contentDescription = plural(plants.size, "Garden with {0} plant", "Garden with {0} plants") }
             .pointerInput(plants) {
                 detectTapGestures { tap ->
                     val cell = size.width / Garden.PER_ROW.toFloat()

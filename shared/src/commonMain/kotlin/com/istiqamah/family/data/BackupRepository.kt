@@ -4,13 +4,16 @@ import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.domain.Pin
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.LanguageRepository
+import com.istiqamah.family.i18n.t
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 /** Saves the whole family to a file the parent keeps, and brings it back. Nothing leaves the phone by itself. */
 class BackupRepository(
@@ -21,6 +24,7 @@ class BackupRepository(
     private val store: SettingsStore,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val languages: LanguageRepository = LanguageRepository(store),
 ) {
     private val tables = db.backupDao()
 
@@ -39,7 +43,7 @@ class BackupRepository(
             app = Backup.APP,
             version = AppDatabase.VERSION,
             savedOn = today(),
-            family = BackupFamily(requireNotNull(db.familyDao().get()) { "Not set up yet" }),
+            family = BackupFamily(requireNotNull(db.familyDao().get()) { "Not set up yet" }, AppLanguage.current),
             children = children,
             starValues = db.starValuesDao().get(),
             pastTargets = tables.pastTargets(),
@@ -97,8 +101,9 @@ class BackupRepository(
                 db.familyDao().upsert(backup.family.toEntity(pinHash))
             }
         } catch (e: androidx.sqlite.SQLiteException) {
-            throw BackupProblem("That backup file is damaged and can't be restored. Nothing was changed.")
+            throw BackupProblem(t("That backup file is damaged and can't be restored. Nothing was changed."))
         }
+        if (newPin != null) languages.adopt(backup.family.language)
         backup.seen.forEach(seen::restore)
         backup.reminders?.let { reminders.update(it.toSettings()) }
         backup.support?.let { support.restore(it.tipped, it.neverAsk) }

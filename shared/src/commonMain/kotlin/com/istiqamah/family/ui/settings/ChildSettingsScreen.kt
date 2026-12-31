@@ -26,6 +26,7 @@ import com.istiqamah.family.data.ChildDraft
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.toDraft
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.setup.ChildForm
@@ -62,7 +63,7 @@ fun ChildSettingsScreen(
 
     saving?.let { draft ->
         PinDialog(
-            action = if (child == null) "add a child" else "change ${child.name}'s details",
+            action = if (child == null) t("add a child") else t("change {0}'s details", child.name),
             verify = verifyPin,
             onUnlocked = {
                 saving = null
@@ -77,18 +78,17 @@ fun ChildSettingsScreen(
         Removal.CONFIRM -> AlertDialog(
             onDismissRequest = { removal = Removal.NONE },
             containerColor = IfColors.Cream,
-            title = { Text("Remove ${child.name}?", style = MaterialTheme.typography.titleLarge) },
+            title = { Text(t("Remove {0}?", child.name), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    "This deletes ${child.name}'s prayers, stars, Quran, Seerah and everything else for good, including stars " +
-                        "they gave to family goals. If you might want them back, save a backup first.",
+                    t("This deletes {0}'s prayers, stars, Quran, Seerah and everything else for good, including stars they gave to family goals. If you might want them back, save a backup first.", child.name),
                 )
             },
-            confirmButton = { TextButton(onClick = { removal = Removal.PIN }) { Text("Remove", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { removal = Removal.NONE }) { Text("Cancel", color = IfColors.Muted) } },
+            confirmButton = { TextButton(onClick = { removal = Removal.PIN }) { Text(t("Remove"), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { removal = Removal.NONE }) { Text(t("Cancel"), color = IfColors.Muted) } },
         )
         Removal.PIN -> PinDialog(
-            action = "remove ${child.name}",
+            action = t("remove {0}", child.name),
             alwaysAsk = true,
             verify = verifyPin,
             onUnlocked = {
@@ -114,7 +114,7 @@ internal fun ChildSettingsContent(
     onRemove: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = "Settings", subtitle = child?.name ?: "Add a child", onBack = onBack)
+        TopBar(title = t("Settings"), subtitle = child?.name ?: t("Add a child"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ChildForm(
                 currentYear = currentYear,
@@ -122,18 +122,17 @@ internal fun ChildSettingsContent(
                 onSave = onSave,
                 onCancel = onBack,
                 initial = child?.toDraft(),
-                saveLabel = if (child == null) "Add child" else "Save changes",
+                saveLabel = if (child == null) t("Add child") else t("Save changes"),
             )
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (child != null) {
                 Text(
-                    "Stars and progress are kept when you change these. New prayer targets start today, so lanterns " +
-                        "already lit stay lit.",
+                    t("Stars and progress are kept when you change these. New prayer targets start today, so lanterns already lit stay lit."),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                 )
                 if (canRemove) {
-                    TextButton(onClick = onRemove) { Text("Remove ${child.name}", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = onRemove) { Text(t("Remove {0}", child.name), color = MaterialTheme.colorScheme.error) }
                 }
             }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))

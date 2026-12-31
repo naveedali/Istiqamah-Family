@@ -1,7 +1,14 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.AppLanguage
+import com.istiqamah.family.i18n.Language
+import com.istiqamah.family.i18n.urduSurahNames
+
 /** One surah of the Quran: its number (1 to 114), transliterated name and ayah count (Hafs). */
-data class Surah(val number: Int, val name: String, val ayahCount: Int)
+data class Surah(val number: Int, private val transliteration: String, val ayahCount: Int) {
+    /** In the app's language: transliterated in English, in Arabic script in Urdu. */
+    val name: String get() = if (AppLanguage.current == Language.URDU) urduSurahNames[number - 1] else transliteration
+}
 
 /** Bundled metadata for all 114 surahs, so the tracker works offline. */
 object Surahs {

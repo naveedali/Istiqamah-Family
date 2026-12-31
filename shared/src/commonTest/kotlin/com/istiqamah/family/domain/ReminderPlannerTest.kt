@@ -3,12 +3,8 @@ package com.istiqamah.family.domain
 import com.batoulapps.adhan2.CalculationMethod
 import com.istiqamah.family.data.InMemorySettingsStore
 import com.istiqamah.family.data.ReminderSettingsRepository
+import com.istiqamah.family.i18n.joinNames
 import com.istiqamah.family.prayer.PrayerTimesCalculator
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -16,6 +12,11 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 class ReminderPlannerTest {
     private val zone = TimeZone.UTC
@@ -86,9 +87,9 @@ class ReminderPlannerTest {
     }
 
     @Test fun joinsNamesNaturally() {
-        assertEquals("Yusuf", ReminderPlanner.joinNames(listOf("Yusuf")))
-        assertEquals("Yusuf and Maryam", ReminderPlanner.joinNames(listOf("Yusuf", "Maryam")))
-        assertEquals("Ali, Yusuf and Maryam", ReminderPlanner.joinNames(listOf("Ali", "Yusuf", "Maryam")))
+        assertEquals("Yusuf", joinNames(listOf("Yusuf")))
+        assertEquals("Yusuf and Maryam", joinNames(listOf("Yusuf", "Maryam")))
+        assertEquals("Ali, Yusuf and Maryam", joinNames(listOf("Ali", "Yusuf", "Maryam")))
     }
 
     @Test fun followsTheClocksChangingInTheFamilysZone() {

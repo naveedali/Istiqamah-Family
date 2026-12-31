@@ -14,13 +14,15 @@ import com.istiqamah.family.domain.RewardDraft
 import com.istiqamah.family.domain.RewardRules
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.StarSource
+import com.istiqamah.family.i18n.joinNames
+import com.istiqamah.family.i18n.t
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /** What happened when a parent approved a request. */
 sealed interface ApproveResult {
@@ -59,7 +61,7 @@ class RewardsRepository(
         val reward = requireNotNull(rewardDao.reward(id)) { "No reward $id" }
         validate(draft)
         rewardDao.updateReward(
-            reward.copy(title = draft.title.trim(), emoji = draft.emoji, price = draft.price, scope = draft.scope, childId = draft.childId.takeIf { draft.scope == RewardScope.CHILD }),
+            reward.copy(title = RewardRules.storedTitle(draft.title.trim()), emoji = draft.emoji, price = draft.price, scope = draft.scope, childId = draft.childId.takeIf { draft.scope == RewardScope.CHILD }),
         )
     }
 
@@ -81,7 +83,7 @@ class RewardsRepository(
         validate(draft)
         return rewardDao.insertReward(
             RewardEntity(
-                title = draft.title.trim(),
+                title = RewardRules.storedTitle(draft.title.trim()),
                 emoji = draft.emoji,
                 price = draft.price,
                 scope = draft.scope,
@@ -92,10 +94,10 @@ class RewardsRepository(
     }
 
     private suspend fun validate(draft: RewardDraft) {
-        require(draft.title.isNotBlank()) { "Give the reward a name" }
-        require(RewardRules.isValidPrice(draft.price)) { "Price must be between 1 and ${RewardRules.MAX_PRICE} stars" }
+        require(draft.title.isNotBlank()) { t("Give the reward a name") }
+        require(RewardRules.isValidPrice(draft.price)) { t("Price must be between 1 and {0} stars", RewardRules.MAX_PRICE) }
         if (draft.scope == RewardScope.CHILD) {
-            requireNotNull(draft.childId?.let { childDao.get(it) }) { "Choose which child this reward is for" }
+            requireNotNull(draft.childId?.let { childDao.get(it) }) { t("Choose which child this reward is for") }
         }
     }
 
@@ -112,18 +114,18 @@ class RewardsRepository(
     suspend fun contribute(childId: Long, rewardId: Long, stars: Int): Long = write {
         val reward = requireNotNull(rewardDao.reward(rewardId)) { "No reward $rewardId" }
         require(reward.scope == RewardScope.FAMILY_GOAL) { "Only family goals take contributions" }
-        require(stars > 0) { "Add at least one star" }
+        require(stars > 0) { t("Add at least one star") }
         ask(childId, reward, stars)
     }
 
     private suspend fun ask(childId: Long, reward: RewardEntity, stars: Int): Long {
         requireNotNull(childDao.get(childId)) { "No child $childId" }
-        require(reward.active) { "That reward isn't available any more" }
-        require(RewardRules.isVisibleTo(reward.scope, reward.childId, childId)) { "That reward is for someone else" }
+        require(reward.active) { t("That reward isn't available any more") }
+        require(RewardRules.isVisibleTo(reward.scope, reward.childId, childId)) { t("That reward is for someone else") }
         val pending = rewardDao.pendingFor(childId)
-        require(pending.none { it.rewardId == reward.id }) { "Already waiting for Baba or Mama" }
+        require(pending.none { it.rewardId == reward.id }) { t("Already waiting for Baba or Mama") }
         val available = ledgerDao.balance(childId) - pending.sumOf { it.price }
-        require(stars <= available) { "Not enough stars yet" }
+        require(stars <= available) { t("Not enough stars yet") }
         return rewardDao.insertRedemption(RedemptionEntity(rewardId = reward.id, childId = childId, price = stars, requestedAt = nowMs()))
     }
 
@@ -267,17 +269,15 @@ fun pendingSummary(items: List<PendingItem>): String? {
     val theirs = items.filter { it.child.id == first.child.id }
     val asks = theirs.map { item ->
         when (item) {
-            is PendingItem.Prayer -> "log ${item.approval.log.prayer.displayName}"
+            is PendingItem.Prayer -> t("log {0}", item.approval.log.prayer.displayName)
             is PendingItem.Redemption ->
-                if (item.isContribution) "add ${item.redemption.price} stars to ‘${item.reward.title}’" else "redeem ‘${item.reward.title}’"
+                if (item.isContribution) t("add {0} stars to ‘{1}’", item.redemption.price, RewardRules.displayTitle(item.reward.title))
+                else t("redeem ‘{0}’", RewardRules.displayTitle(item.reward.title))
         }
     }
-    val joined = when (asks.size) {
-        1 -> asks.single()
-        else -> asks.dropLast(1).joinToString(", ") + " and " + asks.last()
-    }
     val others = items.size - theirs.size
-    return "${first.child.name} asked to $joined" + if (others > 0) " · $others more" else ""
+    return if (others > 0) t("{0} asked to {1} · {2} more", first.child.name, joinNames(asks), others)
+    else t("{0} asked to {1}", first.child.name, joinNames(asks))
 }
 
 data class GoalProgress(val reward: RewardEntity, val pooled: Int, val pending: Int) {

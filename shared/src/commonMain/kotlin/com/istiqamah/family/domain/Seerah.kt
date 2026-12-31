@@ -1,9 +1,11 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.msg
+import com.istiqamah.family.i18n.t
+import kotlin.math.ceil
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.math.ceil
 
 /** The bundled Seerah library: 40 lessons in 8 units. Kept as data so a teacher can replace it. */
 @Serializable
@@ -53,7 +55,11 @@ data class SeerahActivity(
 )
 
 /** The three steps of each lesson, each earning stars once. */
-enum class SeerahStep(val label: String) { HEARD("Heard"), ANSWERED("Answered"), ACTIVITY("Activity") }
+enum class SeerahStep(private val english: String) {
+    HEARD(msg("Heard")), ANSWERED(msg("Answered")), ACTIVITY(msg("Activity"));
+
+    val label: String get() = t(english)
+}
 
 /** A child's progress on one lesson, as the rules see it. */
 data class LessonProgress(

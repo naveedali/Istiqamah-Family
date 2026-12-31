@@ -16,12 +16,13 @@ import com.istiqamah.family.domain.ReportWeek
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Targets
 import com.istiqamah.family.domain.WeeklyFocus
+import com.istiqamah.family.i18n.plural
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 /**
  * The parent's weekly report, computed from the existing tables. One query per table for the
@@ -179,6 +180,6 @@ data class WeeklyReport(val week: ReportWeek, val daysSoFar: Int, val children: 
         get() {
             val n = children.size
             val lit = children.sumOf { it.litDays }
-            return "$n ${if (n == 1) "child" else "children"} · $lit lantern${if (lit == 1) "" else "s"} lit"
+            return plural(n, "{0} child", "{0} children") + " · " + plural(lit, "{0} lantern lit", "{0} lanterns lit")
         }
 }

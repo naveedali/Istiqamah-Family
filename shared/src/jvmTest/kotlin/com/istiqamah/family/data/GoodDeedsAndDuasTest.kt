@@ -12,9 +12,6 @@ import com.istiqamah.family.domain.ReportWeek
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.prayer.Cities
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.TimeZone
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -27,6 +24,9 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
 
 class GoodDeedsAndDuasTest {
     private var now = Instant.parse("2026-12-30T14:00:00Z")
@@ -167,7 +167,7 @@ class DuaContentTest {
         library.duas.forEach { dua ->
             assertTrue(dua.arabic.any { it in '\u0621'..'\u064A' }, "${dua.id} has Arabic")
             assertFalse(dua.arabic.any { it in 'A'..'z' }, "${dua.id} Arabic has no Latin letters")
-            assertTrue(listOf(dua.title, dua.emoji, dua.transliteration, dua.meaning, dua.source).all { it.isNotBlank() }, dua.id)
+            assertTrue(listOf(dua.title, dua.emoji, dua.transliteration.orEmpty(), dua.meaning, dua.source).all { it.isNotBlank() }, dua.id)
             assertFalse(dua.reviewed, "${dua.id}: only a teacher marks a dua reviewed")
         }
     }

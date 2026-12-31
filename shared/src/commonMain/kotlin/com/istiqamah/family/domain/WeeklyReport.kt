@@ -1,5 +1,7 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -22,9 +24,9 @@ data class ReportWeek(val start: LocalDate) {
     /** "Week of 21–27 Dec", or "Week of 28 Dec – 3 Jan" across months. */
     val title: String
         get() = if (start.month == end.month) {
-            "Week of ${start.day}–${end.day} ${monthShort(end)}"
+            t("Week of {0}–{1} {2}", start.day, end.day, monthName(end))
         } else {
-            "Week of ${start.day} ${monthShort(start)} – ${end.day} ${monthShort(end)}"
+            t("Week of {0} {1} – {2} {3}", start.day, monthName(start), end.day, monthName(end))
         }
 
     /** Days of this week that have begun by [today]: 7 for past weeks. */
@@ -42,8 +44,6 @@ data class ReportWeek(val start: LocalDate) {
         /** 0 is this week, -1 last week, and so on. */
         fun offset(today: LocalDate, weeksBack: Int): ReportWeek =
             ReportWeek(of(today).start.minus(DatePeriod(days = 7 * weeksBack.coerceAtLeast(0))))
-
-        private fun monthShort(date: LocalDate) = date.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
     }
 }
 
@@ -110,7 +110,7 @@ object WeeklyFocus {
         val (prayer, days) = weakest
         return Focus(
             FocusKind.PRAYER,
-            "${prayer.displayName} was logged $days of ${input.daysSoFar} days. Try praying ${prayer.displayName} together this week.",
+            t("{0} was logged {1} of {2} days. Try praying {0} together this week.", prayer.displayName, days, input.daysSoFar),
         )
     }
 
@@ -119,7 +119,12 @@ object WeeklyFocus {
         val n = input.overdueRevisions
         return Focus(
             FocusKind.REVISION,
-            "$n revision${if (n == 1) " is" else "s are"} overdue. A short revision together each day keeps what ${input.name} has memorised strong.",
+            plural(
+                n,
+                "{0} revision is overdue. A short revision together each day keeps what {1} has memorised strong.",
+                "{0} revisions are overdue. A short revision together each day keeps what {1} has memorised strong.",
+                input.name,
+            ),
         )
     }
 
@@ -127,21 +132,21 @@ object WeeklyFocus {
         if (Track.QURAN !in input.tracks) return null
         val gap = input.daysSinceQuran
         return when {
-            gap == null -> Focus(FocusKind.QURAN_GAP, "No Quran practice logged yet. Even a few minutes together each day is a beautiful start.")
-            gap >= QURAN_GAP_DAYS -> Focus(FocusKind.QURAN_GAP, "No Quran practice for $gap days. Even a few minutes a day helps it stay in the heart.")
+            gap == null -> Focus(FocusKind.QURAN_GAP, t("No Quran practice logged yet. Even a few minutes together each day is a beautiful start."))
+            gap >= QURAN_GAP_DAYS -> Focus(FocusKind.QURAN_GAP, t("No Quran practice for {0} days. Even a few minutes a day helps it stay in the heart.", gap))
             else -> null
         }
     }
 
     fun seerah(input: FocusInput): Focus? {
         if (Track.SEERAH !in input.tracks || input.storiesHeard > 0) return null
-        return Focus(FocusKind.SEERAH, "No Seerah story this week. Try one at bedtime together.")
+        return Focus(FocusKind.SEERAH, t("No Seerah story this week. Try one at bedtime together."))
     }
 
     fun praise(input: FocusInput): Focus = Focus(
         FocusKind.PRAISE,
-        if (input.fullLanternWeek) "A Full Lantern Week, MashaAllah! Tell ${input.name} how proud you are."
-        else "A steady week, MashaAllah. Keep encouraging ${input.name} with warm praise.",
+        if (input.fullLanternWeek) t("A Full Lantern Week, MashaAllah! Tell {0} how proud you are.", input.name)
+        else t("A steady week, MashaAllah. Keep encouraging {0} with warm praise.", input.name),
     )
 }
 
@@ -156,5 +161,5 @@ object ReportReminder {
         else -> null
     }
 
-    fun title(weeksBack: Int): String = if (weeksBack == 0) "This week's report is ready" else "Last week's report"
+    fun title(weeksBack: Int): String = if (weeksBack == 0) t("This week's report is ready") else t("Last week's report")
 }

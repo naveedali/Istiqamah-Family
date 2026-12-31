@@ -8,6 +8,8 @@ import com.istiqamah.family.data.PendingItem
 import com.istiqamah.family.data.RewardsOverview
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.domain.RewardDraft
+import com.istiqamah.family.domain.RewardRules
+import com.istiqamah.family.i18n.t
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,12 +38,12 @@ class RewardsViewModel(private val rewards: RewardsRepository, private val famil
             is PendingItem.Prayer -> family.approve(item.approval.log.id)
             is PendingItem.Redemption -> when (val result = rewards.approve(item.redemption.id)) {
                 ApproveResult.Approved -> _message.value = if (item.isContribution) {
-                    "${item.redemption.price} stars added to ${item.reward.title}"
+                    t("{0} stars added to {1}", item.redemption.price, RewardRules.displayTitle(item.reward.title))
                 } else {
-                    "Approved: ${item.reward.title} for ${item.child.name}"
+                    t("Approved: {0} for {1}", RewardRules.displayTitle(item.reward.title), item.child.name)
                 }
                 is ApproveResult.NotEnoughStars ->
-                    _message.value = "${item.child.name} has ${result.balance} stars now, not enough for ${result.price}"
+                    _message.value = t("{0} has {1} stars now, not enough for {2}", item.child.name, result.balance, result.price)
                 ApproveResult.NotPending -> Unit
             }
         }
@@ -57,17 +59,17 @@ class RewardsViewModel(private val rewards: RewardsRepository, private val famil
 
     fun save(id: Long?, draft: RewardDraft) = run {
         if (id == null) rewards.addReward(draft) else rewards.updateReward(id, draft)
-        _message.value = "Saved ${draft.title.trim()}"
+        _message.value = t("Saved {0}", RewardRules.displayTitle(draft.title.trim()))
     }
 
     fun archive(id: Long) = run {
         rewards.archiveReward(id)
-        _message.value = "Reward archived"
+        _message.value = t("Reward archived")
     }
 
     fun raisePrices(childId: Long, name: String) = run {
         val count = rewards.raiseChildPrices(childId)
-        _message.value = if (count == 0) "$name has no rewards of their own yet" else "Raised $count of $name's prices by 25%"
+        _message.value = if (count == 0) t("{0} has no rewards of their own yet", name) else t("Raised {0} of {1}'s prices by 25%", count, name)
     }
 
     private fun run(block: suspend () -> Unit) {
@@ -75,7 +77,7 @@ class RewardsViewModel(private val rewards: RewardsRepository, private val famil
             try {
                 block()
             } catch (e: IllegalArgumentException) {
-                _message.value = e.message ?: "That didn't work"
+                _message.value = e.message ?: t("That didn't work")
             }
         }
     }

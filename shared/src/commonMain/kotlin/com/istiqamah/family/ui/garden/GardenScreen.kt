@@ -48,7 +48,10 @@ import com.istiqamah.family.domain.Badge
 import com.istiqamah.family.domain.Badges
 import com.istiqamah.family.domain.Garden
 import com.istiqamah.family.domain.PlantKind
+import com.istiqamah.family.i18n.plural
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
 import kotlinx.coroutines.delay
@@ -90,8 +93,8 @@ fun GardenScreen(
 
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
         TopBar(
-            title = if (kidMode) "My garden" else "${garden.child.name}'s garden",
-            subtitle = "${plants.size} plant${if (plants.size == 1) "" else "s"} · ${garden.earned.size} badge${if (garden.earned.size == 1) "" else "s"}",
+            title = if (kidMode) t("My garden") else t("{0}'s garden", garden.child.name),
+            subtitle = plural(plants.size, "{0} plant", "{0} plants") + " · " + plural(garden.earned.size, "{0} badge", "{0} badges"),
             onBack = onBack,
         )
         Tabs(tab) { tab = it }
@@ -122,14 +125,14 @@ fun GardenScreen(
                 Text(
                     when {
                         plant != null -> "${if (plant.kind == PlantKind.SURAH) "🌸" else "🌳"} ${plant.label}"
-                        plants.isNotEmpty() -> "Tap a plant to see what it grew from."
+                        plants.isNotEmpty() -> t("Tap a plant to see what it grew from.")
                         else -> ""
                     },
                     style = if (plant != null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
                     color = if (plant != null) IfColors.Ink else IfColors.Muted,
                 )
                 Text(
-                    "Flowers and palms grow for each surah you memorise. Big trees grow for each Seerah unit you finish. Nothing in your garden ever wilts.",
+                    t("Flowers and palms grow for each surah you memorise. Big trees grow for each Seerah unit you finish. Nothing in your garden ever wilts."),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                 )
@@ -147,7 +150,7 @@ private fun Tabs(selected: Int, onSelect: (Int) -> Unit) {
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.Chip).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        listOf("🌱 Garden", "🏅 Badges").forEachIndexed { i, label ->
+        listOf(t("🌱 Garden"), t("🏅 Badges")).forEachIndexed { i, label ->
             Text(
                 label,
                 Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
@@ -170,11 +173,11 @@ private fun Tabs(selected: Int, onSelect: (Int) -> Unit) {
 private fun BadgeList(garden: GardenState) {
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (garden.earned.isNotEmpty()) {
-            Text("Earned", style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
+            Text(t("Earned"), style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
             garden.earned.forEach { BadgeRow(it) }
         }
         if (garden.locked.isNotEmpty()) {
-            Text("Still growing", style = MaterialTheme.typography.titleMedium, color = IfColors.Ink, modifier = Modifier.padding(top = 6.dp))
+            Text(t("Still growing"), style = MaterialTheme.typography.titleMedium, color = IfColors.Ink, modifier = Modifier.padding(top = 6.dp))
             garden.locked.forEach { BadgeRow(it) }
         }
     }
@@ -187,7 +190,7 @@ private fun BadgeRow(badge: Badge) {
             Box(
                 Modifier.size(48.dp).clip(CircleShape).background(if (badge.earned) IfColors.GoldSoft else IfColors.Chip).alpha(if (badge.earned) 1f else 0.5f),
                 contentAlignment = Alignment.Center,
-            ) { Text(badge.emoji, style = MaterialTheme.typography.titleLarge, modifier = Modifier.alpha(if (badge.earned) 1f else 0.45f)) }
+            ) { Symbol(badge.emoji, style = MaterialTheme.typography.titleLarge, modifier = Modifier.alpha(if (badge.earned) 1f else 0.45f)) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(badge.title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
@@ -203,7 +206,7 @@ private fun BadgeRow(badge: Badge) {
 
 private fun badgeLine(badge: Badge): String {
     val date = badge.earnedOn ?: return badge.progress
-    return if (badge.times > 1) "Earned ${badge.times} times · first on ${Garden.shortDate(date)}" else "Earned ${Garden.shortDate(date)}"
+    return if (badge.times > 1) t("Earned {0} times · first on {1}", badge.times, Garden.shortDate(date)) else t("Earned {0}", Garden.shortDate(date))
 }
 
 /** In kid mode: a badge not seen yet is celebrated once, praise first. */
@@ -232,11 +235,11 @@ fun BadgeCelebration(childId: Long, repository: GardenRepository = koinInject())
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 fresh.forEach { badge ->
-                    Text(badge.emoji, style = MaterialTheme.typography.displaySmall)
+                    Symbol(badge.emoji, style = MaterialTheme.typography.displaySmall)
                     Text(badge.title, style = MaterialTheme.typography.titleMedium, color = IfColors.Emerald, textAlign = TextAlign.Center)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = close) { Text("Alhamdulillah!", color = IfColors.Emerald) } },
+        confirmButton = { TextButton(onClick = close) { Text(t("Alhamdulillah!"), color = IfColors.Emerald) } },
     )
 }

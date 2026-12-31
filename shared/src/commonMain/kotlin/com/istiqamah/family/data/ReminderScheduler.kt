@@ -9,7 +9,11 @@ import com.istiqamah.family.domain.ReminderChild
 import com.istiqamah.family.domain.ReminderPlanner
 import com.istiqamah.family.domain.ReminderSettings
 import com.istiqamah.family.domain.Track
+import com.istiqamah.family.i18n.AppLanguage
 import com.istiqamah.family.prayer.PrayerTimesCalculator
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -18,9 +22,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
 
 /** The phone's side of reminders: local notifications (AlarmManager on Android, UNUserNotificationCenter on iOS). */
 interface ReminderPlatform {
@@ -84,12 +85,14 @@ class ReminderScheduler(
         platform.replaceAll(plan())
     }
 
-    /** While the app runs, reschedules whenever the city, children, targets or settings change. */
+    /** While the app runs, reschedules whenever the city, children, targets, settings or language change. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     suspend fun keepScheduled() {
         val inputs: Flow<Triple<FamilyEntity?, List<ChildEntity>, ReminderSettings>> =
             combine(db.familyDao().observe(), db.childDao().observeAll(), settings.settings) { f, c, s -> Triple(f, c, s) }
-        inputs.map { (f, c, s) -> Triple(f?.copy(pinHash = ""), c, s) }.distinctUntilChanged().debounce(300).collectLatest { (family, children, s) ->
+        val changed = inputs.map { (f, c, s) -> Triple(f?.copy(pinHash = ""), c, s) }.distinctUntilChanged()
+        // The reminders' words are fixed when they are scheduled, so a new language replaces them.
+        combine(changed, AppLanguage.changes) { input, _ -> input }.debounce(300).collectLatest { (family, children, s) ->
             platform.replaceAll(if (family == null) emptyList() else plan(family, children, s, platform.horizon))
         }
     }

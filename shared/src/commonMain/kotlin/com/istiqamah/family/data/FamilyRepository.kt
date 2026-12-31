@@ -28,7 +28,9 @@ import com.istiqamah.family.domain.StarSource
 import com.istiqamah.family.domain.Targets
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.domain.isValidTarget
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -37,7 +39,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 const val MAX_CHILDREN = 6
 
@@ -90,8 +91,8 @@ class FamilyRepository(
 
     /** [rewards] come from the optional "First rewards" step; they are all shared or family goals. */
     suspend fun completeSetup(pin: String, city: City, children: List<ChildDraft>, rewards: List<RewardDraft> = emptyList()) {
-        require(Pin.isValidFormat(pin)) { "PIN must be ${Pin.LENGTH} digits" }
-        require(children.size in 1..MAX_CHILDREN) { "Add between 1 and $MAX_CHILDREN children" }
+        require(Pin.isValidFormat(pin)) { t("PIN must be {0} digits", Pin.LENGTH) }
+        require(children.size in 1..MAX_CHILDREN) { t("Add between 1 and {0} children", MAX_CHILDREN) }
         db.useWriterConnection { tx ->
             tx.immediateTransaction {
                 familyDao.upsert(
@@ -115,9 +116,9 @@ class FamilyRepository(
     }
 
     suspend fun addChild(draft: ChildDraft): Long {
-        require(draft.name.isNotBlank()) { "Add a name" }
+        require(draft.name.isNotBlank()) { t("Add a name") }
         return write {
-            require(childDao.count() < MAX_CHILDREN) { "A family can have up to $MAX_CHILDREN children" }
+            require(childDao.count() < MAX_CHILDREN) { t("A family can have up to {0} children", MAX_CHILDREN) }
             insertChild(draft)
         }
     }
@@ -151,7 +152,7 @@ class FamilyRepository(
      * progress are all kept, and lanterns already lit stay lit.
      */
     suspend fun updateChild(childId: Long, draft: ChildDraft) {
-        require(draft.name.isNotBlank()) { "Add a name" }
+        require(draft.name.isNotBlank()) { t("Add a name") }
         write {
             val child = requireNotNull(childDao.get(childId)) { "No child $childId" }
             val next = draft.toEntity(child.sortOrder, child.colour)
@@ -182,14 +183,14 @@ class FamilyRepository(
 
     /** Deletes a child and everything recorded for them. The last child can't be removed. */
     suspend fun removeChild(childId: Long) = write {
-        require(childDao.count() > 1) { "A family needs at least one child" }
+        require(childDao.count() > 1) { t("A family needs at least one child") }
         childDao.delete(childId)
     }
 
     // ---- Settings ----------------------------------------------------------------------------
 
     suspend fun changePin(pin: String) {
-        require(Pin.isValidFormat(pin)) { "PIN must be ${Pin.LENGTH} digits" }
+        require(Pin.isValidFormat(pin)) { t("PIN must be {0} digits", Pin.LENGTH) }
         updateFamily { it.copy(pinHash = Pin.hash(pin)) }
     }
 
@@ -206,7 +207,7 @@ class FamilyRepository(
 
     /** Applies to stars earned from now on. */
     suspend fun changeStarRules(rules: StarRules) {
-        require(rules.isValid) { "Star values must be between 0 and ${StarRules.MAX_VALUE}" }
+        require(rules.isValid) { t("Star values must be between 0 and {0}", StarRules.MAX_VALUE) }
         write {
             db.starValuesDao().upsert(StarValuesEntity(rules))
             familyDao.upsert(requireNotNull(familyDao.get()).copy(starCap = rules.dailyCap))
@@ -280,7 +281,7 @@ class FamilyRepository(
                 awarded = award(childId, date, StarSource.SALAH, sourceId, requested)
             }
             LogResult(
-                praise = if (status.counts) Praise.lineFor(logId.toInt() + prayer.ordinal) else "Let's try again next prayer, in sha Allah.",
+                praise = if (status.counts) Praise.lineFor(logId.toInt() + prayer.ordinal) else t("Let's try again next prayer, in sha Allah."),
                 starsAwarded = awarded,
                 waitingForApproval = needsApproval,
                 cappedBy = requested - awarded,

@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.domain.StarValue
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.setup.PrimaryButton
@@ -57,7 +59,7 @@ fun StarValuesScreen(
 
     saving?.let { wanted ->
         PinDialog(
-            action = "change star values",
+            action = t("change star values"),
             verify = verifyPin,
             onUnlocked = {
                 saving = null
@@ -72,10 +74,10 @@ fun StarValuesScreen(
 internal fun StarValuesContent(current: StarRules, onBack: () -> Unit, onSave: (StarRules) -> Unit) {
     var draft by remember(current) { mutableStateOf(current) }
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = "Settings", subtitle = "Star values", onBack = onBack)
+        TopBar(title = t("Settings"), subtitle = t("Star values"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                "Changes count from now on. Stars your children already have stay as they are.",
+                t("Changes count from now on. Stars your children already have stay as they are."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = IfColors.Muted,
             )
@@ -91,15 +93,15 @@ internal fun StarValuesContent(current: StarRules, onBack: () -> Unit, onSave: (
             }
             IfCard {
                 Column {
-                    Text("Daily limit", style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
-                    Stepper("Most stars a child can earn in a day", draft.dailyCap, StarRules.MIN_DAILY_CAP..StarRules.MAX_DAILY_CAP, step = 5) {
+                    Text(t("Daily limit"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
+                    Stepper(t("Most stars a child can earn in a day"), draft.dailyCap, StarRules.MIN_DAILY_CAP..StarRules.MAX_DAILY_CAP, step = 5) {
                         draft = draft.copy(dailyCap = it)
                     }
                 }
             }
-            PrimaryButton("Save star values", enabled = draft != current, onClick = { onSave(draft) })
+            PrimaryButton(t("Save star values"), enabled = draft != current, onClick = { onSave(draft) })
             TextButton(onClick = { draft = StarRules() }, enabled = draft != StarRules(), modifier = Modifier.fillMaxWidth()) {
-                Text("Use the suggested values", color = if (draft != StarRules()) IfColors.Emerald else IfColors.Muted)
+                Text(t("Use the suggested values"), color = if (draft != StarRules()) IfColors.Emerald else IfColors.Muted)
             }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
@@ -111,7 +113,7 @@ private fun Stepper(label: String, value: Int, range: IntRange, step: Int, onCha
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
         Spacer(Modifier.width(8.dp))
-        RoundButton("−", "Fewer stars: $label", enabled = value > range.first) { onChange((value - step).coerceIn(range)) }
+        RoundButton("−", t("Fewer stars: {0}", label), enabled = value > range.first) { onChange((value - step).coerceIn(range)) }
         Text(
             "$value ★",
             Modifier.width(56.dp),
@@ -119,7 +121,7 @@ private fun Stepper(label: String, value: Int, range: IntRange, step: Int, onCha
             color = IfColors.Ink,
             textAlign = TextAlign.Center,
         )
-        RoundButton("+", "More stars: $label", enabled = value < range.last) { onChange((value + step).coerceIn(range)) }
+        RoundButton("+", t("More stars: {0}", label), enabled = value < range.last) { onChange((value + step).coerceIn(range)) }
     }
 }
 
@@ -129,5 +131,5 @@ private fun RoundButton(symbol: String, description: String, enabled: Boolean, o
         Modifier.size(44.dp).alpha(if (enabled) 1f else 0.35f).clip(CircleShape).background(IfColors.Chip)
             .clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { Text(symbol, style = MaterialTheme.typography.titleLarge, color = IfColors.Emerald) }
+    ) { Symbol(symbol, style = MaterialTheme.typography.titleLarge, color = IfColors.Emerald) }
 }

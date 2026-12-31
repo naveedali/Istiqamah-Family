@@ -31,6 +31,17 @@ It never contains the PIN. It carries the database version, and an app older tha
 add a table, add it to `Backup`, `BackupDao` and `BackupRepository`; when you add a column, give it a default
 value so older files still open.
 
+## Languages
+
+English and Urdu. The app follows the phone's language until a parent picks one on the first screen or in Settings.
+
+- Screen text is written in English in the code, inside `t("…")`, `plural(…)` or `msg("…")` (`i18n/Text.kt`). The
+  Urdu for each one is in `i18n/UrduText.kt`; surah, city and country names are in `i18n/UrduNames.kt`.
+- Duas, prayer steps and Seerah stories have one file per language: `composeResources/files/{duas,salah,seerah}/`.
+- `TranslationsTest` fails when a text has no Urdu, when a placeholder is lost, or when the Urdu content no longer
+  has the same lessons, steps and Arabic as the English.
+- To add a language, add it to `Language` in `i18n/AppLanguage.kt` with its text table, names and three content files.
+
 ## Stack
 
 Kotlin 2.5.0 · Compose Multiplatform 1.13.0 · AGP 9.5.3 · Gradle 9.9.4 · Room KMP 2.8.5 (bundled SQLite)
@@ -53,7 +64,9 @@ Requirements: JDK 17+, Android SDK 36, Xcode 16 or newer for iOS.
 open iosApp/iosApp.xcodeproj            # then Run; set your team in iosApp/Configuration/Config.xcconfig for a device
 ```
 
-Fonts: Nunito, SIL Open Font License (see `licenses/Nunito-OFL.txt`).
+Fonts, both under the SIL Open Font License: Nunito (`licenses/Nunito-OFL.txt`) and Noto Nastaliq Urdu
+(`licenses/NotoNastaliqUrdu-OFL.txt`). The Nastaliq file is changed in one way: the ﷺ sign (U+FDFA) is drawn at 55% of
+its size, because the original is taller than a line and ran into the lines around it.
 
 City data: [GeoNames](https://www.geonames.org), CC BY 4.0 (see `licenses/GeoNames.txt`). `tools/cities/build_cities.py`
 rebuilds the list and explains its format.

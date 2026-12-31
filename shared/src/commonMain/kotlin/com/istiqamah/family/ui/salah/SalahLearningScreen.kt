@@ -37,13 +37,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.data.SalahLearningJourney
 import com.istiqamah.family.domain.SalahSection
 import com.istiqamah.family.domain.SalahStep
 import com.istiqamah.family.domain.SalahStepStage
+import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Pill
+import com.istiqamah.family.ui.components.Symbol
+import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.duas.ArabicStyle
 import com.istiqamah.family.ui.duas.StageChip
 import com.istiqamah.family.ui.pin.PinDialog
@@ -79,20 +81,20 @@ fun SalahLearningScreen(
         AlertDialog(
             onDismissRequest = { confirmKnown = null },
             containerColor = IfColors.Cream,
-            title = { Text("${data.childName} already knows this?", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("Every step in \"${section.title}\" will be marked as learnt. This gives no stars.") },
+            title = { Text(t("{0} already knows this?", data.childName), style = MaterialTheme.typography.titleLarge) },
+            text = { Text(t("Every step in \"{0}\" will be marked as learnt. This gives no stars.", section.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmKnown = null
                     pending = { viewModel.markAlreadyKnown(section.id) }
-                }) { Text("Mark all", color = IfColors.Emerald) }
+                }) { Text(t("Mark all"), color = IfColors.Emerald) }
             },
-            dismissButton = { TextButton(onClick = { confirmKnown = null }) { Text("Cancel", color = IfColors.Muted) } },
+            dismissButton = { TextButton(onClick = { confirmKnown = null }) { Text(t("Cancel"), color = IfColors.Muted) } },
         )
     }
     pending?.let { action ->
         PinDialog(
-            action = "update ${data.childName}'s prayer steps",
+            action = t("update {0}'s prayer steps", data.childName),
             verify = verifyPin,
             onUnlocked = {
                 pending = null
@@ -117,10 +119,10 @@ internal fun SalahLearningContent(
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     val section = data.sections.getOrNull(index) ?: return
     LazyColumn(Modifier.fillMaxSize().background(IfColors.Cream), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { TopBar(title = if (kidMode) "Little Lanterns" else data.childName, subtitle = "Learn to pray", onBack = onBack) }
+        item { TopBar(title = if (kidMode) t("Little Lanterns") else data.childName, subtitle = t("Learn to pray"), onBack = onBack) }
         item {
             Text(
-                "${data.learnt} of ${data.total} steps learnt",
+                t("{0} of {1} steps learnt", data.learnt, data.total),
                 Modifier.padding(horizontal = 20.dp),
                 style = MaterialTheme.typography.titleSmall,
                 color = IfColors.Emerald,
@@ -141,7 +143,7 @@ internal fun SalahLearningContent(
                 Text(section.intro, style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
                 if (!kidMode) {
                     Text(
-                        "Schools of fiqh differ on some details. Steps with ⚖️ say where, so you can teach the way your family follows.",
+                        t("Schools of fiqh differ on some details. Steps with ⚖️ say where, so you can teach the way your family follows."),
                         style = MaterialTheme.typography.bodySmall,
                         color = IfColors.Muted,
                     )
@@ -162,7 +164,7 @@ internal fun SalahLearningContent(
         if (!kidMode && data.learntIn(section) < section.steps.size) {
             item {
                 TextButton(onClick = { onAlreadyKnown(section) }, Modifier.padding(horizontal = 8.dp)) {
-                    Text("${data.childName} already knows all of this", color = IfColors.Muted)
+                    Text(t("{0} already knows all of this", data.childName), color = IfColors.Muted)
                 }
             }
         }
@@ -186,7 +188,7 @@ private fun SectionTab(section: SalahSection, learnt: Int, isSelected: Boolean, 
         Text(section.emoji, style = MaterialTheme.typography.titleMedium)
         Text(section.title, style = MaterialTheme.typography.labelMedium, color = ink, textAlign = TextAlign.Center, maxLines = 1)
         Text(
-            if (learnt == section.steps.size) "Done ✓" else "$learnt of ${section.steps.size}",
+            if (learnt == section.steps.size) t("Done ✓") else t("{0} of {1}", learnt, section.steps.size),
             style = MaterialTheme.typography.labelSmall,
             color = if (isSelected) IfColors.Gold else IfColors.Muted,
         )
@@ -211,7 +213,7 @@ private fun StepCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 val pose = step.pose
-                if (pose != null) PoseFigure(pose, Modifier.size(36.dp)) else Text(step.emoji.orEmpty(), style = MaterialTheme.typography.titleLarge)
+                if (pose != null) PoseFigure(pose, Modifier.size(36.dp)) else Symbol(step.emoji.orEmpty(), style = MaterialTheme.typography.titleLarge)
             }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -221,8 +223,8 @@ private fun StepCard(
                 color = IfColors.Ink,
             )
             when (stage) {
-                SalahStepStage.LEARNT -> Pill("Learnt ✓", IfColors.Mint, IfColors.Emerald)
-                SalahStepStage.LEARNING -> Pill("Learning", IfColors.GoldSoft, IfColors.Emerald)
+                SalahStepStage.LEARNT -> Pill(t("Learnt ✓"), IfColors.Mint, IfColors.Emerald)
+                SalahStepStage.LEARNING -> Pill(t("Learning"), IfColors.GoldSoft, IfColors.Emerald)
                 null -> Unit
             }
         }
@@ -242,18 +244,18 @@ private fun StepDetails(step: SalahStep, stage: SalahStepStage?, kidMode: Boolea
     step.times?.let { Pill(it, IfColors.GoldSoft, IfColors.Emerald) }
     step.note?.let { note ->
         Text(
-            if (kidMode) "Families can do this a little differently. Ask Baba or Mama how yours does it." else "⚖️ $note",
+            if (kidMode) t("Families can do this a little differently. Ask Baba or Mama how yours does it.") else "⚖️ $note",
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(IfColors.Cream).padding(12.dp),
             style = MaterialTheme.typography.bodySmall,
             color = IfColors.Ink,
         )
     }
     if (kidMode) return
-    step.source?.let { Text("Source: $it", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted) }
-    if (!step.reviewed) Text("Not yet checked by a teacher", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+    step.source?.let { Text(t("Source: {0}", it), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted) }
+    if (!step.reviewed) Text(t("Not yet checked by a teacher"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StageChip("Not started", stage == null) { onStage(null) }
-        StageChip("Learning", stage == SalahStepStage.LEARNING) { onStage(SalahStepStage.LEARNING) }
-        StageChip("Learnt ${starsLabel(LocalStarRules.current.salahStepLearnt)}".trim(), stage == SalahStepStage.LEARNT) { onStage(SalahStepStage.LEARNT) }
+        StageChip(t("Not started"), stage == null) { onStage(null) }
+        StageChip(t("Learning"), stage == SalahStepStage.LEARNING) { onStage(SalahStepStage.LEARNING) }
+        StageChip(t("Learnt {0}", starsLabel(LocalStarRules.current.salahStepLearnt)).trim(), stage == SalahStepStage.LEARNT) { onStage(SalahStepStage.LEARNT) }
     }
 }

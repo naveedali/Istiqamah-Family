@@ -1,5 +1,7 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.msg
+import com.istiqamah.family.i18n.t
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -17,11 +19,13 @@ object SupportTiming {
 }
 
 /** The three optional tips. [productId] must match the products in Play Console and App Store Connect. */
-enum class SupportTier(val productId: String, val emoji: String, val title: String) {
-    SMALL("support_small", "☕", "A cup of tea"),
-    MEDIUM("support_medium", "🌴", "A box of dates"),
-    LARGE("support_large", "🏮", "A lantern"),
+enum class SupportTier(val productId: String, val emoji: String, private val english: String) {
+    SMALL("support_small", "☕", msg("A cup of tea")),
+    MEDIUM("support_medium", "🌴", msg("A box of dates")),
+    LARGE("support_large", "🏮", msg("A lantern")),
     ;
+
+    val title: String get() = t(english)
 
     companion object {
         fun of(productId: String): SupportTier? = entries.firstOrNull { it.productId == productId }

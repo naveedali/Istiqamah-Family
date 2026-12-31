@@ -21,7 +21,8 @@ data class Dua(
     val title: String,
     val emoji: String,
     val arabic: String,
-    val transliteration: String,
+    /** Latin letters for readers who need them. Left out in Urdu, whose readers can read the Arabic itself. */
+    val transliteration: String? = null,
     val meaning: String,
     val source: String,
     /** False until a qualified teacher has checked the text. */

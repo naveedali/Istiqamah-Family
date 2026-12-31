@@ -18,7 +18,6 @@ import com.istiqamah.family.domain.Targets
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.LocalDate
 
 /** A child's garden and badges, computed from the existing tables each time. */
@@ -36,7 +35,7 @@ class GardenRepository(
     private val content: SeerahContent,
     private val seen: GardenSeenStore,
 ) {
-    private val library: Flow<SeerahLibrary> = flow { emit(content.library()) }
+    private val library: Flow<SeerahLibrary> = content.libraryFlow
 
     fun garden(childId: Long): Flow<GardenState> = combine(
         combine(db.childDao().observe(childId).filterNotNull(), db.childDao().observePastTargets(childId), ::Pair),

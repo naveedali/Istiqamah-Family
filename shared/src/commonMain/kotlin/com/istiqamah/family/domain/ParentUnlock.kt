@@ -1,12 +1,13 @@
 package com.istiqamah.family.domain
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.istiqamah.family.i18n.t
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * After the parent PIN, parent actions stay unlocked for [window] since the last one, so a
@@ -58,16 +59,8 @@ data class QuranTabState(
     /** Any other tab can be looked at freely; its progress is kept but not logged from here. */
     val canLog: Boolean get() = isCurrentPlan
 
-    fun changeLabel(childName: String): String? = if (isCurrentPlan) null else "Make ${viewed.title} $childName's daily plan"
+    fun changeLabel(childName: String): String? = if (isCurrentPlan) null else t("Make {0} {1}'s daily plan", viewed.label, childName)
 
     fun confirmText(childName: String): String =
-        "Kid mode and the dashboard will show ${viewed.title} from now on. " +
-            "$childName's progress in Qaida, Reading and Hifz is all kept, so you can switch back any time."
+        t("Kid mode and the dashboard will show {0} from now on. {1}'s progress in Qaida, Reading and Hifz is all kept, so you can switch back any time.", viewed.label, childName)
 }
-
-private val QuranMode.title: String
-    get() = when (this) {
-        QuranMode.QAIDA -> "Qaida"
-        QuranMode.READING -> "Reading"
-        QuranMode.HIFZ -> "Hifz"
-    }

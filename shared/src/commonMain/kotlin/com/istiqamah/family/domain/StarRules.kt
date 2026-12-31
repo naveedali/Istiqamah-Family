@@ -1,5 +1,8 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.msg
+import com.istiqamah.family.i18n.t
+
 /**
  * What earns stars, and how many. The defaults come from the product plan; parents can change them
  * in Settings. A change only affects stars earned from then on: the ledger is never rewritten.
@@ -39,19 +42,28 @@ data class StarRules(
 }
 
 /** Each value a parent can change, in the order Settings shows them. Zero means "no stars for this". */
-enum class StarValue(val group: String, val label: String, val of: (StarRules) -> Int, val with: (StarRules, Int) -> StarRules) {
-    PRAYED("Salah", "Prayed", { it.prayed }, { r, v -> r.copy(prayed = v) }),
-    PRAYED_WITH_FAMILY("Salah", "With family or at the masjid", { it.prayedWithFamily }, { r, v -> r.copy(prayedWithFamily = v) }),
-    PRAYED_LATE("Salah", "Prayed late", { it.prayedLate }, { r, v -> r.copy(prayedLate = v) }),
-    SALAH_STEP("Salah", "Learning to pray: a step learnt", { it.salahStepLearnt }, { r, v -> r.copy(salahStepLearnt = v) }),
-    QURAN_SESSION("Quran", "Practice or reading for the day", { it.quranSession }, { r, v -> r.copy(quranSession = v) }),
-    HIFZ_MEMORISED("Quran", "New ayahs memorised", { it.hifzMemorised }, { r, v -> r.copy(hifzMemorised = v) }),
-    REVISION("Quran", "Revision done when due", { it.revisionOnTime }, { r, v -> r.copy(revisionOnTime = v) }),
-    SEERAH_HEARD("Seerah", "Story heard", { it.seerahHeard }, { r, v -> r.copy(seerahHeard = v) }),
-    SEERAH_ANSWERED("Seerah", "Questions answered", { it.seerahAnswered }, { r, v -> r.copy(seerahAnswered = v) }),
-    SEERAH_ACTIVITY("Seerah", "Family activity done", { it.seerahActivity }, { r, v -> r.copy(seerahActivity = v) }),
-    GOOD_DEED("Good deeds and duas", "Good deed ticked", { it.goodDeed }, { r, v -> r.copy(goodDeed = v) }),
-    DUA_MEMORISED("Good deeds and duas", "Dua memorised", { it.duaMemorised }, { r, v -> r.copy(duaMemorised = v) }),
+enum class StarValue(
+    private val englishGroup: String,
+    private val englishLabel: String,
+    val of: (StarRules) -> Int,
+    val with: (StarRules, Int) -> StarRules,
+) {
+    PRAYED(msg("Salah"), msg("Prayed"), { it.prayed }, { r, v -> r.copy(prayed = v) }),
+    PRAYED_WITH_FAMILY(msg("Salah"), msg("With family or at the masjid"), { it.prayedWithFamily }, { r, v -> r.copy(prayedWithFamily = v) }),
+    PRAYED_LATE(msg("Salah"), msg("Prayed late"), { it.prayedLate }, { r, v -> r.copy(prayedLate = v) }),
+    SALAH_STEP(msg("Salah"), msg("Learning to pray: a step learnt"), { it.salahStepLearnt }, { r, v -> r.copy(salahStepLearnt = v) }),
+    QURAN_SESSION(msg("Quran"), msg("Practice or reading for the day"), { it.quranSession }, { r, v -> r.copy(quranSession = v) }),
+    HIFZ_MEMORISED(msg("Quran"), msg("New ayahs memorised"), { it.hifzMemorised }, { r, v -> r.copy(hifzMemorised = v) }),
+    REVISION(msg("Quran"), msg("Revision done when due"), { it.revisionOnTime }, { r, v -> r.copy(revisionOnTime = v) }),
+    SEERAH_HEARD(msg("Seerah"), msg("Story heard"), { it.seerahHeard }, { r, v -> r.copy(seerahHeard = v) }),
+    SEERAH_ANSWERED(msg("Seerah"), msg("Questions answered"), { it.seerahAnswered }, { r, v -> r.copy(seerahAnswered = v) }),
+    SEERAH_ACTIVITY(msg("Seerah"), msg("Family activity done"), { it.seerahActivity }, { r, v -> r.copy(seerahActivity = v) }),
+    GOOD_DEED(msg("Good deeds and duas"), msg("Good deed ticked"), { it.goodDeed }, { r, v -> r.copy(goodDeed = v) }),
+    DUA_MEMORISED(msg("Good deeds and duas"), msg("Dua memorised"), { it.duaMemorised }, { r, v -> r.copy(duaMemorised = v) }),
+    ;
+
+    val group: String get() = t(englishGroup)
+    val label: String get() = t(englishLabel)
 }
 
 /**

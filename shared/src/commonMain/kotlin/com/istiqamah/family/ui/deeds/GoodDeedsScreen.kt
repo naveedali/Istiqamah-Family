@@ -41,12 +41,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.data.DeedsDay
 import com.istiqamah.family.data.db.GoodDeedEntity
 import com.istiqamah.family.domain.DeedDraft
 import com.istiqamah.family.domain.GoodDeedRules
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
+import com.istiqamah.family.ui.components.LocalStarRules
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
@@ -77,7 +79,7 @@ fun GoodDeedsScreen(
 
     pending?.let { action ->
         PinDialog(
-            action = "change ${data.child.name}'s good deeds",
+            action = t("change {0}'s good deeds", data.child.name),
             verify = verifyPin,
             onUnlocked = {
                 pending = null
@@ -100,17 +102,17 @@ internal fun GoodDeedsContent(
     onMove: (Long, Int) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = data.child.name, subtitle = "Good deeds", onBack = onBack)
+        TopBar(title = data.child.name, subtitle = t("Good deeds"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             IfCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Good deeds and duas", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+                        Text(t("Good deeds and duas"), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
                         Text(
-                            "${data.child.name} sees these in kid mode." + when (val stars = LocalStarRules.current.goodDeed) {
+                            t("{0} sees these in kid mode.", data.child.name) + when (val stars = LocalStarRules.current.goodDeed) {
                                 0 -> ""
-                                1 -> " Each habit earns 1 star a day."
-                                else -> " Each habit earns $stars stars a day."
+                                1 -> " " + t("Each habit earns 1 star a day.")
+                                else -> " " + t("Each habit earns {0} stars a day.", stars)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = IfColors.Muted,
@@ -124,9 +126,9 @@ internal fun GoodDeedsContent(
                 }
             }
             if (data.enabled) {
-                Text("${data.child.name}'s habits", style = MaterialTheme.typography.titleMedium)
+                Text(t("{0}'s habits", data.child.name), style = MaterialTheme.typography.titleMedium)
                 if (data.active.isEmpty()) {
-                    Text("Pick one or two to start with. Small and regular is best.", style = MaterialTheme.typography.bodyMedium, color = IfColors.Muted)
+                    Text(t("Pick one or two to start with. Small and regular is best."), style = MaterialTheme.typography.bodyMedium, color = IfColors.Muted)
                 }
                 data.active.forEachIndexed { i, deed ->
                     HabitRow(
@@ -141,17 +143,17 @@ internal fun GoodDeedsContent(
                 }
                 if (data.active.size >= GoodDeedRules.MAX_ACTIVE) {
                     Text(
-                        "That's ${GoodDeedRules.MAX_ACTIVE} habits, the most at one time. Remove one to add another.",
+                        t("That's {0} habits, the most at one time. Remove one to add another.", GoodDeedRules.MAX_ACTIVE),
                         style = MaterialTheme.typography.bodySmall,
                         color = IfColors.Muted,
                     )
                 } else {
                     if (data.suggestions.isNotEmpty()) {
-                        Text("Suggestions", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Suggestions"), style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             data.suggestions.forEach { s ->
                                 Text(
-                                    "+ ${s.emoji} ${s.title}",
+                                    "+ ${s.emoji} ${GoodDeedRules.displayTitle(s.title)}",
                                     Modifier.clip(RoundedCornerShape(50)).background(IfColors.Chip).clickable { onAdd(s) }
                                         .padding(horizontal = 14.dp, vertical = 10.dp),
                                     style = MaterialTheme.typography.labelLarge,
@@ -187,15 +189,15 @@ private fun HabitRow(
             Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onToggle).semantics { selected = done }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (done) "✓" else deed.emoji, Modifier.width(28.dp), style = MaterialTheme.typography.titleMedium, color = IfColors.Emerald)
+            Symbol(if (done) "✓" else deed.emoji, Modifier.width(28.dp), style = MaterialTheme.typography.titleMedium, color = IfColors.Emerald)
             Column {
-                Text(deed.title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
-                Text(if (done) "Done today" else "Tap when done today", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                Text(GoodDeedRules.displayTitle(deed.title), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+                Text(if (done) t("Done today") else t("Tap when done today"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
             }
         }
-        RowButton("↑", "Move ${deed.title} up", enabled = !first) { onMove(-1) }
-        RowButton("↓", "Move ${deed.title} down", enabled = !last) { onMove(1) }
-        RowButton("✕", "Remove ${deed.title}", enabled = true, onClick = onArchive)
+        RowButton("↑", t("Move {0} up", GoodDeedRules.displayTitle(deed.title)), enabled = !first) { onMove(-1) }
+        RowButton("↓", t("Move {0} down", GoodDeedRules.displayTitle(deed.title)), enabled = !last) { onMove(1) }
+        RowButton("✕", t("Remove {0}", GoodDeedRules.displayTitle(deed.title)), enabled = true, onClick = onArchive)
     }
 }
 
@@ -205,7 +207,7 @@ private fun RowButton(symbol: String, description: String, enabled: Boolean, onC
         Modifier.size(40.dp).alpha(if (enabled) 1f else 0.25f).clip(CircleShape).clickable(enabled = enabled, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { Text(symbol, style = MaterialTheme.typography.titleMedium, color = IfColors.Muted) }
+    ) { Symbol(symbol, style = MaterialTheme.typography.titleMedium, color = IfColors.Muted) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -215,12 +217,12 @@ private fun OwnHabit(onAdd: (DeedDraft) -> Unit) {
     var emoji by remember { mutableStateOf(GoodDeedRules.EMOJIS.first()) }
     IfCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Your own habit", style = MaterialTheme.typography.titleSmall)
+            Text(t("Your own habit"), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 title,
                 { title = it.take(GoodDeedRules.MAX_TITLE) },
                 Modifier.fillMaxWidth(),
-                label = { Text("Name, such as “Feed the cat”") },
+                label = { Text(t("Name, such as “Feed the cat”")) },
                 singleLine = true,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -230,7 +232,7 @@ private fun OwnHabit(onAdd: (DeedDraft) -> Unit) {
                             .border(1.5.dp, if (e == emoji) IfColors.Gold else IfColors.Line, CircleShape).clickable { emoji = e }
                             .semantics { selected = e == emoji },
                         contentAlignment = Alignment.Center,
-                    ) { Text(e) }
+                    ) { Symbol(e) }
                 }
             }
             TextButton(
@@ -240,7 +242,7 @@ private fun OwnHabit(onAdd: (DeedDraft) -> Unit) {
                 },
                 modifier = Modifier.align(Alignment.End),
                 enabled = GoodDeedRules.isValidTitle(title),
-            ) { Text("Add habit", color = if (GoodDeedRules.isValidTitle(title)) IfColors.Emerald else IfColors.Muted) }
+            ) { Text(t("Add habit"), color = if (GoodDeedRules.isValidTitle(title)) IfColors.Emerald else IfColors.Muted) }
         }
     }
 }
@@ -253,7 +255,7 @@ internal fun KidDeeds(data: DeedsDay, onToggle: (Long, Boolean) -> Unit) {
         data.active.forEach { deed ->
             val done = deed.id in data.done
             Text(
-                if (done) "✓ ${deed.title}" else "${deed.emoji} ${deed.title}",
+                if (done) "✓ ${GoodDeedRules.displayTitle(deed.title)}" else "${deed.emoji} ${GoodDeedRules.displayTitle(deed.title)}",
                 Modifier.clip(RoundedCornerShape(50)).background(if (done) IfColors.Emerald else IfColors.Card)
                     .border(1.5.dp, if (done) IfColors.Emerald else IfColors.Line, RoundedCornerShape(50))
                     .clickable { onToggle(deed.id, done) }.semantics { selected = done }

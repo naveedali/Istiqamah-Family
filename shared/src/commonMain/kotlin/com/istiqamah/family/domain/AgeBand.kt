@@ -1,14 +1,19 @@
 package com.istiqamah.family.domain
 
+import com.istiqamah.family.i18n.msg
+import com.istiqamah.family.i18n.t
+
 /**
  * Age bands from the product plan. Targets rise with age, following the hadith that
  * children are taught Salah at seven and held firmer to it at ten (Abu Dawud 495).
  */
-enum class AgeBand(val label: String, val minAge: Int, val maxAge: Int) {
-    EARLY_LEARNER("Early learner", 4, 6),
-    SALAH_LEARNER("Salah learner", 7, 9),
-    YOUNG_PRACTISER("Young practiser", 10, 14),
+enum class AgeBand(private val english: String, val minAge: Int, val maxAge: Int) {
+    EARLY_LEARNER(msg("Early learner"), 4, 6),
+    SALAH_LEARNER(msg("Salah learner"), 7, 9),
+    YOUNG_PRACTISER(msg("Young practiser"), 10, 14),
     ;
+
+    val label: String get() = t(english)
 
     /** From ten, a child may log their own prayers in kid mode, pending parent approval. */
     val canSelfLog: Boolean get() = this == YOUNG_PRACTISER

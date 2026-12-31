@@ -33,8 +33,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.domain.SupportTier
 import com.istiqamah.family.domain.SupportTip
 import com.istiqamah.family.domain.TipOutcome
+import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Pill
+import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
@@ -55,7 +57,7 @@ fun SupportScreen(
 
     chosen?.let { tip ->
         PinDialog(
-            action = "send a tip",
+            action = t("send a tip"),
             verify = verifyPin,
             onUnlocked = {
                 chosen = null
@@ -75,11 +77,11 @@ internal fun SupportContent(
     onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = "For parents", subtitle = "Support the app", onBack = onBack)
+        TopBar(title = t("For parents"), subtitle = t("Support the app"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (hasTipped) ThankYou()
             Text(
-                "Istiqamah Family is free, with no ads. If it helps your family, a tip helps us keep building it.",
+                t("Istiqamah Family is free, with no ads. If it helps your family, a tip helps us keep building it."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = IfColors.Ink,
             )
@@ -90,8 +92,7 @@ internal fun SupportContent(
             }
             message(state.outcome)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = IfColors.Emerald) }
             Text(
-                "Tips are optional one-time payments to the app's developer. They aren't charity or zakat, " +
-                    "and they don't unlock anything: every family gets the whole app either way.",
+                t("Tips are optional one-time payments to the app's developer. They aren't charity or zakat, and they don't unlock anything: every family gets the whole app either way."),
                 style = MaterialTheme.typography.bodySmall,
                 color = IfColors.Muted,
             )
@@ -101,8 +102,8 @@ internal fun SupportContent(
 }
 
 private fun message(outcome: TipOutcome?): String? = when (outcome) {
-    TipOutcome.PENDING -> "Your tip is waiting for the store to approve it. There's nothing more to do here."
-    TipOutcome.FAILED -> "The store couldn't complete that. Please try again later."
+    TipOutcome.PENDING -> t("Your tip is waiting for the store to approve it. There's nothing more to do here.")
+    TipOutcome.FAILED -> t("The store couldn't complete that. Please try again later.")
     TipOutcome.THANKS, TipOutcome.CANCELLED, null -> null
 }
 
@@ -112,11 +113,11 @@ private fun ThankYou() {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Mint).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("🤲", style = MaterialTheme.typography.headlineSmall)
+        Symbol("🤲", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("JazakAllahu khairan", style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
-            Text("Thank you for supporting the app. We won't remind you again.", style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            Text(t("JazakAllahu khairan"), style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
+            Text(t("Thank you for supporting the app. We won't remind you again."), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
         }
     }
 }
@@ -125,13 +126,13 @@ private fun ThankYou() {
 private fun NotAvailable(onRetry: () -> Unit) {
     IfCard {
         Column {
-            Text("Tips aren't available yet", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+            Text(t("Tips aren't available yet"), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
             Text(
-                "The store has nothing to show right now. Check your connection, or come back another day.",
+                t("The store has nothing to show right now. Check your connection, or come back another day."),
                 style = MaterialTheme.typography.bodySmall,
                 color = IfColors.Muted,
             )
-            TextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) { Text("Try again", color = IfColors.Emerald) }
+            TextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) { Text(t("Try again"), color = IfColors.Emerald) }
         }
     }
 }
@@ -158,21 +159,21 @@ internal fun SupportCard(onOpen: () -> Unit, onLater: () -> Unit, onNever: () ->
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.GoldSoft).padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("💛", style = MaterialTheme.typography.titleLarge)
+            Symbol("💛", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Is the app helping your family?", style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
+                Text(t("Is the app helping your family?"), style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
                 Text(
-                    "It's free, with no ads. If you love using it with your children, you can support it with a small tip.",
+                    t("It's free, with no ads. If you love using it with your children, you can support it with a small tip."),
                     style = MaterialTheme.typography.bodySmall,
                     color = IfColors.Muted,
                 )
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onNever) { Text("Don't ask again", color = IfColors.Muted) }
-            TextButton(onClick = onLater) { Text("Maybe later", color = IfColors.Muted) }
-            TextButton(onClick = onOpen) { Text("Support", color = IfColors.Emerald) }
+            TextButton(onClick = onNever) { Text(t("Don't ask again"), color = IfColors.Muted) }
+            TextButton(onClick = onLater) { Text(t("Maybe later"), color = IfColors.Muted) }
+            TextButton(onClick = onOpen) { Text(t("Support"), color = IfColors.Emerald) }
         }
     }
 }

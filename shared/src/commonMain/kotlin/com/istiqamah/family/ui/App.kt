@@ -1,67 +1,67 @@
 package com.istiqamah.family.ui
 
-import com.istiqamah.family.ui.settings.SettingsScreen
-import com.istiqamah.family.ui.settings.ChildSettingsScreen
-import com.istiqamah.family.ui.settings.StarValuesScreen
-import com.istiqamah.family.ui.settings.CitySettingsScreen
-import com.istiqamah.family.ui.settings.ChangePinScreen
-import com.istiqamah.family.ui.components.LocalStarRules
-import com.istiqamah.family.domain.StarRules
-import com.istiqamah.family.data.FamilyRepository
-import com.istiqamah.family.ui.reminders.ReminderSettingsScreen
-import com.istiqamah.family.ui.deeds.GoodDeedsScreen
-import com.istiqamah.family.ui.duas.DuasScreen
-import com.istiqamah.family.ui.salah.SalahLearningScreen
-import com.istiqamah.family.data.ReminderScheduler
-import com.istiqamah.family.ui.report.ReportScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import com.istiqamah.family.domain.ParentUnlock
-import com.istiqamah.family.ui.pin.LocalParentUnlock
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlin.time.Clock
-import org.koin.compose.koinInject
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.NavDestination.Companion.hasRoute
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.istiqamah.family.ui.kid.KidShopScreen
-import com.istiqamah.family.ui.rewards.RewardsScreen
+import com.istiqamah.family.data.FamilyRepository
+import com.istiqamah.family.data.ReminderScheduler
+import com.istiqamah.family.data.SupportRepository
+import com.istiqamah.family.domain.ParentUnlock
+import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.dashboard.DashboardScreen
-import com.istiqamah.family.ui.kid.KidTodayScreen
+import com.istiqamah.family.ui.deeds.GoodDeedsScreen
+import com.istiqamah.family.ui.duas.DuasScreen
 import com.istiqamah.family.ui.garden.GardenScreen
+import com.istiqamah.family.ui.kid.KidShopScreen
+import com.istiqamah.family.ui.kid.KidTodayScreen
+import com.istiqamah.family.ui.pin.LocalParentUnlock
 import com.istiqamah.family.ui.quran.QuranPathScreen
 import com.istiqamah.family.ui.quran.QuranScreen
+import com.istiqamah.family.ui.reminders.ReminderSettingsScreen
+import com.istiqamah.family.ui.report.ReportScreen
+import com.istiqamah.family.ui.rewards.RewardsScreen
+import com.istiqamah.family.ui.salah.SalahLearningScreen
 import com.istiqamah.family.ui.seerah.SeerahLessonScreen
 import com.istiqamah.family.ui.seerah.SeerahLibraryScreen
+import com.istiqamah.family.ui.settings.ChangePinScreen
+import com.istiqamah.family.ui.settings.ChildSettingsScreen
+import com.istiqamah.family.ui.settings.CitySettingsScreen
+import com.istiqamah.family.ui.settings.SettingsScreen
+import com.istiqamah.family.ui.settings.StarValuesScreen
 import com.istiqamah.family.ui.setup.SetupScreen
-import com.istiqamah.family.data.SupportRepository
 import com.istiqamah.family.ui.support.SupportScreen
 import com.istiqamah.family.ui.theme.IfColors
 import com.istiqamah.family.ui.theme.IstiqamahFamilyTheme
+import kotlin.time.Clock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable data object DashboardRoute
@@ -94,7 +94,7 @@ fun App() {
         val parentUnlock: ParentUnlock = koinInject()
         // Backgrounding the app ends the parent unlock at once.
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { parentUnlock.lock() }
-        // Plans reminders on open and again whenever the city, children, targets or settings change.
+        // Plans reminders on open and again whenever the city, children, targets, settings or language change.
         val reminders: ReminderScheduler = koinInject()
         LaunchedEffect(Unit) { reminders.keepScheduled() }
         val support: SupportRepository = koinInject()
