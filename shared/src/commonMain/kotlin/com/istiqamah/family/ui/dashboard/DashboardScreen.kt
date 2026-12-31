@@ -362,42 +362,17 @@ private fun ChildCard(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (summary.lanternLit) t("Today's lantern is lit") else t("{0} to light today's lantern", remaining(summary)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = IfColors.Muted,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onKidMode) { Text(t("Kid mode ›"), color = IfColors.Emerald) }
-            }
-            if (Track.SALAH in child.tracks) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(salahLearningLine.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                    TextButton(onClick = onSalahLearning) { Text(t("Learn to pray ›"), color = IfColors.Emerald) }
-                }
-            }
-            val showQuran = Track.QURAN in child.tracks
-            val showSeerah = Track.SEERAH in child.tracks
-            if (showQuran || showSeerah) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        if (showQuran) Text(quranLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                        if (showSeerah) Text(seerahLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                    }
-                    if (showQuran) TextButton(onClick = onQuran) { Text(t("Quran ›"), color = IfColors.Emerald) }
-                    if (showSeerah) TextButton(onClick = onSeerah) { Text(t("Seerah ›"), color = IfColors.Emerald) }
-                }
-            }
+            ActivityRow(
+                if (summary.lanternLit) t("Today's lantern is lit") else t("{0} to light today's lantern", remaining(summary)),
+                t("Kid mode ›"),
+                onKidMode,
+            )
+            if (Track.SALAH in child.tracks) ActivityRow(salahLearningLine.orEmpty(), t("Learn to pray ›"), onSalahLearning)
+            if (Track.QURAN in child.tracks) ActivityRow(quranLine.orEmpty(), t("Quran ›"), onQuran)
+            if (Track.SEERAH in child.tracks) ActivityRow(seerahLine.orEmpty(), t("Seerah ›"), onSeerah)
             if (Track.GOOD_DEEDS in child.tracks) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(deedsLine.orEmpty(), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                        Text(t("Duas memorised: {0}", duasMemorised), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                    }
-                    TextButton(onClick = onGoodDeeds) { Text(t("Good deeds ›"), color = IfColors.Emerald) }
-                    TextButton(onClick = onDuas) { Text(t("Duas ›"), color = IfColors.Emerald) }
-                }
+                ActivityRow(deedsLine.orEmpty(), t("Good deeds ›"), onGoodDeeds)
+                ActivityRow(t("Duas memorised: {0}", duasMemorised), t("Duas ›"), onDuas)
             } else {
                 TextButton(onClick = onGoodDeeds) { Text(t("+ Add good deeds and duas"), color = IfColors.Muted) }
             }
@@ -412,6 +387,15 @@ private fun ChildCard(
                 }
             }
         }
+    }
+}
+
+/** One activity per row: where the child is, and the link that opens it. */
+@Composable
+private fun ActivityRow(line: String, link: String, onOpen: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(line, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        TextButton(onClick = onOpen) { Text(link, color = IfColors.Emerald) }
     }
 }
 
