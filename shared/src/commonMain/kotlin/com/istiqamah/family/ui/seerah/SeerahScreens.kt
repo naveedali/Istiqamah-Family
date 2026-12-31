@@ -58,6 +58,8 @@ import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.SectionTitle
 import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.components.starsLabel
+import com.istiqamah.family.ui.kid.kidPaper
+import com.istiqamah.family.ui.kid.modeBackground
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
@@ -165,10 +167,10 @@ fun SeerahLessonScreen(
     val lesson = data.library.lessons.firstOrNull { it.id == lessonId } ?: return
     val progress = data.progressFor(lessonId)
 
-    Column(Modifier.fillMaxSize().background(IfColors.Cream)) {
+    Column(Modifier.fillMaxSize().modeBackground(kidMode)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             LessonHeader(data, lesson, onBack)
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+            Column(if (kidMode) Modifier.padding(12.dp).kidPaper() else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.GoldSoft).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,

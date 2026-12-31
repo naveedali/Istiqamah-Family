@@ -48,6 +48,8 @@ import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.duas.ArabicStyle
 import com.istiqamah.family.ui.duas.StageChip
+import com.istiqamah.family.ui.kid.kidPaper
+import com.istiqamah.family.ui.kid.modeBackground
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
@@ -118,7 +120,7 @@ internal fun SalahLearningContent(
     var index by rememberSaveable { mutableStateOf(initialSection) }
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     val section = data.sections.getOrNull(index) ?: return
-    LazyColumn(Modifier.fillMaxSize().background(IfColors.Cream), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().modeBackground(kidMode), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { TopBar(title = if (kidMode) t("Little Lanterns") else data.childName, subtitle = t("Learn to pray"), onBack = onBack) }
         item {
             Text(
@@ -139,7 +141,7 @@ internal fun SalahLearningContent(
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(if (kidMode) Modifier.padding(horizontal = 16.dp).kidPaper() else Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(section.intro, style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
                 if (!kidMode) {
                     Text(

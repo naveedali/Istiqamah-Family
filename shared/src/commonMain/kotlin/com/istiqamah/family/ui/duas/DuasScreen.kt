@@ -46,6 +46,7 @@ import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.components.starsLabel
+import com.istiqamah.family.ui.kid.modeBackground
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
@@ -91,7 +92,7 @@ internal fun DuasContent(
     initiallyOpen: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
-    LazyColumn(Modifier.fillMaxSize().background(IfColors.Cream), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().modeBackground(kidMode), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { TopBar(title = if (kidMode) t("Little Lanterns") else data.childName, subtitle = if (kidMode) t("My duas") else t("Duas"), onBack = onBack) }
         item {
             Text(

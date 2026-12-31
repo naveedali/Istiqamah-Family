@@ -52,6 +52,8 @@ import com.istiqamah.family.i18n.plural
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Symbol
+import com.istiqamah.family.ui.kid.kidPaper
+import com.istiqamah.family.ui.kid.modeBackground
 import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
 import kotlinx.coroutines.delay
@@ -91,7 +93,7 @@ fun GardenScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().modeBackground(kidMode).verticalScroll(rememberScrollState())) {
         TopBar(
             title = if (kidMode) t("My garden") else t("{0}'s garden", garden.child.name),
             subtitle = plural(plants.size, "{0} plant", "{0} plants") + " · " + plural(garden.earned.size, "{0} badge", "{0} badges"),
@@ -122,20 +124,23 @@ fun GardenScreen(
                     }
                 }
                 val plant = selected?.let { plants.getOrNull(it) }
-                Text(
-                    when {
-                        plant != null -> "${if (plant.kind == PlantKind.SURAH) "🌸" else "🌳"} ${plant.label}"
-                        plants.isNotEmpty() -> t("Tap a plant to see what it grew from.")
-                        else -> ""
-                    },
-                    style = if (plant != null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
-                    color = if (plant != null) IfColors.Ink else IfColors.Muted,
-                )
-                Text(
-                    t("Flowers and palms grow for each surah you memorise. Big trees grow for each Seerah unit you finish. Nothing in your garden ever wilts."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = IfColors.Muted,
-                )
+                Column(if (kidMode) Modifier.kidPaper() else Modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (plants.isNotEmpty()) {
+                        Text(
+                            when {
+                                plant != null -> "${if (plant.kind == PlantKind.SURAH) "🌸" else "🌳"} ${plant.label}"
+                                else -> t("Tap a plant to see what it grew from.")
+                            },
+                            style = if (plant != null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
+                            color = if (plant != null) IfColors.Ink else IfColors.Muted,
+                        )
+                    }
+                    Text(
+                        t("Flowers and palms grow for each surah you memorise. Big trees grow for each Seerah unit you finish. Nothing in your garden ever wilts."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IfColors.Muted,
+                    )
+                }
             }
         } else {
             BadgeList(garden)

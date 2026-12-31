@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,11 +33,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.ChildToday
 import com.istiqamah.family.data.KidTask
@@ -89,7 +94,7 @@ fun KidTodayScreen(
 
     val data = today ?: return
     val rules = LocalStarRules.current
-    Column(Modifier.fillMaxSize().background(IfColors.Cream)) {
+    Column(Modifier.fillMaxSize().kidBackdrop()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             KidHeader(data, onLock = { askingPin = true })
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -112,7 +117,7 @@ fun KidTodayScreen(
                 }
                 if (Track.SALAH in data.child.tracks) {
                     Spacer(Modifier.height(10.dp))
-                    LinkRow("🕌", t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
+                    LinkRow("🕌", KidPalette.Pray, t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
                 }
                 val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
                 val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
@@ -123,15 +128,15 @@ fun KidTodayScreen(
                     Spacer(Modifier.height(20.dp))
                     Text(t("Today's learning"), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
-                    task?.let { LearningRow(it, icon = "📖", stars = rules.quranSession, onClick = viewModel::logLearning) }
+                    task?.let { LearningRow(it, icon = "📖", tint = KidPalette.Quran, stars = rules.quranSession, onClick = viewModel::logLearning) }
                     if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
                     if (storyTask != null && storyLesson != null) {
                         // A heard story can still be opened to answer its questions or do its activity.
-                        LearningRow(storyTask, icon = "🌙", stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
+                        LearningRow(storyTask, icon = "🌙", tint = KidPalette.Story, stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
                     }
                     if (habits != null) {
                         if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
-                        LinkRow("🤲", t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
+                        LinkRow("🤲", KidPalette.Duas, t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
                     }
                 }
                 if (habits != null && habits.active.isNotEmpty()) {
@@ -141,7 +146,7 @@ fun KidTodayScreen(
                     KidDeeds(habits, onToggle = viewModel::toggleDeed)
                 }
                 Spacer(Modifier.height(16.dp))
-                GardenEntry(onOpenGarden)
+                LinkRow("🌱", KidPalette.Garden, t("My garden"), t("See your plants and badges"), onOpenGarden)
                 if (data.fullLanternWeek) {
                     Spacer(Modifier.height(16.dp))
                     Text(
@@ -188,23 +193,6 @@ fun KidTodayScreen(
     }
 }
 
-/** "My garden 🌱": the child's plants and badges. */
-@Composable
-private fun GardenEntry(onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Mint).clickable(onClick = onClick).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Symbol("🌱", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(t("My garden"), style = MaterialTheme.typography.titleMedium, color = IfColors.Ink)
-            Text(t("See your plants and badges"), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-        }
-        Symbol("›", style = MaterialTheme.typography.headlineSmall, color = IfColors.Emerald)
-    }
-}
-
 @Composable
 private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
     Column(
@@ -212,11 +200,14 @@ private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
             .background(IfColors.Emerald)
             .statusBarsPadding()
-            .padding(20.dp),
+            .padding(start = 20.dp, top = 20.dp, end = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
-                Text(data.child.avatar.emoji, style = MaterialTheme.typography.titleLarge)
+            Box(
+                Modifier.size(64.dp).clip(CircleShape).background(IfColors.GoldSoft).border(3.dp, IfColors.Gold, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Symbol(data.child.avatar.emoji, fontSize = 32.sp)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -232,10 +223,12 @@ private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Text(t("My lanterns this week"), color = IfColors.Card.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(8.dp))
+        // The week's lanterns hang from one string.
+        Box(Modifier.fillMaxWidth().height(1.5.dp).background(IfColors.Gold.copy(alpha = 0.6f)))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             data.lanterns.forEachIndexed { i, day ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Lantern(lit = day.lit)
+                    Lantern(lit = day.lit, modifier = Modifier.size(width = 30.dp, height = 44.dp))
                     Spacer(Modifier.height(4.dp))
                     Text(
                         daysShort[i],
@@ -244,6 +237,15 @@ private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
                     )
                 }
             }
+        }
+        // A short phone keeps the room for the prayers.
+        val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+        if (windowHeight >= 700.dp) {
+            Spacer(Modifier.height(14.dp))
+            KidSkyline(Modifier.fillMaxWidth().height(58.dp))
+            Spacer(Modifier.height(10.dp))
+        } else {
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
@@ -267,54 +269,61 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
     val isTarget = prayer in data.child.targetPrayers
     val done = log != null && log.status.counts && log.approved
     val waiting = log != null && !log.approved
-    val bg = when {
-        done -> IfColors.Emerald
-        waiting -> IfColors.GoldSoft
-        else -> IfColors.Card
-    }
+    val sky = KidPalette.sky(prayer)
+    val shape = RoundedCornerShape(18.dp)
+    val ink = if (done) IfColors.Card else IfColors.Ink
     val border = when {
-        done -> IfColors.Emerald
-        waiting -> IfColors.Gold
-        isTarget -> IfColors.Line
-        else -> IfColors.Line.copy(alpha = 0.5f)
+        done || waiting -> IfColors.Gold
+        else -> sky.ring
     }
     Column(
-        modifier.aspectRatio(0.8f).clip(RoundedCornerShape(16.dp)).background(bg)
-            .border(1.5.dp, border, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(6.dp),
+        modifier.alpha(if (isTarget || log != null) 1f else 0.6f).clip(shape)
+            .background(if (done) SolidColor(IfColors.Emerald) else Brush.verticalGradient(listOf(sky.ring, sky.paper)))
+            .border(if (done || waiting) 2.dp else 1.5.dp, border, shape).clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
+        Symbol(KidPalette.skyEmoji(prayer), color = IfColors.Gold, fontSize = 24.sp)
+        Symbol(
             when {
                 done -> "✓"
                 waiting -> "…"
                 log?.status == SalahStatus.MISSED -> "·"
                 else -> "+"
             },
-            color = if (done) IfColors.Card else IfColors.Emerald,
+            color = if (done) IfColors.Gold else IfColors.Emerald,
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
             prayer.displayName,
-            color = if (done) IfColors.Card else IfColors.Ink.copy(alpha = if (isTarget) 1f else 0.5f),
+            color = ink,
             style = MaterialTheme.typography.labelSmall,
+            letterSpacing = 0.sp, // "Maghrib" just fits on a narrow phone.
             textAlign = TextAlign.Center,
+            maxLines = 1,
         )
     }
 }
 
+/** The big round picture at the start of a row. */
 @Composable
-private fun LearningRow(task: KidTask, icon: String, stars: Int, alwaysOpen: Boolean = false, onClick: () -> Unit) {
+private fun KidIcon(icon: String, tint: KidTint) {
+    Box(Modifier.size(52.dp).clip(CircleShape).background(tint.ring), contentAlignment = Alignment.Center) {
+        Symbol(icon, fontSize = 26.sp)
+    }
+}
+
+@Composable
+private fun LearningRow(task: KidTask, icon: String, tint: KidTint, stars: Int, alwaysOpen: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(if (task.doneToday) IfColors.Mint else IfColors.Card)
-            .border(1.5.dp, if (task.doneToday) IfColors.Mint else IfColors.Line, RoundedCornerShape(18.dp))
+            .background(if (task.doneToday) IfColors.Mint else tint.paper)
+            .border(1.5.dp, if (task.doneToday) IfColors.Mint else tint.ring, RoundedCornerShape(18.dp))
             .clickable(enabled = alwaysOpen || !task.doneToday, onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
-            Symbol(icon)
-        }
+        KidIcon(icon, tint)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(task.title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
@@ -329,15 +338,13 @@ private fun LearningRow(task: KidTask, icon: String, stars: Int, alwaysOpen: Boo
 }
 
 @Composable
-private fun LinkRow(icon: String, title: String, subtitle: String, onClick: () -> Unit) {
+private fun LinkRow(icon: String, tint: KidTint, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(IfColors.Card)
-            .border(1.5.dp, IfColors.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tint.paper)
+            .border(1.5.dp, tint.ring, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(IfColors.GoldSoft), contentAlignment = Alignment.Center) {
-            Symbol(icon)
-        }
+        KidIcon(icon, tint)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)
