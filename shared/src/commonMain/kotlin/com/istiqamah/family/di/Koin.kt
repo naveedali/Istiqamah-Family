@@ -1,6 +1,8 @@
 package com.istiqamah.family.di
 
 import com.istiqamah.family.data.BackupRepository
+import com.istiqamah.family.data.CoachingContent
+import com.istiqamah.family.data.CoachingRepository
 import com.istiqamah.family.data.DuaContent
 import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.FamilyRepository
@@ -68,7 +70,9 @@ val sharedModule = module {
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
     single { SupportRepository(get(), get()) }
-    single { BackupRepository(get(), get(), get(), get(), get(), languages = get()) }
+    single { CoachingContent() }
+    single { CoachingRepository(get(), get()) }
+    single { BackupRepository(get(), get(), get(), get(), get(), languages = get(), coaching = get()) }
     viewModel { RootViewModel(get(), get()) }
     viewModel { SetupViewModel(get(), get(), get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }

@@ -6,11 +6,14 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 
-/** What the parent chose. Everything is on by default, with no delay. */
+/** What the parent chose. Prayer reminders are on by default, with no delay, and a few tips a week. */
 data class ReminderSettings(
     val enabled: Boolean = true,
     val prayers: Set<Prayer> = Prayer.entries.toSet(),
     val delayMinutes: Int = 0,
+    /** Tips for the parent; they don't depend on [enabled], which is for prayer times. */
+    val tips: TipFrequency = TipFrequency.THREE_A_WEEK,
+    val tipTime: TipTime = TipTime.EVENING,
 ) {
     companion object {
         val DELAYS = listOf(0, 10, 20)
@@ -20,7 +23,8 @@ data class ReminderSettings(
 /** One child, as the planner needs them: in their usual order. */
 data class ReminderChild(val name: String, val salahOn: Boolean, val targets: Set<Prayer>)
 
-data class Reminder(val at: Instant, val prayer: Prayer, val date: LocalDate, val title: String, val body: String, val names: String)
+/** A notification to schedule. [prayer] is null for a parent's tip, which has no [names] either. */
+data class Reminder(val at: Instant, val prayer: Prayer?, val date: LocalDate, val title: String, val body: String, val names: String = "")
 
 /**
  * The prayer-time reminders for the parent: "Asr is in. Check in with Yusuf and Maryam."

@@ -82,6 +82,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
                 val files = rememberBackupFiles(content = { "" }, onSaved = {}, onOpened = viewModel::openBackup)
                 Welcome(state.error, state.saving, onLanguage = viewModel::chooseLanguage, onStart = viewModel::start, onRestore = files::open)
             }
+            SetupStep.FRIEND -> FriendStep(state.friendPage, onNext = viewModel::nextFriendPage)
             SetupStep.CITY -> CityStep(t("Where does your family live?"), onChoose = viewModel::chooseCity)
             SetupStep.PIN -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 PinPad(

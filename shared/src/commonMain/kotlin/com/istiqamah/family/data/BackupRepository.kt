@@ -25,6 +25,7 @@ class BackupRepository(
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val languages: LanguageRepository = LanguageRepository(store),
+    private val coaching: CoachingRepository = CoachingRepository(store),
 ) {
     private val tables = db.backupDao()
 
@@ -62,6 +63,7 @@ class BackupRepository(
             seen = children.map { seen.snapshot(it.id) },
             reminders = BackupReminders(reminders.settings.value),
             support = BackupSupport(support.hasTipped.value, support.neverAsk),
+            coaching = BackupCoaching(coaching.progress.value.read),
         )
     }.toJson()
 
@@ -107,6 +109,7 @@ class BackupRepository(
         backup.seen.forEach(seen::restore)
         backup.reminders?.let { reminders.update(it.toSettings()) }
         backup.support?.let { support.restore(it.tipped, it.neverAsk) }
+        backup.coaching?.let { coaching.restoreRead(it.read) }
     }
 
     private suspend fun <T> write(block: suspend () -> T): T = db.useWriterConnection { tx -> tx.immediateTransaction { block() } }

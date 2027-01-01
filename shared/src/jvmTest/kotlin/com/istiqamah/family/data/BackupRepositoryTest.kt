@@ -9,6 +9,8 @@ import com.istiqamah.family.domain.DuaStage
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.ReminderSettings
+import com.istiqamah.family.domain.TipFrequency
+import com.istiqamah.family.domain.TipTime
 import com.istiqamah.family.domain.RewardDraft
 import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
@@ -54,7 +56,8 @@ class BackupRepositoryTest {
         val reminders = ReminderSettingsRepository(store)
         val seen = GardenSeenStore(store)
         val support = SupportRepository(store, NoSupportStore(), clock)
-        val backups = BackupRepository(db, reminders, seen, support, store, clock, utc)
+        val coaching = CoachingRepository(store, clock = clock, timeZone = utc)
+        val backups = BackupRepository(db, reminders, seen, support, store, clock, utc, coaching = coaching)
     }
 
     private val phones = mutableListOf<Phone>()
@@ -93,13 +96,14 @@ class BackupRepositoryTest {
             com.istiqamah.family.data.db.RedemptionEntity(rewardId = shared, childId = ali, price = 40, requestedAt = 5),
         )
         rewards.approve(request)
-        reminders.update(ReminderSettings(enabled = true, prayers = setOf(Prayer.FAJR), delayMinutes = ReminderSettings.DELAYS.last()))
+        reminders.update(ReminderSettings(enabled = true, prayers = setOf(Prayer.FAJR), delayMinutes = ReminderSettings.DELAYS.last(), tips = TipFrequency.DAILY, tipTime = TipTime.MORNING))
         seen.markPlants(ali, 3)
         support.neverAskAgain()
+        coaching.markRead(3)
     }
 
     private val lists = Backup.serializer().descriptor.let { d ->
-        (0 until d.elementsCount).map(d::getElementName) - setOf("app", "version", "savedOn", "family", "starValues", "reminders", "support")
+        (0 until d.elementsCount).map(d::getElementName) - setOf("app", "version", "savedOn", "family", "starValues", "reminders", "support", "coaching")
     }
 
     @Test fun everyTableComesBackOnANewPhoneWithANewPin() = runTest {
@@ -114,6 +118,8 @@ class BackupRepositoryTest {
         assertTrue(new.family.verifyPin("4321"))
         assertFalse(new.family.verifyPin("1234"))
         assertTrue(new.support.neverAsk)
+        assertEquals(setOf(3), new.coaching.progress.value.read)
+        assertEquals(TipFrequency.DAILY, new.reminders.settings.value.tips)
         val ali = new.db.childDao().getAll().first { it.name == "Ali" }.id
         assertEquals(old.db.starLedgerDao().balance(ali), new.db.starLedgerDao().balance(ali))
         // New rows don't collide with restored ids.

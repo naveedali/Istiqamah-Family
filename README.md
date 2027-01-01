@@ -31,16 +31,24 @@ It never contains the PIN. It carries the database version, and an app older tha
 add a table, add it to `Backup`, `BackupDao` and `BackupRepository`; when you add a column, give it a default
 value so older files still open.
 
+## Coaching for parents ("Be their friend")
+
+Helps parents invite and encourage rather than force. Three pages open first-run setup; 12 one-minute lessons
+(`composeResources/files/coaching/`, drafts until a teacher sets `reviewed`) are offered one a day on the dashboard;
+and marking a prayer missed suggests kind words, once a day. `TipPlanner` (`domain/Coaching.kt`) plans the tip
+notifications: three a week by default, changed in Reminders. Tips never name a child, because a child may be holding
+the phone. Which lessons were read is kept in the settings store and in backups.
+
 ## Languages
 
 English and Urdu. The app follows the phone's language until a parent picks one on the first screen or in Settings.
 
 - Screen text is written in English in the code, inside `t("…")`, `plural(…)` or `msg("…")` (`i18n/Text.kt`). The
   Urdu for each one is in `i18n/UrduText.kt`; surah, city and country names are in `i18n/UrduNames.kt`.
-- Duas, prayer steps and Seerah stories have one file per language: `composeResources/files/{duas,salah,seerah}/`.
+- Duas, prayer steps and Seerah stories have one file per language: `composeResources/files/{duas,salah,seerah,coaching}/`.
 - `TranslationsTest` fails when a text has no Urdu, when a placeholder is lost, or when the Urdu content no longer
   has the same lessons, steps and Arabic as the English.
-- To add a language, add it to `Language` in `i18n/AppLanguage.kt` with its text table, names and three content files.
+- To add a language, add it to `Language` in `i18n/AppLanguage.kt` with its text table, names and four content files.
 
 ## Stack
 

@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.days
 
 /**
  * Prayer reminders as local notifications with calendar triggers. A week ahead is at most 35,
- * well under iOS's 64 pending; every reschedule replaces all of them.
+ * with at most 14 tips, well under iOS's 64 pending; every reschedule replaces all of them.
  */
 class IosReminderPlatform : ReminderPlatform {
     override val horizon: Duration = 7.days
@@ -51,7 +51,7 @@ class IosReminderPlatform : ReminderPlatform {
             val units = NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay or NSCalendarUnitHour or NSCalendarUnitMinute or NSCalendarUnitSecond
             val components = NSCalendar.currentCalendar.components(units, fromDate = date)
             val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false)
-            val id = "prayer-${r.date}-${r.prayer.name}"
+            val id = r.prayer?.let { "prayer-${r.date}-${it.name}" } ?: "tip-${r.date}"
             center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(id, content, trigger), withCompletionHandler = null)
         }
     }

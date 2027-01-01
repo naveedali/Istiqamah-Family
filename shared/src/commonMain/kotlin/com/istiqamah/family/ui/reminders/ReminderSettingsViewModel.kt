@@ -28,10 +28,11 @@ class ReminderSettingsViewModel(
     val next: StateFlow<String?> = combine(repository.settings, family.family, AppLanguage.changes) { s, _, _ -> s }
         .mapLatest {
             scheduler.next()?.let { (r, zone) ->
+                val prayer = r.prayer ?: return@let null
                 val local = r.at.toLocalDateTime(zone)
                 val time = formatTime(local.time)
-                if (local.date == scheduler.today(zone)) t("Next: {0} at {1} · {2}", r.prayer.displayName, time, r.names)
-                else t("Next: {0} tomorrow at {1} · {2}", r.prayer.displayName, time, r.names)
+                if (local.date == scheduler.today(zone)) t("Next: {0} at {1} · {2}", prayer.displayName, time, r.names)
+                else t("Next: {0} tomorrow at {1} · {2}", prayer.displayName, time, r.names)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

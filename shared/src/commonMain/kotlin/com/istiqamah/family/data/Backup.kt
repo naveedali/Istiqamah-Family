@@ -22,6 +22,8 @@ import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.ReminderSettings
 import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.domain.TipFrequency
+import com.istiqamah.family.domain.TipTime
 import com.istiqamah.family.i18n.Language
 import com.istiqamah.family.i18n.joinNames
 import com.istiqamah.family.i18n.t
@@ -65,6 +67,7 @@ data class Backup(
     val seen: List<BackupSeen> = emptyList(),
     val reminders: BackupReminders? = null,
     val support: BackupSupport? = null,
+    val coaching: BackupCoaching? = null,
 ) {
     /** "Ali, Yusuf and Maryam", to check it's the right file before restoring. */
     val names: String
@@ -136,15 +139,27 @@ data class BackupFamily(
 data class BackupSeen(val childId: Long, val plants: Int, val badges: Long, val lanternWeeks: Int)
 
 @Serializable
-data class BackupReminders(val enabled: Boolean, val prayers: Set<Prayer>, val delayMinutes: Int) {
-    constructor(s: ReminderSettings) : this(s.enabled, s.prayers, s.delayMinutes)
+data class BackupReminders(
+    val enabled: Boolean,
+    val prayers: Set<Prayer>,
+    val delayMinutes: Int,
+    val tips: TipFrequency = ReminderSettings().tips,
+    val tipTime: TipTime = ReminderSettings().tipTime,
+) {
+    constructor(s: ReminderSettings) : this(s.enabled, s.prayers, s.delayMinutes, s.tips, s.tipTime)
 
     fun toSettings() = ReminderSettings(
         enabled = enabled,
         prayers = prayers,
         delayMinutes = delayMinutes.takeIf { it in ReminderSettings.DELAYS } ?: ReminderSettings().delayMinutes,
+        tips = tips,
+        tipTime = tipTime,
     )
 }
 
 @Serializable
 data class BackupSupport(val tipped: Boolean, val neverAsk: Boolean)
+
+/** The parent lessons already read, by number. */
+@Serializable
+data class BackupCoaching(val read: Set<Int>)

@@ -61,6 +61,7 @@ fun SettingsScreen(
     onOpenCity: () -> Unit,
     onOpenPin: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenCoaching: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val children by viewModel.children.collectAsStateWithLifecycle()
@@ -85,6 +86,7 @@ fun SettingsScreen(
         onOpenCity = onOpenCity,
         onOpenPin = onOpenPin,
         onOpenReminders = onOpenReminders,
+        onOpenCoaching = onOpenCoaching,
         onOpenLanguage = { choosingLanguage = true },
         onSaveBackup = { pending = t("save a backup") to { files.save(viewModel.backupFileName()) } },
         onRestoreBackup = { pending = t("restore a backup") to files::open },
@@ -148,6 +150,7 @@ internal fun SettingsContent(
     onOpenCity: () -> Unit,
     onOpenPin: () -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenCoaching: () -> Unit,
     onOpenLanguage: () -> Unit,
     onSaveBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
@@ -182,7 +185,8 @@ internal fun SettingsContent(
             SettingRow("⭐", t("Star values"), t("How many stars each thing earns"), onOpenStars)
             SettingRow("🕌", t("City"), placeName(cityName), onOpenCity)
             SettingRow("🌐", t("Language"), AppLanguage.current.nativeName, onOpenLanguage)
-            SettingRow("🔔", t("Prayer reminders"), t("Which prayers, and when"), onOpenReminders)
+            SettingRow("🔔", t("Reminders"), t("Prayer times, and tips for you"), onOpenReminders)
+            SettingRow("🤝", t("Be their friend"), t("Short lessons for parents on motivating, not forcing"), onOpenCoaching)
             SettingRow("🔑", t("Parent PIN"), t("Change your 4-digit PIN"), onOpenPin)
             SectionTitle(t("Backup"))
             Text(
