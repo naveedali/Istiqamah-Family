@@ -89,95 +89,127 @@ fun KidTodayScreen(
     val deeds by viewModel.deeds.collectAsStateWithLifecycle()
     var askingPin by remember { mutableStateOf(false) }
     var choosingFor by remember { mutableStateOf<Prayer?>(null) }
+    val sprinkles = remember { SprinklesState() }
+    // The task just completed: a prayer, the Quran row or a good deed's id.
+    var completed by remember { mutableStateOf<Any?>(null) }
+    val praise = afterSprinkles(sprinkles, celebration, completed)
 
     BackHandler { askingPin = true }
 
     val data = today ?: return
     val rules = LocalStarRules.current
-    Column(Modifier.fillMaxSize().kidBackdrop()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            KidHeader(data, onLock = { askingPin = true })
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                if (data.firstStarOfDay) IntentionCard()
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("My prayers"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    Text(t("{0} of {1} done", data.prayersDone, data.child.targetPrayers.size), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Prayer.entries.forEach { prayer ->
-                        PrayerTile(
-                            prayer = prayer,
-                            data = data,
-                            modifier = Modifier.weight(1f),
-                            onClick = { if (data.logs[prayer] == null) choosingFor = prayer },
+    SprinklesBox(sprinkles) {
+        Column(Modifier.fillMaxSize().kidBackdrop()) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                KidHeader(data, onLock = { askingPin = true })
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    if (data.firstStarOfDay) IntentionCard()
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(t("My prayers"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        Text(t("{0} of {1} done", data.prayersDone, data.child.targetPrayers.size), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Prayer.entries.forEach { prayer ->
+                            PrayerTile(
+                                prayer = prayer,
+                                data = data,
+                                modifier = Modifier.weight(1f).then(sprinkles.anchor(prayer)),
+                                // One celebration at a time.
+                                onClick = { if (celebration == null && data.logs[prayer] == null) choosingFor = prayer },
+                            )
+                        }
+                    }
+                    if (Track.SALAH in data.child.tracks) {
+                        Spacer(Modifier.height(10.dp))
+                        LinkRow("🕌", KidPalette.Pray, t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
+                    }
+                    val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
+                    val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
+                    val storyTask = storyJourney?.kidStory
+                    val storyLesson = storyJourney?.kidLessonId
+                    val habits = deeds?.takeIf { it.enabled }
+                    if (task != null || storyTask != null || habits != null) {
+                        Spacer(Modifier.height(20.dp))
+                        Text(t("Today's learning"), style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(10.dp))
+                        task?.let {
+                            LearningRow(
+                                it, icon = "📖", tint = KidPalette.Quran, stars = rules.quranSession, iconModifier = sprinkles.anchor(Track.QURAN),
+                                onClick = {
+                                    if (celebration == null) {
+                                        completed = Track.QURAN
+                                        viewModel.logLearning()
+                                    }
+                                },
+                            )
+                        }
+                        if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
+                        if (storyTask != null && storyLesson != null) {
+                            // A heard story can still be opened to answer its questions or do its activity.
+                            LearningRow(storyTask, icon = "🌙", tint = KidPalette.Story, stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
+                        }
+                        if (habits != null) {
+                            if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
+                            LinkRow("🤲", KidPalette.Duas, t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
+                        }
+                    }
+                    if (habits != null && habits.active.isNotEmpty()) {
+                        Spacer(Modifier.height(20.dp))
+                        Text(t("Good deeds"), style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(10.dp))
+                        KidDeeds(
+                            habits,
+                            onToggle = { id, done ->
+                                if (celebration == null) {
+                                    completed = id
+                                    viewModel.toggleDeed(id, done)
+                                }
+                            },
+                            chipModifier = { sprinkles.anchor(it) },
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    LinkRow("🌱", KidPalette.Garden, t("My garden"), t("See your plants and badges"), onOpenGarden)
+                    if (data.fullLanternWeek) {
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            t("🏅 Full Lantern Week! MashaAllah!"),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = IfColors.Emerald,
                         )
                     }
                 }
-                if (Track.SALAH in data.child.tracks) {
-                    Spacer(Modifier.height(10.dp))
-                    LinkRow("🕌", KidPalette.Pray, t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
-                }
-                val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
-                val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
-                val storyTask = storyJourney?.kidStory
-                val storyLesson = storyJourney?.kidLessonId
-                val habits = deeds?.takeIf { it.enabled }
-                if (task != null || storyTask != null || habits != null) {
-                    Spacer(Modifier.height(20.dp))
-                    Text(t("Today's learning"), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(10.dp))
-                    task?.let { LearningRow(it, icon = "📖", tint = KidPalette.Quran, stars = rules.quranSession, onClick = viewModel::logLearning) }
-                    if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
-                    if (storyTask != null && storyLesson != null) {
-                        // A heard story can still be opened to answer its questions or do its activity.
-                        LearningRow(storyTask, icon = "🌙", tint = KidPalette.Story, stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
-                    }
-                    if (habits != null) {
-                        if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
-                        LinkRow("🤲", KidPalette.Duas, t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
-                    }
-                }
-                if (habits != null && habits.active.isNotEmpty()) {
-                    Spacer(Modifier.height(20.dp))
-                    Text(t("Good deeds"), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(10.dp))
-                    KidDeeds(habits, onToggle = viewModel::toggleDeed)
-                }
-                Spacer(Modifier.height(16.dp))
-                LinkRow("🌱", KidPalette.Garden, t("My garden"), t("See your plants and badges"), onOpenGarden)
-                if (data.fullLanternWeek) {
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        t("🏅 Full Lantern Week! MashaAllah!"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = IfColors.Emerald,
-                    )
-                }
             }
+            StarsBar(data, onShop = onOpenShop)
         }
-        StarsBar(data, onShop = onOpenShop)
     }
-    BadgeCelebration(childId)
+    // New badges wait until the sprinkles and praise are over.
+    if (celebration == null) BadgeCelebration(childId)
 
     choosingFor?.let { prayer ->
+        val log = { status: SalahStatus ->
+            completed = prayer
+            viewModel.log(prayer, status)
+            choosingFor = null
+        }
         AlertDialog(
             onDismissRequest = { choosingFor = null },
             containerColor = IfColors.Cream,
             title = { Text(t("{0} prayer", prayer.displayName), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KidChoice(t("I prayed 🤲")) { viewModel.log(prayer, SalahStatus.PRAYED); choosingFor = null }
-                    KidChoice(t("With my family or at the masjid 🕌")) { viewModel.log(prayer, SalahStatus.PRAYED_WITH_FAMILY); choosingFor = null }
-                    KidChoice(t("A little late ⏰")) { viewModel.log(prayer, SalahStatus.PRAYED_LATE); choosingFor = null }
+                    KidChoice(t("I prayed 🤲")) { log(SalahStatus.PRAYED) }
+                    KidChoice(t("With my family or at the masjid 🕌")) { log(SalahStatus.PRAYED_WITH_FAMILY) }
+                    KidChoice(t("A little late ⏰")) { log(SalahStatus.PRAYED_LATE) }
                 }
             },
             confirmButton = { TextButton(onClick = { choosingFor = null }) { Text(t("Not yet"), color = IfColors.Emerald) } },
         )
     }
 
-    celebration?.let { result -> Celebration(result, data.child.name, onDone = viewModel::dismissCelebration) }
+    praise?.let { result -> Celebration(result, data.child.name, onDone = viewModel::dismissCelebration) }
 
     if (askingPin) {
         PinDialog(
@@ -308,14 +340,22 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
 
 /** The big round picture at the start of a row. */
 @Composable
-private fun KidIcon(icon: String, tint: KidTint) {
-    Box(Modifier.size(52.dp).clip(CircleShape).background(tint.ring), contentAlignment = Alignment.Center) {
+private fun KidIcon(icon: String, tint: KidTint, modifier: Modifier = Modifier) {
+    Box(modifier.size(52.dp).clip(CircleShape).background(tint.ring), contentAlignment = Alignment.Center) {
         Symbol(icon, fontSize = 26.sp)
     }
 }
 
 @Composable
-private fun LearningRow(task: KidTask, icon: String, tint: KidTint, stars: Int, alwaysOpen: Boolean = false, onClick: () -> Unit) {
+private fun LearningRow(
+    task: KidTask,
+    icon: String,
+    tint: KidTint,
+    stars: Int,
+    alwaysOpen: Boolean = false,
+    iconModifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(if (task.doneToday) IfColors.Mint else tint.paper)
@@ -323,7 +363,7 @@ private fun LearningRow(task: KidTask, icon: String, tint: KidTint, stars: Int, 
             .clickable(enabled = alwaysOpen || !task.doneToday, onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KidIcon(icon, tint)
+        KidIcon(icon, tint, iconModifier)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(task.title, style = MaterialTheme.typography.titleSmall, color = IfColors.Ink)

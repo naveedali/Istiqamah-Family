@@ -58,6 +58,9 @@ import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.SectionTitle
 import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.components.starsLabel
+import com.istiqamah.family.ui.kid.SprinklesBox
+import com.istiqamah.family.ui.kid.SprinklesState
+import com.istiqamah.family.ui.kid.afterSprinkles
 import com.istiqamah.family.ui.kid.kidPaper
 import com.istiqamah.family.ui.kid.modeBackground
 import com.istiqamah.family.ui.pin.PinDialog
@@ -163,68 +166,79 @@ fun SeerahLessonScreen(
     val celebration by viewModel.celebration.collectAsStateWithLifecycle()
     var undo by remember { mutableStateOf<SeerahStep?>(null) }
     var askingPin by remember { mutableStateOf(false) }
+    val sprinkles = remember { SprinklesState() }
+    // Sprinkles are for the child, so a parent ticking a step goes straight to the praise.
+    var completed by remember { mutableStateOf<SeerahStep?>(null) }
+    val praise = afterSprinkles(sprinkles, celebration, completed.takeIf { kidMode })
     val data = journey ?: return
     val lesson = data.library.lessons.firstOrNull { it.id == lessonId } ?: return
     val progress = data.progressFor(lessonId)
 
-    Column(Modifier.fillMaxSize().modeBackground(kidMode)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            LessonHeader(data, lesson, onBack)
-            Column(if (kidMode) Modifier.padding(12.dp).kidPaper() else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.GoldSoft).padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Symbol("📖")
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        plural(lesson.readMinutes, "Read aloud together · about {0} minute", "Read aloud together · about {0} minutes"),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = IfColors.Emerald,
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-                lesson.story.forEach { paragraph ->
-                    Text(paragraph, style = MaterialTheme.typography.bodyLarge, color = IfColors.Ink)
-                    Spacer(Modifier.height(12.dp))
-                }
-                Text(
-                    if (lesson.reviewed) t("Source: {0}", lesson.source) else t("Source: {0} · to be reviewed by a teacher", lesson.source),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = IfColors.Muted,
-                )
-                Spacer(Modifier.height(12.dp))
-                SectionTitle(t("Talk about it"))
-                lesson.questions.forEachIndexed { i, question ->
-                    Row(Modifier.padding(vertical = 4.dp)) {
-                        Box(Modifier.size(24.dp).clip(CircleShape).background(IfColors.Mint), contentAlignment = Alignment.Center) {
-                            Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = IfColors.Emerald)
-                        }
+    SprinklesBox(sprinkles) {
+        Column(Modifier.fillMaxSize().modeBackground(kidMode)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                LessonHeader(data, lesson, onBack)
+                Column(if (kidMode) Modifier.padding(12.dp).kidPaper() else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(IfColors.GoldSoft).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Symbol("📖")
                         Spacer(Modifier.width(10.dp))
-                        Text(question, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            plural(lesson.readMinutes, "Read aloud together · about {0} minute", "Read aloud together · about {0} minutes"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = IfColors.Emerald,
+                        )
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                SectionTitle(t("Family activity"))
-                IfCard {
-                    Column {
-                        Text(lesson.activity.label, style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
-                        Spacer(Modifier.height(4.dp))
-                        Text(lesson.activity.text, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(16.dp))
+                    lesson.story.forEach { paragraph ->
+                        Text(paragraph, style = MaterialTheme.typography.bodyLarge, color = IfColors.Ink)
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    Text(
+                        if (lesson.reviewed) t("Source: {0}", lesson.source) else t("Source: {0} · to be reviewed by a teacher", lesson.source),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IfColors.Muted,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    SectionTitle(t("Talk about it"))
+                    lesson.questions.forEachIndexed { i, question ->
+                        Row(Modifier.padding(vertical = 4.dp)) {
+                            Box(Modifier.size(24.dp).clip(CircleShape).background(IfColors.Mint), contentAlignment = Alignment.Center) {
+                                Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = IfColors.Emerald)
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text(question, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    SectionTitle(t("Family activity"))
+                    IfCard {
+                        Column {
+                            Text(lesson.activity.label, style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
+                            Spacer(Modifier.height(4.dp))
+                            Text(lesson.activity.text, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
+            StepBar(
+                progress = progress,
+                activityLabel = lesson.activity.label,
+                onStep = { step ->
+                    when {
+                        celebration != null -> Unit // One celebration at a time.
+                        !progress.isDone(step) -> {
+                            completed = step
+                            viewModel.markStep(lessonId, step)
+                        }
+                        !kidMode -> undo = step
+                    }
+                },
+                stepModifier = { sprinkles.anchor(it) },
+            )
         }
-        StepBar(
-            progress = progress,
-            activityLabel = lesson.activity.label,
-            onStep = { step ->
-                when {
-                    !progress.isDone(step) -> viewModel.markStep(lessonId, step)
-                    !kidMode -> undo = step
-                }
-            },
-        )
     }
 
     undo?.let { step ->
@@ -251,7 +265,7 @@ fun SeerahLessonScreen(
             onDismiss = { askingPin = false },
         )
     }
-    celebration?.let { StoryCelebration(it, onDone = viewModel::dismissCelebration) }
+    praise?.let { StoryCelebration(it, onDone = viewModel::dismissCelebration) }
 }
 
 @Composable
@@ -320,7 +334,7 @@ fun NightScene(seed: Int, modifier: Modifier = Modifier) {
 
 /** "✓ Heard +2", "Answered +2", "<activity> +3": done steps are emerald, the next is outlined in gold. */
 @Composable
-private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (SeerahStep) -> Unit) {
+private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (SeerahStep) -> Unit, stepModifier: (SeerahStep) -> Modifier) {
     val next = progress.nextStep
     val rules = LocalStarRules.current
     Row(
@@ -337,7 +351,7 @@ private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (Se
             val stars = SeerahRules.starsFor(step, rules)
             val shape = RoundedCornerShape(14.dp)
             Box(
-                Modifier.weight(1f).clip(shape)
+                Modifier.weight(1f).then(stepModifier(step)).clip(shape)
                     .background(if (done) IfColors.Emerald else IfColors.Card)
                     .border(1.5.dp, if (done) IfColors.Emerald else if (step == next) IfColors.Gold else IfColors.Line, shape)
                     .clickable { onStep(step) }

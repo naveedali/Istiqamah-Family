@@ -250,13 +250,13 @@ private fun OwnHabit(onAdd: (DeedDraft) -> Unit) {
 /** Kid mode's habits for today, as chips to tap. Tapping a ticked one takes it back. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun KidDeeds(data: DeedsDay, onToggle: (Long, Boolean) -> Unit) {
+internal fun KidDeeds(data: DeedsDay, onToggle: (Long, Boolean) -> Unit, chipModifier: (Long) -> Modifier = { Modifier }) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         data.active.forEach { deed ->
             val done = deed.id in data.done
             Text(
                 if (done) "✓ ${GoodDeedRules.displayTitle(deed.title)}" else "${deed.emoji} ${GoodDeedRules.displayTitle(deed.title)}",
-                Modifier.clip(RoundedCornerShape(50)).background(if (done) IfColors.Emerald else IfColors.Card)
+                chipModifier(deed.id).clip(RoundedCornerShape(50)).background(if (done) IfColors.Emerald else IfColors.Card)
                     .border(1.5.dp, if (done) IfColors.Emerald else IfColors.Line, RoundedCornerShape(50))
                     .clickable { onToggle(deed.id, done) }.semantics { selected = done }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
