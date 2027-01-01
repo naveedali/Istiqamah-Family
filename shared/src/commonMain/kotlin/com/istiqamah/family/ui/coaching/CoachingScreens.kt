@@ -215,7 +215,7 @@ internal fun WordSwap(insteadOf: String, trySaying: String) {
 }
 
 @Composable
-private fun TrySaying(words: String, modifier: Modifier = Modifier) = Bubble("🌈", t("Try saying"), words, TealPaper, TealInk, modifier, fromEnd = true)
+private fun TrySaying(words: String, modifier: Modifier = Modifier) = Bubble("🌱", t("Try saying"), words, TealPaper, TealInk, modifier, fromEnd = true)
 
 /** A speech bubble whose tight corner points at whoever is speaking. */
 @Composable
