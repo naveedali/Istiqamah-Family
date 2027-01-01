@@ -37,7 +37,7 @@ class AndroidReminderPlatform(private val context: Context) : ReminderPlatform {
             val intent = alarmIntent(context).apply {
                 putExtra(EXTRA_TITLE, r.title)
                 putExtra(EXTRA_BODY, r.body)
-                putExtra(EXTRA_PRAYER, r.prayer.ordinal)
+                putExtra(EXTRA_PRAYER, r.prayer?.ordinal ?: NO_PRAYER)
             }
             val pending = PendingIntent.getBroadcast(context, slot, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val at = r.at.toEpochMilliseconds()
@@ -81,11 +81,14 @@ class AndroidReminderPlatform(private val context: Context) : ReminderPlatform {
 
     companion object {
         const val CHANNEL_ID = "prayer_reminders"
+        const val TIPS_CHANNEL_ID = "parent_tips"
+        /** [EXTRA_PRAYER] of a tip for the parent. */
+        const val NO_PRAYER = -1
         const val EXTRA_TITLE = "title"
         const val EXTRA_BODY = "body"
         const val EXTRA_PRAYER = "prayer"
-        /** 48 hours is at most 10 or 11 reminders. */
-        const val MAX_SLOTS = 16
+        /** 48 hours is at most 10 or 11 prayer reminders, and two weeks at most 14 tips. */
+        const val MAX_SLOTS = 32
         val WINDOW = 5.minutes
 
         fun alarmIntent(context: Context) = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION)
@@ -96,6 +99,12 @@ class AndroidReminderPlatform(private val context: Context) : ReminderPlatform {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, t("Prayer reminders"), NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = t("A gentle reminder at each prayer time to check in with your children")
+                },
+            )
+            // Its own channel, so a parent can silence tips in the phone's settings and keep prayer reminders.
+            manager.createNotificationChannel(
+                NotificationChannel(TIPS_CHANNEL_ID, t("Tips for you"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = t("A short, kind idea for motivating your children. Tips never mention a child by name.")
                 },
             )
         }

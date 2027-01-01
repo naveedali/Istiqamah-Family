@@ -8,6 +8,7 @@ import com.istiqamah.family.domain.Reminder
 import com.istiqamah.family.domain.ReminderChild
 import com.istiqamah.family.domain.ReminderPlanner
 import com.istiqamah.family.domain.ReminderSettings
+import com.istiqamah.family.domain.TipPlanner
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.i18n.AppLanguage
 import com.istiqamah.family.prayer.PrayerTimesCalculator
@@ -53,7 +54,7 @@ class NoReminderPlatform : ReminderPlatform {
     override fun openSettings() = Unit
 }
 
-/** Plans reminders from the family, the children and the settings, and hands them to the platform. */
+/** Plans prayer reminders and parent tips from the family, the children and the settings, and hands them to the platform. */
 class ReminderScheduler(
     private val db: AppDatabase,
     private val settings: ReminderSettingsRepository,
@@ -63,9 +64,15 @@ class ReminderScheduler(
 ) {
     suspend fun plan(horizon: Duration = platform.horizon): List<Reminder> {
         val family = db.familyDao().get() ?: return emptyList()
-        return plan(family, db.childDao().getAll(), settings.settings.value, horizon)
+        return planAll(family, db.childDao().getAll(), settings.settings.value, horizon)
     }
 
+    private fun planAll(family: FamilyEntity, children: List<ChildEntity>, chosen: ReminderSettings, horizon: Duration): List<Reminder> {
+        val tips = TipPlanner.plan(clock.now(), TimeZone.of(family.timeZoneId), chosen, settings.lastOpened.value)
+        return (plan(family, children, chosen, horizon) + tips).sortedBy { it.at }
+    }
+
+    /** The prayer reminders alone. */
     fun plan(family: FamilyEntity, children: List<ChildEntity>, settings: ReminderSettings, horizon: Duration): List<Reminder> {
         val zone = TimeZone.of(family.timeZoneId)
         val now = clock.now()
@@ -85,6 +92,9 @@ class ReminderScheduler(
         platform.replaceAll(plan())
     }
 
+    /** Call when the app comes to the front. */
+    fun opened() = settings.markOpened(today(TimeZone.currentSystemDefault()))
+
     /** While the app runs, reschedules whenever the city, children, targets, settings or language change. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     suspend fun keepScheduled() {
@@ -92,12 +102,12 @@ class ReminderScheduler(
             combine(db.familyDao().observe(), db.childDao().observeAll(), settings.settings) { f, c, s -> Triple(f, c, s) }
         val changed = inputs.map { (f, c, s) -> Triple(f?.copy(pinHash = ""), c, s) }.distinctUntilChanged()
         // The reminders' words are fixed when they are scheduled, so a new language replaces them.
-        combine(changed, AppLanguage.changes) { input, _ -> input }.debounce(300).collectLatest { (family, children, s) ->
-            platform.replaceAll(if (family == null) emptyList() else plan(family, children, s, platform.horizon))
+        combine(changed, AppLanguage.changes, settings.lastOpened) { input, _, _ -> input }.debounce(300).collectLatest { (family, children, s) ->
+            platform.replaceAll(if (family == null) emptyList() else planAll(family, children, s, platform.horizon))
         }
     }
 
-    /** The next reminder and the family's time zone, for the settings screen. */
+    /** The next prayer reminder and the family's time zone, for the settings screen. */
     suspend fun next(): Pair<Reminder, TimeZone>? {
         val family = db.familyDao().get() ?: return null
         val reminder = plan(family, db.childDao().getAll(), settings.settings.value, 7.days).firstOrNull() ?: return null

@@ -30,6 +30,8 @@ import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.data.SupportRepository
 import com.istiqamah.family.domain.ParentUnlock
 import com.istiqamah.family.domain.StarRules
+import com.istiqamah.family.ui.coaching.CoachingLessonScreen
+import com.istiqamah.family.ui.coaching.CoachingScreen
 import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.dashboard.DashboardScreen
 import com.istiqamah.family.ui.deeds.GoodDeedsScreen
@@ -72,6 +74,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable data class ReportRoute(val weeksBack: Int)
 @Serializable data object RemindersRoute
 @Serializable data object SupportRoute
+@Serializable data object CoachingRoute
+@Serializable data class CoachingLessonRoute(val lessonId: Int)
 @Serializable data object SettingsRoute
 /** A null child adds a new one. */
 @Serializable data class ChildSettingsRoute(val childId: Long?)
@@ -97,6 +101,7 @@ fun App() {
         // Plans reminders on open and again whenever the city, children, targets, settings or language change.
         val reminders: ReminderScheduler = koinInject()
         LaunchedEffect(Unit) { reminders.keepScheduled() }
+        LifecycleEventEffect(Lifecycle.Event.ON_START) { reminders.opened() }
         val support: SupportRepository = koinInject()
         LaunchedEffect(Unit) { support.keepSettled() }
         val family: FamilyRepository = koinInject()
@@ -169,6 +174,8 @@ private fun MainNav(
                     onOpenReport = { nav.navigate(ReportRoute(it)) },
                     onOpenReminders = { nav.navigate(RemindersRoute) },
                     onOpenSupport = { nav.navigate(SupportRoute) },
+                    onOpenCoaching = { nav.navigate(CoachingRoute) },
+                    onOpenCoachingLesson = { nav.navigate(CoachingLessonRoute(it)) },
                     onOpenSettings = { nav.navigate(SettingsRoute) },
                 )
             }
@@ -234,6 +241,12 @@ private fun MainNav(
             composable<RemindersRoute> {
                 ReminderSettingsScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() })
             }
+            composable<CoachingRoute> {
+                CoachingScreen(onOpenLesson = { nav.navigate(CoachingLessonRoute(it)) }, onBack = { nav.popBackStack() })
+            }
+            composable<CoachingLessonRoute> { entry ->
+                CoachingLessonScreen(entry.toRoute<CoachingLessonRoute>().lessonId, onBack = { nav.popBackStack() })
+            }
             composable<SupportRoute> {
                 SupportScreen(verifyPin = verifyPin, onBack = { nav.popBackStack() })
             }
@@ -246,6 +259,7 @@ private fun MainNav(
                     onOpenCity = { nav.navigate(CityRoute) },
                     onOpenPin = { nav.navigate(ChangePinRoute) },
                     onOpenReminders = { nav.navigate(RemindersRoute) },
+                    onOpenCoaching = { nav.navigate(CoachingRoute) },
                 )
             }
             composable<ChildSettingsRoute> { entry ->

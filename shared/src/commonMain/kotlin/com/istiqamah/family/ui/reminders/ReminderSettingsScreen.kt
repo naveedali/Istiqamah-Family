@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.ReminderSettings
+import com.istiqamah.family.domain.TipFrequency
+import com.istiqamah.family.domain.TipTime
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.pin.PinDialog
@@ -44,7 +46,7 @@ import com.istiqamah.family.ui.quran.TopBar
 import com.istiqamah.family.ui.theme.IfColors
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Parent settings for prayer reminders. Changes go through the parent unlock. */
+/** Parent settings for prayer reminders and tips. Changes go through the parent unlock. */
 @Composable
 fun ReminderSettingsScreen(
     verifyPin: suspend (String) -> Boolean,
@@ -58,7 +60,7 @@ fun ReminderSettingsScreen(
     val change: (ReminderSettings) -> Unit = { pending = it }
 
     Column(Modifier.fillMaxSize().background(IfColors.Cream).verticalScroll(rememberScrollState())) {
-        TopBar(title = t("Settings"), subtitle = t("Prayer reminders"), onBack = onBack)
+        TopBar(title = t("Settings"), subtitle = t("Reminders"), onBack = onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 t("A gentle reminder at each prayer time, naming the children to check in with."),
@@ -105,13 +107,36 @@ fun ReminderSettingsScreen(
                     }
                 }
             }
+            IfCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(t("Tips for you"), style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
+                    Text(
+                        t("A short, kind idea for motivating your children. Tips never mention a child by name."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IfColors.Muted,
+                    )
+                    TipFrequency.entries.chunked(2).forEach { pair ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { f ->
+                                DelayChip(f.label, settings.tips == f, enabled = true, Modifier.weight(1f)) { change(settings.copy(tips = f)) }
+                            }
+                        }
+                    }
+                    val tipsOn = settings.tips != TipFrequency.OFF
+                    Row(Modifier.alpha(if (tipsOn) 1f else 0.4f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TipTime.entries.forEach { time ->
+                            DelayChip(time.label, settings.tipTime == time, enabled = tipsOn, Modifier.weight(1f)) { change(settings.copy(tipTime = time)) }
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
     }
 
     pending?.let { wanted ->
         PinDialog(
-            action = t("change prayer reminders"),
+            action = t("change reminders"),
             verify = verifyPin,
             onUnlocked = {
                 viewModel.update(wanted)

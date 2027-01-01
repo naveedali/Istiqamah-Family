@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/** Shows one prayer reminder, then plans the ones after it. */
+/** Shows one prayer reminder or parent tip, then plans the ones after it. */
 class ReminderReceiver : BroadcastReceiver(), KoinComponent {
     private val scheduler: ReminderScheduler by inject()
 
@@ -23,7 +23,8 @@ class ReminderReceiver : BroadcastReceiver(), KoinComponent {
         val title = intent.getStringExtra(AndroidReminderPlatform.EXTRA_TITLE) ?: return
         val body = intent.getStringExtra(AndroidReminderPlatform.EXTRA_BODY).orEmpty()
         val prayer = intent.getIntExtra(AndroidReminderPlatform.EXTRA_PRAYER, 0)
-        show(context, title, body, NOTIFICATION_BASE + prayer)
+        val channel = if (prayer == AndroidReminderPlatform.NO_PRAYER) AndroidReminderPlatform.TIPS_CHANNEL_ID else AndroidReminderPlatform.CHANNEL_ID
+        show(context, title, body, NOTIFICATION_BASE + prayer, channel)
         rescheduleAsync(scheduler)
     }
 
@@ -31,7 +32,7 @@ class ReminderReceiver : BroadcastReceiver(), KoinComponent {
         const val ACTION = "com.istiqamah.family.PRAYER_REMINDER"
         private const val NOTIFICATION_BASE = 1000
 
-        fun show(context: Context, title: String, body: String, id: Int) {
+        fun show(context: Context, title: String, body: String, id: Int, channel: String) {
             val manager = context.getSystemService(NotificationManager::class.java)
             if (!manager.areNotificationsEnabled()) return
             AndroidReminderPlatform.ensureChannel(context)
@@ -41,10 +42,12 @@ class ReminderReceiver : BroadcastReceiver(), KoinComponent {
             val tap = open?.let { PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
             val icon = context.resources.getIdentifier("ic_notification", "drawable", context.packageName)
                 .takeIf { it != 0 } ?: context.applicationInfo.icon
-            val notification = Notification.Builder(context, AndroidReminderPlatform.CHANNEL_ID)
+            val notification = Notification.Builder(context, channel)
                 .setSmallIcon(icon)
                 .setContentTitle(title)
                 .setContentText(body)
+                // A tip is longer than one line.
+                .setStyle(Notification.BigTextStyle().bigText(body))
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_REMINDER)

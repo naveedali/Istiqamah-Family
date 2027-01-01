@@ -23,13 +23,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SetupStep { WELCOME, CITY, PIN, CHILDREN, REWARDS }
+enum class SetupStep { WELCOME, FRIEND, CITY, PIN, CHILDREN, REWARDS }
 
 /** A suggestion in the optional "First rewards" step: on or off, with an editable price. */
 data class RewardChoice(val draft: RewardDraft, val selected: Boolean = true)
 
+const val FRIEND_PAGES = 3
+
 data class SetupState(
     val step: SetupStep = SetupStep.WELCOME,
+    /** Which of the [FRIEND_PAGES] short pages about motivating children is open. */
+    val friendPage: Int = 0,
     val city: City? = null,
     val pin: String? = null,
     val pinError: String? = null,
@@ -53,7 +57,11 @@ class SetupViewModel(
     val currentYear: Int get() = repository.currentYear()
     fun ageBandFor(birthYear: Int): AgeBand = AgeBand.forBirthYear(birthYear, currentYear)
 
-    fun start() = _state.update { it.copy(step = SetupStep.CITY, error = null) }
+    fun start() = _state.update { it.copy(step = SetupStep.FRIEND, friendPage = 0, error = null) }
+
+    fun nextFriendPage() = _state.update {
+        if (it.friendPage < FRIEND_PAGES - 1) it.copy(friendPage = it.friendPage + 1) else it.copy(step = SetupStep.CITY)
+    }
 
     fun chooseLanguage(language: Language) {
         languages.choose(language)
@@ -112,7 +120,8 @@ class SetupViewModel(
     fun back() = _state.update { s ->
         when (s.step) {
             SetupStep.WELCOME -> s
-            SetupStep.CITY -> s.copy(step = SetupStep.WELCOME)
+            SetupStep.FRIEND -> if (s.friendPage > 0) s.copy(friendPage = s.friendPage - 1) else s.copy(step = SetupStep.WELCOME)
+            SetupStep.CITY -> s.copy(step = SetupStep.FRIEND)
             SetupStep.PIN -> s.copy(
                 step = if (s.backup != null) SetupStep.WELCOME else SetupStep.CITY,
                 pin = null,

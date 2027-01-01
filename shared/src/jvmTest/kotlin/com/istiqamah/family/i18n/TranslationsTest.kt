@@ -1,5 +1,6 @@
 package com.istiqamah.family.i18n
 
+import com.istiqamah.family.data.CoachingContent
 import com.istiqamah.family.data.DuaContent
 import com.istiqamah.family.data.InMemorySettingsStore
 import com.istiqamah.family.data.SalahLearningContent
@@ -69,6 +70,21 @@ class UrduContentTest {
             assertTrue(it.title.isNotBlank() && it.meaning.isNotBlank() && it.source.isNotBlank(), it.id)
             assertFalse(latin.containsMatchIn(it.title + it.meaning + it.source), "${it.id} is all in Urdu")
             assertFalse(it.reviewed, "${it.id}: only a teacher marks a dua reviewed")
+        }
+    }
+
+    @Test fun parentLessonsMatch() = runTest {
+        val english = CoachingContent().guide(Language.ENGLISH).lessons
+        val urdu = CoachingContent().guide(Language.URDU).lessons
+        assertEquals(english.map { it.id to it.emoji }, urdu.map { it.id to it.emoji })
+        english.zip(urdu).forEach { (en, ur) ->
+            val pairs = listOf(
+                en.title to ur.title, en.idea to ur.idea, en.insteadOf to ur.insteadOf, en.trySaying to ur.trySaying,
+                en.today to ur.today, en.teaching to ur.teaching, en.note to ur.note, en.source to ur.source,
+            )
+            assertTrue(pairs.all { (a, b) -> (a == null) == (b == null) }, "Lesson ${en.id} has the same parts")
+            assertFalse(latin.containsMatchIn(pairs.joinToString { it.second.orEmpty() }), "Lesson ${en.id} is all in Urdu")
+            assertFalse(en.reviewed || ur.reviewed, "Lesson ${en.id}: only a teacher marks a lesson reviewed")
         }
     }
 

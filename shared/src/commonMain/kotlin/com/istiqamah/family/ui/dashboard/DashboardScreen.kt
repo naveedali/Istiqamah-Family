@@ -42,9 +42,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.ChildSummary
+import com.istiqamah.family.data.CoachingRepository
 import com.istiqamah.family.data.ReminderSettingsRepository
 import com.istiqamah.family.data.SupportRepository
 import com.istiqamah.family.data.db.SalahLogEntity
+import com.istiqamah.family.domain.CoachingGuide
 import com.istiqamah.family.domain.Garden
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.ReportReminder
@@ -53,6 +55,8 @@ import com.istiqamah.family.domain.Track
 import com.istiqamah.family.i18n.placeName
 import com.istiqamah.family.i18n.plural
 import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.coaching.CoachingCard
+import com.istiqamah.family.ui.coaching.MissedPrayerDialog
 import com.istiqamah.family.ui.components.ChildAvatar
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.LocalStarRules
@@ -86,6 +90,8 @@ fun DashboardScreen(
     onOpenReminders: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSupport: () -> Unit,
+    onOpenCoaching: () -> Unit,
+    onOpenCoachingLesson: (Int) -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,7 +100,13 @@ fun DashboardScreen(
     val permission = rememberReminderPermission()
     val support: SupportRepository = koinInject()
     val askForSupport by support.reminderVisible.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { support.refreshReminder() }
+    val coaching: CoachingRepository = koinInject()
+    val lesson by coaching.offer.collectAsStateWithLifecycle(null)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        support.refreshReminder()
+        coaching.refreshDay()
+    }
+    var wordsAfterMissed by remember { mutableStateOf<String?>(null) }
     var sheetFor by remember { mutableStateOf<Pair<ChildSummary, Prayer>?>(null) }
     var pinRequest by remember { mutableStateOf<PinRequest?>(null) }
 
@@ -117,6 +129,9 @@ fun DashboardScreen(
                     onReview = { pinRequest = PinRequest(t("review your children's requests"), onOpenApprovals) },
                 )
             }
+        }
+        lesson?.let { lesson ->
+            item { CoachingCard(lesson, onOpen = { onOpenCoachingLesson(lesson.id) }, onLater = coaching::hideOffer) }
         }
         if (askForSupport) {
             item {
@@ -157,6 +172,11 @@ fun DashboardScreen(
         }
         item {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton(onClick = onOpenCoaching) { Text(t("🤝 Be their friend: lessons for parents"), color = IfColors.Emerald) }
+            }
+        }
+        item {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 TextButton(onClick = { pinRequest = PinRequest(t("open the store"), onOpenSupport) }) { Text(t("💛 Support the app"), color = IfColors.Muted) }
             }
         }
@@ -171,12 +191,24 @@ fun DashboardScreen(
             onPick = { status ->
                 viewModel.log(summary.child.id, prayer, status)
                 sheetFor = null
+                if (status == SalahStatus.MISSED) wordsAfterMissed = coaching.wordsAfterMissed()
             },
             onClear = {
                 viewModel.clear(summary.child.id, prayer)
                 sheetFor = null
             },
             onDismiss = { sheetFor = null },
+        )
+    }
+
+    wordsAfterMissed?.let { words ->
+        MissedPrayerDialog(
+            words = words,
+            onRead = {
+                wordsAfterMissed = null
+                onOpenCoachingLesson(CoachingGuide.MISSED_PRAYER_LESSON)
+            },
+            onClose = { wordsAfterMissed = null },
         )
     }
 
@@ -206,7 +238,7 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
             Text(state.date?.let(::formatDayHeader).orEmpty(), Modifier.weight(1f), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
             Box(
                 Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onReminders)
-                    .semantics { contentDescription = t("Prayer reminders") },
+                    .semantics { contentDescription = t("Reminders") },
                 contentAlignment = Alignment.Center,
             ) { Symbol("🔔", style = MaterialTheme.typography.titleMedium) }
             Box(
