@@ -71,6 +71,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.step == SetupStep.FRIEND) {
+        FriendStep(state.friendPage, onNext = viewModel::nextFriendPage, onBack = viewModel::back)
+        return
+    }
     Column(Modifier.fillMaxSize().background(IfColors.Cream).safeDrawingPadding()) {
         if (state.step != SetupStep.WELCOME) {
             TextButton(onClick = viewModel::back, modifier = Modifier.padding(start = 8.dp)) {
@@ -82,7 +86,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
                 val files = rememberBackupFiles(content = { "" }, onSaved = {}, onOpened = viewModel::openBackup)
                 Welcome(state.error, state.saving, onLanguage = viewModel::chooseLanguage, onStart = viewModel::start, onRestore = files::open)
             }
-            SetupStep.FRIEND -> FriendStep(state.friendPage, onNext = viewModel::nextFriendPage)
+            SetupStep.FRIEND -> Unit // Shown above, edge to edge.
             SetupStep.CITY -> CityStep(t("Where does your family live?"), onChoose = viewModel::chooseCity)
             SetupStep.PIN -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 PinPad(

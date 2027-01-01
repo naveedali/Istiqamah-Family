@@ -785,4 +785,5 @@ internal val urduText: Map<String, String> = mapOf(
     "Thank you for telling me. Shall we get ready for the next one together?" to "بتانے کا شکریہ۔ اگلی نماز کی تیاری ساتھ کریں؟",
     "That happens. What got in the way today?" to "ایسا ہو جاتا ہے۔ آج کیا مشکل پیش آئی؟",
     "I'm not angry. How can I help you with the next one?" to "کوئی ناراضی نہیں۔ اگلی نماز میں آپ کی کیا مدد کی جائے؟",
+    "Up next" to "اگلا سبق",
 )
