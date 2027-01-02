@@ -43,9 +43,14 @@ enum class QuranMode(private val english: String) {
 /** Where a ledger entry came from. Spending is the only negative source. */
 enum class StarSource { SALAH, QURAN, HIFZ_MEMORISED, REVISION, SEERAH_HEARD, SEERAH_ANSWERED, SEERAH_ACTIVITY, GOOD_DEED, DUA_MEMORISED, SALAH_STEP, QUIZ, SPEND }
 
-/** Drawn avatars only; children's photos are never stored. */
+/**
+ * Drawn avatars only; children's photos are never stored. The database and backup files keep the
+ * name, so never rename or remove one. Only use emoji that Android 8 already has.
+ */
 enum class Avatar(val emoji: String) {
     LANTERN("🏮"), MOON("🌙"), STAR("⭐"), TREE("🌳"), CAMEL("🐪"), BOOK("📖"), FLOWER("🌸"), BIRD("🐦"),
+    MASJID("🕌"), PALM("🌴"), SUNFLOWER("🌻"), EARTH("🌍"), BOAT("⛵"), ROCKET("🚀"), BALL("⚽"), BICYCLE("🚲"),
+    CAT("🐱"), LION("🦁"), ELEPHANT("🐘"), SHEEP("🐑"), WHALE("🐳"), TURTLE("🐢"), BEE("🐝"), BUTTERFLY("🦋"),
 }
 
 /** Soft colours used to tell siblings apart. Stored as ARGB. */

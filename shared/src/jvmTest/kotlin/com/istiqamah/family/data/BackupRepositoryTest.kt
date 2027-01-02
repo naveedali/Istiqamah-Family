@@ -127,6 +127,26 @@ class BackupRepositoryTest {
         new.family.addChild(ChildDraft("Yusuf", Avatar.MOON, birthYear = 2018))
     }
 
+    /** Saved by name in every earlier database and backup file. */
+    @Test fun theFirstAvatarsKeepTheirNamesAndPictures() {
+        val first = mapOf(
+            "LANTERN" to "🏮", "MOON" to "🌙", "STAR" to "⭐", "TREE" to "🌳",
+            "CAMEL" to "🐪", "BOOK" to "📖", "FLOWER" to "🌸", "BIRD" to "🐦",
+        )
+        assertEquals(first, Avatar.entries.associate { it.name to it.emoji }.filterKeys { it in first })
+    }
+
+    @Test fun everyAvatarComesBackFromABackup() = runTest {
+        val old = phone().apply { setUp("Ali") }
+        val child = old.db.childDao().getAll().single()
+        val new = phone()
+        Avatar.entries.forEach { avatar ->
+            old.family.updateChild(child.id, child.toDraft().copy(avatar = avatar))
+            new.backups.restore(Backup.parse(old.backups.export()), newPin = "4321")
+            assertEquals(avatar, new.db.childDao().getAll().single().avatar)
+        }
+    }
+
     @Test fun noTableIsForgotten() {
         val schema = Json.parseToJsonElement(File("schemas/${AppDatabase::class.qualifiedName}/${AppDatabase.VERSION}.json").readText())
         val tables = schema.jsonObject.getValue("database").jsonObject.getValue("entities").jsonArray
