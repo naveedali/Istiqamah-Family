@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -60,7 +61,7 @@ import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.Cities
 import com.istiqamah.family.ui.backup.rememberBackupFiles
 import com.istiqamah.family.ui.components.IfCard
-import com.istiqamah.family.ui.components.Lantern
+import com.istiqamah.family.ui.components.WelcomeLandscape
 import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.format.formatDate
 import com.istiqamah.family.ui.pin.PinPad
@@ -106,15 +107,20 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
 @Composable
 private fun Welcome(error: String?, restoring: Boolean, onLanguage: (Language) -> Unit, onStart: () -> Unit, onRestore: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(28.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         LanguageChips(onLanguage)
-        Spacer(Modifier.height(32.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(5) { Lantern(lit = true) } }
+        Spacer(Modifier.height(20.dp))
+        Box(
+            Modifier.widthIn(max = 520.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp)),
+        ) {
+            WelcomeLandscape(Modifier.fillMaxWidth().height(220.dp))
+        }
         Spacer(Modifier.height(24.dp))
-        Text(t("Istiqamah Family"), style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald)
+        Text(t("Istiqamah Family"), style = MaterialTheme.typography.headlineMedium, color = IfColors.Emerald, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(
             t("Track each child's Salah, Quran and Seerah, and celebrate their effort with stars and lanterns."),
@@ -122,7 +128,7 @@ private fun Welcome(error: String?, restoring: Boolean, onLanguage: (Language) -
             color = IfColors.Muted,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(24.dp))
         PrimaryButton(if (restoring) t("Restoring…") else t("Get started"), enabled = !restoring, onClick = onStart)
         TextButton(onClick = onRestore, enabled = !restoring) { Text(t("Restore from a backup"), color = IfColors.Emerald) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }

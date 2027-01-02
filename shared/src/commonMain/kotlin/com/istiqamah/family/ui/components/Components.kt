@@ -18,6 +18,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -49,8 +50,10 @@ fun IfCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .shadow(3.dp, RoundedCornerShape(24.dp), spotColor = IfColors.Emerald.copy(alpha = 0.14f))
+            .clip(RoundedCornerShape(24.dp))
             .background(IfColors.Card)
+            .border(1.dp, IfColors.Line, RoundedCornerShape(24.dp))
             .padding(16.dp),
     ) { content() }
 }

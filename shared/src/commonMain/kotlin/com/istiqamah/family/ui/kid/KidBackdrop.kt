@@ -68,7 +68,7 @@ fun Modifier.kidBackdrop(): Modifier = clipToBounds().drawWithCache {
     val stroke = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
     onDrawBehind {
         drawRect(sky)
-        lines.forEachIndexed { i, path -> drawPath(path, INKS[i], alpha = 0.5f, style = stroke) }
+        lines.forEachIndexed { i, path -> drawPath(path, INKS[i], alpha = 0.28f, style = stroke) }
     }
 }
 

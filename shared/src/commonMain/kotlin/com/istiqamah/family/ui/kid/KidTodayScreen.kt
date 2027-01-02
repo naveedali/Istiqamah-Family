@@ -54,6 +54,8 @@ import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.Track
 import com.istiqamah.family.i18n.plural
 import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.FamilyPicture
+import com.istiqamah.family.ui.components.PictureIcon
 import com.istiqamah.family.ui.components.Lantern
 import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Symbol
@@ -123,7 +125,7 @@ fun KidTodayScreen(
                     }
                     if (Track.SALAH in data.child.tracks) {
                         Spacer(Modifier.height(10.dp))
-                        LinkRow("🕌", KidPalette.Pray, t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
+                        LinkRow(FamilyPicture.PRAYER, KidPalette.Pray, t("Learn to pray"), t("Wudu, adhan and prayer, step by step"), onOpenSalahLearning)
                     }
                     val task = learning?.takeIf { Track.QURAN in data.child.tracks }?.kidTask
                     val storyJourney = story?.takeIf { Track.SEERAH in data.child.tracks }
@@ -136,7 +138,7 @@ fun KidTodayScreen(
                         Spacer(Modifier.height(10.dp))
                         task?.let {
                             LearningRow(
-                                it, icon = "📖", tint = KidPalette.Quran, stars = rules.quranSession, iconModifier = sprinkles.anchor(Track.QURAN),
+                                it, icon = FamilyPicture.QURAN, tint = KidPalette.Quran, stars = rules.quranSession, iconModifier = sprinkles.anchor(Track.QURAN),
                                 onClick = {
                                     if (celebration == null) {
                                         completed = Track.QURAN
@@ -148,11 +150,11 @@ fun KidTodayScreen(
                         if (task != null && storyTask != null) Spacer(Modifier.height(8.dp))
                         if (storyTask != null && storyLesson != null) {
                             // A heard story can still be opened to answer its questions or do its activity.
-                            LearningRow(storyTask, icon = "🌙", tint = KidPalette.Story, stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
+                            LearningRow(storyTask, icon = FamilyPicture.STORY, tint = KidPalette.Story, stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
                         }
                         if (habits != null) {
                             if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
-                            LinkRow("🤲", KidPalette.Duas, t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
+                            LinkRow(FamilyPicture.DUAS, KidPalette.Duas, t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
                         }
                     }
                     if (habits != null && habits.active.isNotEmpty()) {
@@ -171,7 +173,7 @@ fun KidTodayScreen(
                         )
                     }
                     Spacer(Modifier.height(16.dp))
-                    LinkRow("🌱", KidPalette.Garden, t("My garden"), t("See your plants and badges"), onOpenGarden)
+                    LinkRow(FamilyPicture.GARDEN, KidPalette.Garden, t("My garden"), t("See your plants and badges"), onOpenGarden)
                     if (data.fullLanternWeek) {
                         Spacer(Modifier.height(16.dp))
                         Text(
@@ -230,7 +232,7 @@ private fun KidHeader(data: ChildToday, onLock: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(IfColors.Emerald)
+            .background(Brush.verticalGradient(listOf(IfColors.Emerald, androidx.compose.ui.graphics.Color(0xFF246555))))
             .statusBarsPadding()
             .padding(start = 20.dp, top = 20.dp, end = 20.dp),
     ) {
@@ -340,16 +342,16 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
 
 /** The big round picture at the start of a row. */
 @Composable
-private fun KidIcon(icon: String, tint: KidTint, modifier: Modifier = Modifier) {
+private fun KidIcon(icon: FamilyPicture, tint: KidTint, modifier: Modifier = Modifier) {
     Box(modifier.size(52.dp).clip(CircleShape).background(tint.ring), contentAlignment = Alignment.Center) {
-        Symbol(icon, fontSize = 26.sp)
+        PictureIcon(icon, Modifier.size(40.dp))
     }
 }
 
 @Composable
 private fun LearningRow(
     task: KidTask,
-    icon: String,
+    icon: FamilyPicture,
     tint: KidTint,
     stars: Int,
     alwaysOpen: Boolean = false,
@@ -378,7 +380,7 @@ private fun LearningRow(
 }
 
 @Composable
-private fun LinkRow(icon: String, tint: KidTint, title: String, subtitle: String, onClick: () -> Unit) {
+private fun LinkRow(icon: FamilyPicture, tint: KidTint, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tint.paper)
             .border(1.5.dp, tint.ring, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp),

@@ -1,6 +1,7 @@
 package com.istiqamah.family.ui.dashboard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +60,9 @@ import com.istiqamah.family.i18n.plural
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.coaching.CoachingCard
 import com.istiqamah.family.ui.coaching.MissedPrayerDialog
+import com.istiqamah.family.ui.components.FamilyPicture
+import com.istiqamah.family.ui.components.PictureIcon
+import com.istiqamah.family.ui.components.PrayerLandscape
 import com.istiqamah.family.ui.components.ChildAvatar
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.LocalStarRules
@@ -229,52 +235,61 @@ fun DashboardScreen(
 private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () -> Unit, onReminders: () -> Unit, onSettings: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-            .background(IfColors.Emerald)
+            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            .background(Brush.verticalGradient(listOf(IfColors.Emerald, Color(0xFF195447))))
             .statusBarsPadding()
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(state.date?.let(::formatDayHeader).orEmpty(), Modifier.weight(1f), color = IfColors.Gold, style = MaterialTheme.typography.labelMedium)
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onReminders)
-                    .semantics { contentDescription = t("Reminders") },
-                contentAlignment = Alignment.Center,
-            ) { Symbol("🔔", style = MaterialTheme.typography.titleMedium) }
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onSettings)
-                    .semantics { contentDescription = t("Settings") },
-                contentAlignment = Alignment.Center,
-            ) { Symbol("⚙️", color = IfColors.Card, style = MaterialTheme.typography.titleMedium) }
+            Text(state.date?.let(::formatDayHeader).orEmpty(), Modifier.weight(1f), color = IfColors.Gold, style = MaterialTheme.typography.labelLarge)
+            HeaderAction("🔔", t("Reminders"), onReminders)
+            Spacer(Modifier.width(8.dp))
+            HeaderAction("⚙️", t("Settings"), onSettings)
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t("Our family today"), Modifier.weight(1f), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
-            Text(
-                t("Report ›"),
-                Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onReport).padding(horizontal = 10.dp, vertical = 6.dp),
-                color = IfColors.Gold,
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Text(
-                t("Rewards ›"),
-                Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onRewards).padding(horizontal = 10.dp, vertical = 6.dp),
-                color = IfColors.Gold,
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
+        Spacer(Modifier.height(8.dp))
+        Text(t("Our family today"), color = IfColors.Card, style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(14.dp))
         state.nextPrayer?.let { next ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(IfColors.EmeraldSoft).padding(14.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(IfColors.EmeraldSoft)
+                    .border(1.dp, IfColors.Gold.copy(alpha = 0.35f), RoundedCornerShape(22.dp)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(t("Next prayer · {0}", placeName(state.cityName.substringBefore(','))), color = IfColors.Card.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                Column(Modifier.weight(1f).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(t("Next prayer · {0}", placeName(state.cityName.substringBefore(','))), color = IfColors.Card.copy(alpha = 0.8f), style = MaterialTheme.typography.labelSmall)
                     Text("${next.prayer.displayName} · ${formatTime(next.localTime)}", color = IfColors.Card, style = MaterialTheme.typography.titleMedium)
+                    state.minutesToNext?.let { Pill(inMinutes(it), IfColors.Gold, IfColors.Emerald) }
                 }
-                state.minutesToNext?.let { Pill(inMinutes(it), IfColors.Gold, IfColors.Emerald) }
+                PrayerLandscape(Modifier.width(112.dp).height(110.dp))
             }
+            Spacer(Modifier.height(14.dp))
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HeaderLink(FamilyPicture.REPORT, t("Report ›"), Modifier.weight(1f), onReport)
+            HeaderLink(FamilyPicture.REWARDS, t("Rewards ›"), Modifier.weight(1f), onRewards)
+        }
+    }
+}
+
+@Composable
+private fun HeaderAction(icon: String, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).background(IfColors.Card.copy(alpha = 0.12f))
+            .clickable(onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Symbol(icon, style = MaterialTheme.typography.titleMedium) }
+}
+
+@Composable
+private fun HeaderLink(picture: FamilyPicture, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.clip(RoundedCornerShape(16.dp)).background(IfColors.Card.copy(alpha = 0.12f))
+            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PictureIcon(picture, Modifier.size(30.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = IfColors.Card, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -366,22 +381,17 @@ private fun ChildCard(
     IfCard(Modifier.padding(horizontal = 16.dp)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ChildAvatar(child)
+                ChildAvatar(child, size = 54.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(child.name, style = MaterialTheme.typography.titleMedium)
+                    Text(child.name, style = MaterialTheme.typography.titleLarge, color = IfColors.Ink)
                     Text(t("Age {0} · {1}", summary.age, subtitle(summary)), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
                 }
-                Text(
-                    t("🌱 Garden ›"),
-                    Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onGarden).padding(horizontal = 8.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = IfColors.Emerald,
-                )
-                Spacer(Modifier.width(4.dp))
-                StarCount(summary.balance)
+                Box(
+                    Modifier.clip(RoundedCornerShape(50)).background(IfColors.GoldSoft).padding(horizontal = 10.dp, vertical = 5.dp),
+                ) { StarCount(summary.balance) }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Prayer.entries.forEach { prayer ->
                     PrayerChip(
@@ -393,19 +403,41 @@ private fun ChildCard(
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            ActivityRow(
-                if (summary.lanternLit) t("Today's lantern is lit") else t("{0} to light today's lantern", remaining(summary)),
-                t("Kid mode ›"),
-                onKidMode,
-            )
-            if (Track.SALAH in child.tracks) ActivityRow(salahLearningLine.orEmpty(), t("Learn to pray ›"), onSalahLearning)
-            if (Track.QURAN in child.tracks) ActivityRow(quranLine.orEmpty(), t("Quran ›"), onQuran)
-            if (Track.SEERAH in child.tracks) ActivityRow(seerahLine.orEmpty(), t("Seerah ›"), onSeerah)
-            if (Track.GOOD_DEEDS in child.tracks) {
-                ActivityRow(deedsLine.orEmpty(), t("Good deeds ›"), onGoodDeeds)
-                ActivityRow(t("Duas memorised: {0}", duasMemorised), t("Duas ›"), onDuas)
-            } else {
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFE6F1EB))
+                    .clickable(onClick = onKidMode).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PictureIcon(FamilyPicture.LANTERN, Modifier.size(40.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t("Kid mode ›"), style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
+                    Text(
+                        if (summary.lanternLit) t("Today's lantern is lit") else t("{0} to light today's lantern", remaining(summary)),
+                        style = MaterialTheme.typography.bodySmall, color = IfColors.Muted,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            val tiles = buildList {
+                add(ActivityTile(FamilyPicture.GARDEN, t("🌱 Garden ›"), "", Color(0xFFF8E8E5), onGarden))
+                if (Track.SALAH in child.tracks) add(ActivityTile(FamilyPicture.PRAYER, t("Learn to pray ›"), salahLearningLine.orEmpty(), Color(0xFFE6F1F8), onSalahLearning))
+                if (Track.QURAN in child.tracks) add(ActivityTile(FamilyPicture.QURAN, t("Quran ›"), quranLine.orEmpty(), Color(0xFFE6F2E7), onQuran))
+                if (Track.SEERAH in child.tracks) add(ActivityTile(FamilyPicture.STORY, t("Seerah ›"), seerahLine.orEmpty(), Color(0xFFF0EAF9), onSeerah))
+                if (Track.GOOD_DEEDS in child.tracks) {
+                    add(ActivityTile(FamilyPicture.DEEDS, t("Good deeds ›"), deedsLine.orEmpty(), Color(0xFFFFEAE2), onGoodDeeds))
+                    add(ActivityTile(FamilyPicture.DUAS, t("Duas ›"), t("Duas memorised: {0}", duasMemorised), Color(0xFFFFF1D9), onDuas))
+                }
+            }
+            tiles.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { tile -> ActivityCard(tile, Modifier.weight(1f)) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            if (Track.GOOD_DEEDS !in child.tracks) {
                 TextButton(onClick = onGoodDeeds) { Text(t("+ Add good deeds and duas"), color = IfColors.Muted) }
             }
             if (child.ageBand.canSelfLog) {
@@ -422,12 +454,26 @@ private fun ChildCard(
     }
 }
 
-/** One activity per row: where the child is, and the link that opens it. */
+private data class ActivityTile(
+    val picture: FamilyPicture,
+    val label: String,
+    val detail: String,
+    val background: Color,
+    val open: () -> Unit,
+)
+
 @Composable
-private fun ActivityRow(line: String, link: String, onOpen: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(line, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
-        TextButton(onClick = onOpen) { Text(link, color = IfColors.Emerald) }
+private fun ActivityCard(tile: ActivityTile, modifier: Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).background(tile.background)
+            .clickable(onClick = tile.open).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        PictureIcon(tile.picture, Modifier.size(36.dp))
+        Text(tile.label.removePrefix("🌱 ").removeSuffix(" ›"), style = MaterialTheme.typography.titleSmall, color = IfColors.Emerald)
+        if (tile.detail.isNotEmpty()) {
+            Text(tile.detail, style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+        }
     }
 }
 
