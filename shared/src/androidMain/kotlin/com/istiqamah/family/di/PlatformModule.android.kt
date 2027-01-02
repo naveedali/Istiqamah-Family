@@ -1,6 +1,7 @@
 package com.istiqamah.family.di
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import androidx.room.Room
 import com.istiqamah.family.data.ReminderPlatform
 import com.istiqamah.family.data.SettingsStore
@@ -13,6 +14,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual val platformModule: Module = module {
+    single { BuildKind(isDebug = get<Context>().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) }
     single<SettingsStore> { AndroidSettingsStore(get()) }
     single { AndroidReminderPlatform(get()) }
     single<ReminderPlatform> { get<AndroidReminderPlatform>() }

@@ -10,6 +10,7 @@ import com.istiqamah.family.support.StoreKitSupportStore
 import com.istiqamah.family.reminders.IosReminderPlatform
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
+import kotlin.experimental.ExperimentalNativeApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -17,7 +18,9 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
+@OptIn(ExperimentalNativeApi::class)
 actual val platformModule: Module = module {
+    single { BuildKind(isDebug = Platform.isDebugBinary) }
     single<SettingsStore> { IosSettingsStore() }
     single<ReminderPlatform> { IosReminderPlatform() }
     // The app's Swift side supplies StoreKit; without it, tips are simply not available.

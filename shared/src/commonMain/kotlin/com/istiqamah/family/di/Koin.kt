@@ -23,6 +23,7 @@ import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahRepository
 import com.istiqamah.family.data.SupportRepository
 import com.istiqamah.family.domain.ParentUnlock
+import com.istiqamah.family.domain.SeerahRelease
 import com.istiqamah.family.i18n.LanguageRepository
 import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.RootViewModel
@@ -48,7 +49,10 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Supplies the platform's Room database. */
+/** Whether this is a build for trying things out, or one that families get. */
+class BuildKind(val isDebug: Boolean)
+
+/** Supplies the platform's Room database and [BuildKind]. */
 expect val platformModule: Module
 
 val sharedModule = module {
@@ -61,7 +65,7 @@ val sharedModule = module {
     single { DuaRepository(get(), get()) }
     single { SalahLearningContent() }
     single { SalahLearningRepository(get(), get()) }
-    single { SeerahContent() }
+    single { SeerahContent(open = if (get<BuildKind>().isDebug) null else SeerahRelease.OPEN_STORIES) }
     single { SeerahRepository(get(), get()) }
     single { QuizContent() }
     single { QuizRepository(get(), get()) }
@@ -71,7 +75,7 @@ val sharedModule = module {
     single { GardenSeenStore(get()) }
     single { GardenRepository(get(), get(), get()) }
     single { ParentUnlock() }
-    single { ReportRepository(get()) }
+    single { ReportRepository(get(), stories = get()) }
     single { ReminderSettingsRepository(get()) }
     single { ReminderScheduler(get(), get(), get(), get()) }
     single { SupportRepository(get(), get()) }

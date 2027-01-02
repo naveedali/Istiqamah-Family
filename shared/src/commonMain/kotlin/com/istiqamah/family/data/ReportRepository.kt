@@ -14,6 +14,7 @@ import com.istiqamah.family.domain.QuranSessionType
 import com.istiqamah.family.domain.RangeStage
 import com.istiqamah.family.domain.ReportWeek
 import com.istiqamah.family.domain.SalahStatus
+import com.istiqamah.family.domain.SeerahRules
 import com.istiqamah.family.domain.Targets
 import com.istiqamah.family.domain.WeeklyFocus
 import com.istiqamah.family.i18n.plural
@@ -33,6 +34,7 @@ class ReportRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val stories: SeerahContent = SeerahContent(),
 ) {
     fun now(): LocalDateTime = clock.now().toLocalDateTime(timeZone())
     fun today(): LocalDate = now().date
@@ -56,6 +58,7 @@ class ReportRepository(
         val pastTargets = db.backupDao().pastTargets().groupBy { it.childId }
         val daysSoFar = week.daysSoFar(today)
         val lookFrom = minOf(to, today)
+        val library = stories.library()
 
         val reports = children.map { child ->
             val childLogs = logs[child.id].orEmpty()
@@ -112,6 +115,7 @@ class ReportRepository(
                         overdueRevisions = quran.overdueNow,
                         daysSinceQuran = lastQuran[child.id]?.daysUntil(lookFrom),
                         storiesHeard = seerahWeek.heard,
+                        storiesLeft = SeerahRules.nextLesson(library, childSeerah.map { it.toRule() }) != null,
                         fullLanternWeek = full,
                     ),
                 ),

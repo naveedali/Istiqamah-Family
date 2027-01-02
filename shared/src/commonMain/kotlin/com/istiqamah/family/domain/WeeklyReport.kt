@@ -81,6 +81,8 @@ data class FocusInput(
     val daysSinceQuran: Int?,
     val storiesHeard: Int,
     val fullLanternWeek: Boolean,
+    /** False when the child has heard every story that is open, so there is no new one to suggest. */
+    val storiesLeft: Boolean = true,
 )
 
 enum class FocusKind { PRAYER, REVISION, QURAN_GAP, SEERAH, PRAISE }
@@ -139,7 +141,7 @@ object WeeklyFocus {
     }
 
     fun seerah(input: FocusInput): Focus? {
-        if (Track.SEERAH !in input.tracks || input.storiesHeard > 0) return null
+        if (Track.SEERAH !in input.tracks || input.storiesHeard > 0 || !input.storiesLeft) return null
         return Focus(FocusKind.SEERAH, t("No Seerah story this week. Try one at bedtime together."))
     }
 

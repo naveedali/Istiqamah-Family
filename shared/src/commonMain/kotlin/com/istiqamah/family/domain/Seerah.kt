@@ -5,12 +5,28 @@ import com.istiqamah.family.i18n.t
 import kotlin.math.ceil
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 
 /** The bundled Seerah library: 40 lessons in 8 units. Kept as data so a teacher can replace it. */
 @Serializable
-data class SeerahLibrary(val units: List<SeerahUnit>, val lessons: List<SeerahLesson>) {
-    fun unit(number: Int): SeerahUnit = units.first { it.number == number }
+data class SeerahLibrary(
+    val units: List<SeerahUnit>,
+    val lessons: List<SeerahLesson>,
+    @Transient private val full: SeerahLibrary? = null,
+) {
+    /** Every story, also those not open yet. A unit is only finished when all of its stories are heard. */
+    val whole: SeerahLibrary get() = full ?: this
+
+    /** Only the stories in [ids], and the units they are in. */
+    fun opened(ids: IntRange): SeerahLibrary {
+        val open = lessons.filter { it.id in ids }
+        return SeerahLibrary(units.filter { unit -> open.any { it.unit == unit.number } }, open, full = whole)
+    }
+
+    fun isFullyOpen(unit: Int): Boolean = lessonsIn(unit).size == whole.lessonsIn(unit).size
+
+    fun unit(number: Int): SeerahUnit = whole.units.first { it.number == number }
     fun lesson(id: Int): SeerahLesson = lessons.first { it.id == id }
     fun lessonsIn(unit: Int): List<SeerahLesson> = lessons.filter { it.unit == unit }.sortedBy { it.order }
 
@@ -80,6 +96,14 @@ data class LessonProgress(
     val nextStep: SeerahStep? get() = SeerahStep.entries.firstOrNull { !isDone(it) }
 }
 
+/**
+ * The stories families can open in a release build. Naveed reviews the rest and opens them in phases:
+ * to open more, raise the last number. Debug builds always show every story.
+ */
+object SeerahRelease {
+    val OPEN_STORIES = 1..3
+}
+
 object SeerahRules {
     const val READ_ALOUD_WORDS_PER_MINUTE = 130.0
 
@@ -107,16 +131,16 @@ object SeerahRules {
     /** The day a unit was completed (its last lesson heard), or null if a lesson is still unheard. */
     fun unitCompletedOn(library: SeerahLibrary, unit: Int, progress: List<LessonProgress>): LocalDate? {
         val heardOn = progress.associate { it.lessonId to it.heardOn }
-        val dates = library.lessonsIn(unit).map { heardOn[it.id] ?: return null }
+        val dates = library.whole.lessonsIn(unit).map { heardOn[it.id] ?: return null }
         return dates.maxOrNull()
     }
 
     fun completedUnits(library: SeerahLibrary, progress: List<LessonProgress>): Int =
-        library.units.count { unitCompletedOn(library, it.number, progress) != null }
+        library.whole.units.count { unitCompletedOn(library, it.number, progress) != null }
 
     /** Garden plants from Seerah: units completed in the same month as [today]. */
     fun unitsCompletedInMonth(library: SeerahLibrary, progress: List<LessonProgress>, today: LocalDate): Int =
-        library.units.count { unit ->
+        library.whole.units.count { unit ->
             unitCompletedOn(library, unit.number, progress)?.let { it.year == today.year && it.month == today.month } == true
         }
 

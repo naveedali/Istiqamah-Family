@@ -50,6 +50,12 @@ only means trying again; parents see the answers and sources, from the Seerah sc
 right answer comes first in the file), `TRUE_FALSE`, or `ORDER` (listed in the right order); the app mixes them up.
 Finishing a quiz earns stars once. A quiz's `id` is saved with the child's progress, so never change it.
 
+## Opening Seerah stories in phases
+
+Release builds only show the stories in `SeerahRelease.OPEN_STORIES` (`domain/Seerah.kt`); debug builds show all 40, for
+review. To open more, raise the last number there. Counts and "next story" follow the open stories. A unit's tree and
+badge still need every story of the unit, so nothing a child has earned goes away when more stories open.
+
 ## Languages
 
 English and Urdu. The app follows the phone's language until a parent picks one on the first screen or in Settings.

@@ -28,6 +28,13 @@ class GardenRepositoryTest {
     private fun log(date: LocalDate, prayer: Prayer, status: SalahStatus = SalahStatus.PRAYED, approved: Boolean = true) =
         SalahLogEntity(childId = 1, date = date, prayer = prayer, status = status, loggedBy = LoggedBy.PARENT, approved = approved, loggedAtEpochMs = 0)
 
+    @Test fun aUnitWithStoriesStillToOpenIsNoGoalButAFinishedOneStays() {
+        val progress = listOf(1, 3, 4).map { LessonProgress(it, heardOn = LocalDate(2026, 12, 20)) }
+        val state = GardenRepository.build(child, emptyList(), emptyList(), progress, library.opened(1..1))
+        assertEquals(listOf("unit:2"), state.plants.map { it.key })
+        assertEquals(listOf("unit_2"), state.badges.map { it.id }.filter { it.startsWith("unit_") })
+    }
+
     @Test fun plantsComeFromWholeSurahsAndWholeUnits() {
         val ranges = listOf(
             HifzRange(114, 1, 6, RangeStage.MEMORISED, LocalDate(2026, 12, 12)),
