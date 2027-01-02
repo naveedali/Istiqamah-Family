@@ -79,7 +79,7 @@ val sharedModule = module {
     single { CoachingRepository(get(), get()) }
     single { BackupRepository(get(), get(), get(), get(), get(), languages = get(), coaching = get()) }
     viewModel { RootViewModel(get(), get()) }
-    viewModel { SetupViewModel(get(), get(), get()) }
+    viewModel { SetupViewModel(get(), get(), get(), get()) }
     viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
@@ -94,7 +94,7 @@ val sharedModule = module {
     viewModel { params -> ReportViewModel(params.get(), get()) }
     viewModel { ReminderSettingsViewModel(get(), get(), get()) }
     viewModel { SupportViewModel(get()) }
-    viewModel { SettingsViewModel(get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get()) }
 }
 
 fun initKoin(config: KoinApplication.() -> Unit = {}) {

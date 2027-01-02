@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.istiqamah.family.data.MAX_CHILDREN
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.i18n.AppLanguage
 import com.istiqamah.family.i18n.Language
 import com.istiqamah.family.i18n.placeName
@@ -43,6 +44,7 @@ import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.format.formatDate
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
+import com.istiqamah.family.ui.setup.AsrTimeDialog
 import com.istiqamah.family.ui.setup.targetSummary
 import com.istiqamah.family.ui.theme.IfColors
 import kotlinx.datetime.LocalDate
@@ -73,17 +75,20 @@ fun SettingsScreen(
     var pending by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var replacing by remember { mutableStateOf(false) }
     var choosingLanguage by remember { mutableStateOf(false) }
+    var choosingAsrTime by remember { mutableStateOf(false) }
 
     SettingsContent(
         children = children.orEmpty(),
         ageBandFor = viewModel::ageBandFor,
         cityName = family?.cityName.orEmpty(),
+        asrTime = family?.asrTime,
         lastBackup = lastBackup,
         message = message,
         onBack = onBack,
         onOpenChild = onOpenChild,
         onOpenStars = onOpenStars,
         onOpenCity = onOpenCity,
+        onOpenAsrTime = { choosingAsrTime = true },
         onOpenPin = onOpenPin,
         onOpenReminders = onOpenReminders,
         onOpenCoaching = onOpenCoaching,
@@ -94,6 +99,17 @@ fun SettingsScreen(
 
     // No PIN: Settings is already behind it, and someone who can't read this language needs a way out.
     if (choosingLanguage) LanguageDialog(onChoose = viewModel::chooseLanguage, onDismiss = { choosingLanguage = false })
+    if (choosingAsrTime) {
+        AsrTimeDialog(
+            selected = family?.asrTime,
+            today = remember(family) { viewModel.asrToday() },
+            onChoose = { choice ->
+                choosingAsrTime = false
+                if (choice != family?.asrTime) pending = t("change the Asr time") to { viewModel.changeAsrTime(choice) {} }
+            },
+            onDismiss = { choosingAsrTime = false },
+        )
+    }
     pending?.let { (action, run) ->
         PinDialog(
             action = action,
@@ -142,12 +158,14 @@ internal fun SettingsContent(
     children: List<ChildEntity>,
     ageBandFor: (Int) -> AgeBand,
     cityName: String,
+    asrTime: AsrTime?,
     lastBackup: LocalDate?,
     message: String?,
     onBack: () -> Unit,
     onOpenChild: (Long?) -> Unit,
     onOpenStars: () -> Unit,
     onOpenCity: () -> Unit,
+    onOpenAsrTime: () -> Unit,
     onOpenPin: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenCoaching: () -> Unit,
@@ -184,6 +202,7 @@ internal fun SettingsContent(
             SectionTitle(t("Family"))
             SettingRow("⭐", t("Star values"), t("How many stars each thing earns"), onOpenStars)
             SettingRow("🕌", t("City"), placeName(cityName), onOpenCity)
+            SettingRow("🌤️", t("Asr time"), asrTime?.label.orEmpty(), onOpenAsrTime)
             SettingRow("🌐", t("Language"), AppLanguage.current.nativeName, onOpenLanguage)
             SettingRow("🔔", t("Reminders"), t("Prayer times, and tips for you"), onOpenReminders)
             SettingRow("🤝", t("Be their friend"), t("Short lessons for parents on motivating, not forcing"), onOpenCoaching)

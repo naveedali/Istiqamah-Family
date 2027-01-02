@@ -3,8 +3,10 @@ package com.istiqamah.family.prayer
 import com.batoulapps.adhan2.CalculationMethod
 import com.batoulapps.adhan2.Coordinates
 import com.batoulapps.adhan2.HighLatitudeRule
+import com.batoulapps.adhan2.Madhab
 import com.batoulapps.adhan2.PrayerTimes
 import com.batoulapps.adhan2.data.DateComponents
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Prayer
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -30,8 +32,9 @@ class PrayerTimesCalculator {
         latitude: Double,
         longitude: Double,
         method: CalculationMethod,
+        asrTime: AsrTime,
     ): DayPrayerTimes {
-        val pt = adhanTimes(date, latitude, longitude, method)
+        val pt = adhanTimes(date, latitude, longitude, method, asrTime)
         return DayPrayerTimes(
             date = date,
             times = mapOf(
@@ -49,11 +52,12 @@ class PrayerTimesCalculator {
      * Dhuhr when the sun barely clears the horizon. On those days this uses the nearest latitude, on
      * the same longitude, that gives a normal day.
      */
-    private fun adhanTimes(date: LocalDate, latitude: Double, longitude: Double, method: CalculationMethod): PrayerTimes {
+    private fun adhanTimes(date: LocalDate, latitude: Double, longitude: Double, method: CalculationMethod, asrTime: AsrTime): PrayerTimes {
         val day = DateComponents(date.year, date.month.ordinal + 1, date.day)
         fun at(usable: Double): PrayerTimes {
             val coordinates = Coordinates(usable, longitude)
-            return PrayerTimes(coordinates, day, method.parameters.copy(highLatitudeRule = HighLatitudeRule.recommendedFor(coordinates)))
+            val parameters = method.parameters.copy(madhab = asrTime.madhab, highLatitudeRule = HighLatitudeRule.recommendedFor(coordinates))
+            return PrayerTimes(coordinates, day, parameters)
         }
         var usable = latitude
         while (abs(usable) > POLAR_REGION_STARTS) {
@@ -77,14 +81,29 @@ class PrayerTimesCalculator {
         latitude: Double,
         longitude: Double,
         method: CalculationMethod,
+        asrTime: AsrTime,
     ): NextPrayer {
         val today = now.toLocalDateTime(timeZone).date
-        val todayTimes = timesFor(today, latitude, longitude, method)
+        val todayTimes = timesFor(today, latitude, longitude, method, asrTime)
         val upcoming = todayTimes.times.entries.sortedBy { it.value }.firstOrNull { it.value > now }
         val (prayer, at) = upcoming?.let { it.key to it.value }
-            ?: (Prayer.FAJR to timesFor(today.plus(DatePeriod(days = 1)), latitude, longitude, method).times.getValue(Prayer.FAJR))
+            ?: (Prayer.FAJR to timesFor(today.plus(DatePeriod(days = 1)), latitude, longitude, method, asrTime).times.getValue(Prayer.FAJR))
         return NextPrayer(prayer, at, at.toLocalDateTime(timeZone).time)
     }
+
+    /** Today's Asr for each choice, on the clock in [timeZone], to help a parent choose. */
+    fun asrToday(now: Instant, timeZone: TimeZone, latitude: Double, longitude: Double, method: CalculationMethod): Map<AsrTime, LocalTime> {
+        val today = now.toLocalDateTime(timeZone).date
+        return AsrTime.entries.associateWith {
+            timesFor(today, latitude, longitude, method, it).times.getValue(Prayer.ASR).toLocalDateTime(timeZone).time
+        }
+    }
+
+    private val AsrTime.madhab: Madhab
+        get() = when (this) {
+            AsrTime.HANAFI -> Madhab.HANAFI
+            AsrTime.EARLIER -> Madhab.SHAFI
+        }
 
     private companion object {
         const val POLAR_REGION_STARTS = 60.0

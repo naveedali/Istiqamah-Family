@@ -28,6 +28,30 @@ enum class SalahStatus {
     val counts: Boolean get() = this != MISSED
 }
 
+/**
+ * When Asr starts, which the schools of fiqh count differently. The database and backup files keep
+ * the name, so never rename one.
+ */
+enum class AsrTime(private val title: String, private val rule: String) {
+    HANAFI(
+        msg("Later time (Hanafi)"),
+        msg("When a shadow is twice as long as the object, plus the shadow it had at noon."),
+    ),
+    EARLIER(
+        msg("Earlier time (Shafi'i, Maliki and Hanbali)"),
+        msg("When a shadow is as long as the object, plus the shadow it had at noon."),
+    ),
+    ;
+
+    val label: String get() = t(title)
+    val explanation: String get() = t(rule)
+
+    companion object {
+        /** Already chosen when a new family sets up. Families from before the choice existed keep [EARLIER]. */
+        val FOR_NEW_FAMILIES = HANAFI
+    }
+}
+
 /** Who made a log entry. Logs made by a child in kid mode may need parent approval. */
 enum class LoggedBy { PARENT, CHILD }
 

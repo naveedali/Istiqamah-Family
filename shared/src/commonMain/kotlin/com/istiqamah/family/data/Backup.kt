@@ -19,6 +19,7 @@ import com.istiqamah.family.data.db.SalahStepProgressEntity
 import com.istiqamah.family.data.db.SeerahProgressEntity
 import com.istiqamah.family.data.db.StarLedgerEntity
 import com.istiqamah.family.data.db.StarValuesEntity
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranRules
 import com.istiqamah.family.domain.ReminderSettings
@@ -120,9 +121,11 @@ data class BackupFamily(
     val calculationMethod: String,
     val language: String,
     val starCap: Int,
+    /** Older files don't have it: those families used the earlier time. */
+    val asrTime: AsrTime = AsrTime.EARLIER,
 ) {
     constructor(f: FamilyEntity, language: Language) :
-        this(f.cityName, f.latitude, f.longitude, f.timeZoneId, f.calculationMethod, language.code, f.starCap)
+        this(f.cityName, f.latitude, f.longitude, f.timeZoneId, f.calculationMethod, language.code, f.starCap, f.asrTime)
 
     fun toEntity(pinHash: String) = FamilyEntity(
         pinHash = pinHash,
@@ -133,6 +136,7 @@ data class BackupFamily(
         calculationMethod = calculationMethod,
         language = language,
         starCap = starCap,
+        asrTime = asrTime,
     )
 }
 

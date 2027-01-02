@@ -3,6 +3,7 @@ package com.istiqamah.family.data
 import androidx.room.Room
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.DeedDraft
 import com.istiqamah.family.domain.DuaStage
@@ -210,6 +211,17 @@ class BackupRepositoryTest {
         val family = json.getValue("family").jsonObject
         assertEquals(damaged, problem(with("family", JsonObject(family + ("timeZoneId" to JsonPrimitive("Mars/Olympus"))))))
         assertEquals(damaged, problem(with("family", JsonObject(family + ("calculationMethod" to JsonPrimitive("NOPE"))))))
+        assertEquals(damaged, problem(with("family", JsonObject(family + ("asrTime" to JsonPrimitive("NOPE"))))))
+    }
+
+    @Test fun theAsrTimeIsSavedAndOlderFilesKeepTheEarlierOne() = runTest {
+        val file = phone().apply { setUp("Ali") }.backups.export()
+        assertEquals(AsrTime.HANAFI, Backup.parse(file).family.asrTime)
+        val json = Json.parseToJsonElement(file).jsonObject
+        val older = JsonObject(json + ("version" to JsonPrimitive(8)) + ("family" to JsonObject(json.getValue("family").jsonObject - "asrTime")))
+        val new = phone()
+        new.backups.restore(Backup.parse(older.toString()), newPin = "4321")
+        assertEquals(AsrTime.EARLIER, new.db.familyDao().get()?.asrTime)
     }
 
     @Test fun lastSavedIsRememberedOnlyOnceTheFileIsWritten() = runTest {

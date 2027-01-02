@@ -22,9 +22,12 @@ is in `SupportTiming`. Until the products exist in both stores, the screen says 
 
 ## Settings and backup
 
-Behind the PIN, parents can edit, add or remove children, change the city, the PIN and the star values
-(`StarValue`). New star values and prayer targets only count from the day they change (`star_values` and
+Behind the PIN, parents can edit, add or remove children, change the city, the Asr time, the PIN and the star
+values (`StarValue`). New star values and prayer targets only count from the day they change (`star_values` and
 `past_target` tables).
+
+Asr can start at the later Hanafi time or the earlier time of the other schools (`AsrTime`). Setup preselects
+Hanafi; families and backups from before the choice existed keep the earlier time.
 
 A backup is one JSON file holding every table (`Backup.kt`), saved and opened with the phone's own file screens.
 It never contains the PIN. It carries the database version, and an app older than the file refuses it. When you

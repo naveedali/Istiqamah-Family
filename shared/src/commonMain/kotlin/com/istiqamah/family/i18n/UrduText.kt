@@ -108,6 +108,7 @@ internal val urduText: Map<String, String> = mapOf(
     "change {0}'s details" to "{0} کی معلومات بدلنے",
     "remove {0}" to "{0} کو ہٹانے",
     "change your city to {0}" to "اپنا شہر بدل کر {0} کرنے",
+    "change the Asr time" to "عصر کا وقت بدلنے",
     "change it" to "اسے بدلنے",
     "change star values" to "ستاروں کی تعداد بدلنے",
     "save a backup" to "بیک اپ محفوظ کرنے",
@@ -131,6 +132,16 @@ internal val urduText: Map<String, String> = mapOf(
     "No place found. Check the spelling, or choose the nearest town. Prayer times will be almost the same." to
         "کوئی جگہ نہیں ملی۔ ہجے دیکھ لیں، یا قریب ترین شہر چن لیں۔ نماز کے اوقات تقریباً وہی ہوں گے۔",
     "City data: GeoNames (geonames.org), CC BY 4.0" to "شہروں کا ڈیٹا: GeoNames (geonames.org), CC BY 4.0",
+    "Which Asr time does your family follow?" to "آپ کا خاندان عصر کے کس وقت پر عمل کرتا ہے؟",
+    "The schools of fiqh start Asr at different times. If you aren't sure, ask at your masjid. You can change this later in Settings." to
+        "فقہی مسالک میں عصر کا وقت شروع ہونے میں فرق ہے۔ اگر یقین نہ ہو تو اپنی مسجد سے پوچھ لیں۔ آپ یہ بعد میں ترتیبات میں بدل سکتے ہیں۔",
+    "Later time (Hanafi)" to "بعد کا وقت (حنفی)",
+    "When a shadow is twice as long as the object, plus the shadow it had at noon." to
+        "جب کسی چیز کا سایہ، دوپہر کے اصل سائے کے علاوہ، اس سے دو گنا ہو جائے۔",
+    "Earlier time (Shafi'i, Maliki and Hanbali)" to "پہلے کا وقت (شافعی، مالکی اور حنبلی)",
+    "When a shadow is as long as the object, plus the shadow it had at noon." to
+        "جب کسی چیز کا سایہ، دوپہر کے اصل سائے کے علاوہ، اس کے برابر ہو جائے۔",
+    "Asr today: {0}" to "آج عصر: {0}",
     "Set a parent PIN" to "والدین کا پن مقرر کریں",
     "Enter the PIN again" to "پن دوبارہ درج کریں",
     "Settings, approvals and spending stars sit behind this PIN." to "ترتیبات، منظوریاں اور ستارے خرچ کرنا اسی پن سے کھلتے ہیں۔",
@@ -654,6 +665,7 @@ internal val urduText: Map<String, String> = mapOf(
     "Now a {0}. Open to update their prayers." to "اب {0} میں شامل ہیں۔ نمازیں بدلنے کے لیے کھولیں۔",
     "Family" to "خاندان",
     "Language" to "زبان",
+    "Asr time" to "عصر کا وقت",
     "City" to "شہر",
     "Star values" to "ستاروں کی تعداد",
     "How many stars each thing earns" to "کس کام پر کتنے ستارے ملتے ہیں",

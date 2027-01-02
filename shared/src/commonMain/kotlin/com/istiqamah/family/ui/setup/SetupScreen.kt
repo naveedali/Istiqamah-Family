@@ -89,6 +89,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
             }
             SetupStep.FRIEND -> Unit // Shown above, edge to edge.
             SetupStep.CITY -> CityStep(t("Where does your family live?"), onChoose = viewModel::chooseCity)
+            SetupStep.ASR -> AsrStep(state.asrTime, state.asrToday, onChoose = viewModel::chooseAsrTime, onNext = viewModel::confirmAsrTime)
             SetupStep.PIN -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 PinPad(
                     title = if (state.awaitingPinConfirm) t("Enter the PIN again") else t("Set a parent PIN"),

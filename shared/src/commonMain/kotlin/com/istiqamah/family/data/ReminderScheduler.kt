@@ -83,7 +83,7 @@ class ReminderScheduler(
             horizon = horizon,
             settings = settings,
             children = children.map { ReminderChild(it.name, Track.SALAH in it.tracks, it.targetPrayers) },
-            timesFor = { date -> calculator.timesFor(date, family.latitude, family.longitude, method).times },
+            timesFor = { date -> calculator.timesFor(date, family.latitude, family.longitude, method, family.asrTime).times },
         )
     }
 
@@ -95,7 +95,7 @@ class ReminderScheduler(
     /** Call when the app comes to the front. */
     fun opened() = settings.markOpened(today(TimeZone.currentSystemDefault()))
 
-    /** While the app runs, reschedules whenever the city, children, targets, settings or language change. */
+    /** While the app runs, reschedules whenever the city, Asr time, children, targets, settings or language change. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     suspend fun keepScheduled() {
         val inputs: Flow<Triple<FamilyEntity?, List<ChildEntity>, ReminderSettings>> =
