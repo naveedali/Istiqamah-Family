@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
@@ -11,8 +12,10 @@ import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.prayer.Cities
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -25,9 +28,10 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 class FamilyRepositoryTest {
-    // Sunday 20 December 2026, 14:00 UTC.
-    private val fixedClock = object : Clock {
-        override fun now(): Instant = Instant.parse("2026-12-20T14:00:00Z")
+    // Sunday 20 December 2026, 20:00 UTC, after Isha in London.
+    private var now = Instant.parse("2026-12-20T20:00:00Z")
+    private val clock = object : Clock {
+        override fun now(): Instant = now
     }
     private val today = LocalDate(2026, 12, 20)
     private lateinit var db: AppDatabase
@@ -35,7 +39,7 @@ class FamilyRepositoryTest {
 
     @BeforeTest fun setUp() {
         db = Room.inMemoryDatabaseBuilder<AppDatabase>().configured()
-        repo = FamilyRepository(db, fixedClock, { TimeZone.UTC })
+        repo = FamilyRepository(db, clock, { TimeZone.UTC })
     }
 
     @AfterTest fun tearDown() = db.close()
@@ -147,6 +151,32 @@ class FamilyRepositoryTest {
         assertEquals(3, byName.getValue("Maryam").balance)
         assertEquals(0, byName.getValue("Ali").balance)
         assertEquals(11, byName.getValue("Ali").age)
+    }
+
+    @Test fun aPrayerCannotBeMarkedBeforeItStarts() = runTest {
+        val ids = setUpFamily()
+        val ali = ids.getValue("Ali")
+        repo.setSelfLogging(ali, true)
+        now = Instant.parse("2026-12-20T13:00:00Z") // After Dhuhr, before Asr.
+        assertEquals(setOf(Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA), repo.notStarted.first().keys)
+
+        for (by in LoggedBy.entries) for (status in SalahStatus.entries) {
+            assertFailsWith<PrayerNotStartedException> { repo.logSalah(ali, Prayer.ASR, status, by) }
+        }
+        assertTrue(repo.dashboard(today).first().all { it.logs.isEmpty() })
+        assertEquals(0, db.starLedgerDao().observeBalance(ali).first())
+
+        repo.logSalah(ali, Prayer.DHUHR, SalahStatus.PRAYED, LoggedBy.PARENT)
+        repo.logSalah(ali, Prayer.ISHA, SalahStatus.PRAYED, LoggedBy.PARENT, today.minus(DatePeriod(days = 1)))
+    }
+
+    @Test fun asrOpensAtTheTimeTheFamilyChose() = runTest {
+        val ali = setUpFamily().getValue("Ali")
+        now = Instant.parse("2026-12-20T14:00:00Z") // Between the two Asr times in London.
+        repo.changeAsrTime(AsrTime.HANAFI)
+        assertFailsWith<PrayerNotStartedException> { repo.logSalah(ali, Prayer.ASR, SalahStatus.PRAYED, LoggedBy.PARENT) }
+        repo.changeAsrTime(AsrTime.EARLIER)
+        assertEquals(2, repo.logSalah(ali, Prayer.ASR, SalahStatus.PRAYED, LoggedBy.PARENT).starsAwarded)
     }
 
     @Test fun noMoreThanSixChildren() = runTest {

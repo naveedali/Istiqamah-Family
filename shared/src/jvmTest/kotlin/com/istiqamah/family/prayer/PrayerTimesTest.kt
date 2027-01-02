@@ -41,6 +41,31 @@ class PrayerTimesTest {
         assertTrue(next.at > lateNight)
     }
 
+    @Test fun everyPrayerCanBeMarkedBeforeItsDayIsOver() {
+        for (city in Cities.all) for (month in 1..12) {
+            val date = LocalDate(2026, month, 20)
+            val zone = TimeZone.of(city.timeZoneId)
+            val starts = calc.timesFor(date, city.latitude, city.longitude, city.method, AsrTime.HANAFI).times
+            val opens = calc.markableFrom(date, zone, city.latitude, city.longitude, city.method, AsrTime.HANAFI)
+            for (prayer in Prayer.entries) {
+                val start = starts.getValue(prayer)
+                val open = opens.getValue(prayer)
+                assertEquals(date, open.toLocalDateTime(zone).date, "${city.label} $month $prayer")
+                if (start.toLocalDateTime(zone).date == date) assertEquals(start, open, "${city.label} $month $prayer")
+            }
+        }
+    }
+
+    @Test fun ishaAfterMidnightOpensWithMaghrib() {
+        val zone = TimeZone.of("Atlantic/Reykjavik")
+        val date = LocalDate(2026, 6, 20)
+        val starts = calc.timesFor(date, 64.15, -21.94, london.method, AsrTime.HANAFI).times
+        assertTrue(starts.getValue(Prayer.ISHA).toLocalDateTime(zone).date > date)
+        val opens = calc.markableFrom(date, zone, 64.15, -21.94, london.method, AsrTime.HANAFI)
+        assertEquals(opens.getValue(Prayer.MAGHRIB), opens.getValue(Prayer.ISHA))
+        assertEquals(date, opens.getValue(Prayer.ISHA).toLocalDateTime(zone).date)
+    }
+
     @Test fun hanafiAsrIsLaterAndNothingElseChanges() {
         for (city in Cities.all) for (month in listOf(3, 6, 12)) {
             fun times(asr: AsrTime) = calc.timesFor(LocalDate(2026, month, 20), city.latitude, city.longitude, city.method, asr).times

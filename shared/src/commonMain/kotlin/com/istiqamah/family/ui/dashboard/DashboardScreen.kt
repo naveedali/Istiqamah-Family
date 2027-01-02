@@ -73,12 +73,14 @@ import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.format.formatDayHeader
 import com.istiqamah.family.ui.format.formatTime
+import com.istiqamah.family.ui.format.notStartedText
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.reminders.rememberReminderPermission
 import com.istiqamah.family.ui.support.SupportCard
 import com.istiqamah.family.ui.theme.IfColors
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.datetime.LocalTime
 
 private data class PinRequest(val reason: String, val action: () -> Unit)
 
@@ -157,6 +159,7 @@ fun DashboardScreen(
         items(state.children, key = { it.child.id }) { summary ->
             ChildCard(
                 summary = summary,
+                notStarted = state.notStarted.keys,
                 onPrayerTap = { prayer -> sheetFor = summary to prayer },
                 quranLine = state.quranLines[summary.child.id],
                 seerahLine = state.seerahLines[summary.child.id],
@@ -195,6 +198,7 @@ fun DashboardScreen(
             childName = summary.child.name,
             prayer = prayer,
             current = summary.logs[prayer],
+            opensAt = state.notStarted[prayer],
             onPick = { status ->
                 viewModel.log(summary.child.id, prayer, status)
                 sheetFor = null
@@ -363,6 +367,7 @@ private fun ApprovalBanner(count: Int, text: String, onReview: () -> Unit) {
 @Composable
 private fun ChildCard(
     summary: ChildSummary,
+    notStarted: Set<Prayer>,
     onPrayerTap: (Prayer) -> Unit,
     quranLine: String?,
     seerahLine: String?,
@@ -399,6 +404,7 @@ private fun ChildCard(
                         prayer = prayer,
                         log = summary.logs[prayer],
                         isTarget = prayer in child.targetPrayers,
+                        started = prayer !in notStarted,
                         onClick = { onPrayerTap(prayer) },
                     )
                 }
@@ -484,8 +490,9 @@ private fun remaining(summary: ChildSummary): String {
 }
 
 @Composable
-private fun PrayerChip(prayer: Prayer, log: SalahLogEntity?, isTarget: Boolean, onClick: () -> Unit) {
+private fun PrayerChip(prayer: Prayer, log: SalahLogEntity?, isTarget: Boolean, started: Boolean, onClick: () -> Unit) {
     val (bg, fg) = when {
+        log == null && !started -> IfColors.Chip.copy(alpha = 0.5f) to IfColors.Ink.copy(alpha = 0.45f)
         log == null -> (if (isTarget) IfColors.Chip else IfColors.Chip.copy(alpha = 0.5f)) to IfColors.Ink.copy(alpha = if (isTarget) 1f else 0.45f)
         !log.approved -> IfColors.GoldSoft to IfColors.Emerald
         log.status == SalahStatus.MISSED -> IfColors.Chip to IfColors.Muted
@@ -506,6 +513,7 @@ private fun StatusSheet(
     childName: String,
     prayer: Prayer,
     current: SalahLogEntity?,
+    opensAt: LocalTime?,
     onPick: (SalahStatus) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
@@ -514,13 +522,17 @@ private fun StatusSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = IfColors.Cream) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("$childName · ${prayer.displayName}", style = MaterialTheme.typography.titleLarge)
-            if (current != null && !current.approved) {
-                Text(t("{0} logged this. Picking a status approves it.", childName), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+            if (opensAt != null) {
+                Text(notStartedText(prayer, opensAt), style = MaterialTheme.typography.bodyMedium, color = IfColors.Ink)
+            } else {
+                if (current != null && !current.approved) {
+                    Text(t("{0} logged this. Picking a status approves it.", childName), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                }
+                StatusOption(t("Prayed"), starsLabel(rules.prayed), current?.status == SalahStatus.PRAYED) { onPick(SalahStatus.PRAYED) }
+                StatusOption(t("With family or at the masjid"), starsLabel(rules.prayedWithFamily), current?.status == SalahStatus.PRAYED_WITH_FAMILY) { onPick(SalahStatus.PRAYED_WITH_FAMILY) }
+                StatusOption(t("Prayed late"), starsLabel(rules.prayedLate), current?.status == SalahStatus.PRAYED_LATE) { onPick(SalahStatus.PRAYED_LATE) }
+                StatusOption(t("Missed"), t("Private, no stars lost"), current?.status == SalahStatus.MISSED) { onPick(SalahStatus.MISSED) }
             }
-            StatusOption(t("Prayed"), starsLabel(rules.prayed), current?.status == SalahStatus.PRAYED) { onPick(SalahStatus.PRAYED) }
-            StatusOption(t("With family or at the masjid"), starsLabel(rules.prayedWithFamily), current?.status == SalahStatus.PRAYED_WITH_FAMILY) { onPick(SalahStatus.PRAYED_WITH_FAMILY) }
-            StatusOption(t("Prayed late"), starsLabel(rules.prayedLate), current?.status == SalahStatus.PRAYED_LATE) { onPick(SalahStatus.PRAYED_LATE) }
-            StatusOption(t("Missed"), t("Private, no stars lost"), current?.status == SalahStatus.MISSED) { onPick(SalahStatus.MISSED) }
             if (current != null) {
                 TextButton(onClick = onClear) { Text(t("Clear this log"), color = IfColors.Muted) }
             }

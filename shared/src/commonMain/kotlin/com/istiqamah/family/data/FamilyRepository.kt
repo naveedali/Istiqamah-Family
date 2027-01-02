@@ -2,6 +2,7 @@ package com.istiqamah.family.data
 
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
+import com.batoulapps.adhan2.CalculationMethod
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.FamilyEntity
@@ -31,12 +32,18 @@ import com.istiqamah.family.domain.Track
 import com.istiqamah.family.domain.isValidTarget
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
+import com.istiqamah.family.prayer.PrayerTimesCalculator
 import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
@@ -63,11 +70,15 @@ data class LogResult(
     val lanternLit: Boolean,
 )
 
+/** The prayer's time hasn't started, so it can't be marked. */
+class PrayerNotStartedException(prayer: Prayer) : IllegalStateException("$prayer hasn't started")
+
 class FamilyRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val defaults: StarRules = StarRules(),
+    private val prayerTimes: PrayerTimesCalculator = PrayerTimesCalculator(),
 ) {
     private val familyDao = db.familyDao()
     private val childDao = db.childDao()
@@ -255,8 +266,36 @@ class FamilyRepository(
 
     // ---- Salah -------------------------------------------------------------------------------
 
+    /** Today's prayers that can't be marked yet, and when each one can, on the clock in the family's city. */
+    fun notStarted(family: FamilyEntity, now: Instant = clock.now()): Map<Prayer, LocalTime> {
+        val cityZone = TimeZone.of(family.timeZoneId)
+        return markableFrom(family, now.toLocalDateTime(timeZone()).date)
+            .filterValues { it > now }
+            .mapValues { (_, at) -> at.toLocalDateTime(cityZone).time }
+    }
+
+    /** [notStarted], kept current while it is watched. */
+    val notStarted: Flow<Map<Prayer, LocalTime>> = combine(
+        family,
+        flow {
+            while (true) {
+                emit(clock.now())
+                delay(30_000)
+            }
+        },
+    ) { family, now -> family?.let { notStarted(it, now) }.orEmpty() }.distinctUntilChanged()
+
+    private fun markableFrom(family: FamilyEntity, date: LocalDate): Map<Prayer, Instant> = prayerTimes.markableFrom(
+        date = date,
+        phoneZone = timeZone(),
+        latitude = family.latitude,
+        longitude = family.longitude,
+        method = CalculationMethod.valueOf(family.calculationMethod),
+        asrTime = family.asrTime,
+    )
+
     /**
-     * Logs one prayer. A parent's log is approved at once. A child's own log (from age ten, when
+     * Logs one prayer, once its time has started; before that it throws [PrayerNotStartedException]. A parent's log is approved at once. A child's own log (from age ten, when
      * the parent has switched it on) waits in Approve requests and earns stars when approved.
      */
     suspend fun logSalah(
@@ -268,6 +307,8 @@ class FamilyRepository(
     ): LogResult = db.useWriterConnection { tx ->
         tx.immediateTransaction {
             val child = requireNotNull(childDao.get(childId)) { "No child $childId" }
+            val family = requireNotNull(familyDao.get()) { "Not set up yet" }
+            if (clock.now() < markableFrom(family, date).getValue(prayer)) throw PrayerNotStartedException(prayer)
             val needsApproval = loggedBy == LoggedBy.CHILD && child.selfLogging
             val existing = salahDao.find(childId, date, prayer)
             val log = SalahLogEntity(

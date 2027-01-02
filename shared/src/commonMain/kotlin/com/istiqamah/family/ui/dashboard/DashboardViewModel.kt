@@ -7,6 +7,7 @@ import com.istiqamah.family.data.ChildSummary
 import com.istiqamah.family.data.DuaRepository
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GoodDeedRepository
+import com.istiqamah.family.data.PrayerNotStartedException
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.RewardsRepository
 import com.istiqamah.family.data.SalahLearningRepository
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -41,6 +43,8 @@ data class DashboardState(
     val cityName: String = "",
     val nextPrayer: NextPrayer? = null,
     val minutesToNext: Long? = null,
+    /** Prayers that can't be marked yet, and when they can. */
+    val notStarted: Map<Prayer, LocalTime> = emptyMap(),
     val children: List<ChildSummary> = emptyList(),
     val pendingCount: Int = 0,
     val pendingSummary: String? = null,
@@ -116,6 +120,7 @@ class DashboardViewModel(
             cityName = family?.cityName.orEmpty(),
             nextPrayer = next,
             minutesToNext = next?.let { (it.at - instant).inWholeMinutes },
+            notStarted = family?.let { repository.notStarted(it, instant) }.orEmpty(),
             children = children,
             pendingCount = pending.size,
             quranLines = lines.quran,
@@ -129,7 +134,13 @@ class DashboardViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardState())
 
     fun log(childId: Long, prayer: Prayer, status: SalahStatus) {
-        viewModelScope.launch { repository.logSalah(childId, prayer, status, LoggedBy.PARENT) }
+        viewModelScope.launch {
+            try {
+                repository.logSalah(childId, prayer, status, LoggedBy.PARENT)
+            } catch (_: PrayerNotStartedException) {
+                // Midnight passed while the sheet was open: it is a new day, with nothing to mark yet.
+            }
+        }
     }
 
     fun clear(childId: Long, prayer: Prayer) {
