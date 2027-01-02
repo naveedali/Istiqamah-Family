@@ -56,7 +56,7 @@ data class SeerahActivity(
 
 /** The three steps of each lesson, each earning stars once. */
 enum class SeerahStep(private val english: String) {
-    HEARD(msg("Heard")), ANSWERED(msg("Answered")), ACTIVITY(msg("Activity"));
+    HEARD(msg("Story read")), ANSWERED(msg("Answered")), ACTIVITY(msg("Activity"));
 
     val label: String get() = t(english)
 }

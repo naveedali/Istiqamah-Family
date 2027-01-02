@@ -79,7 +79,7 @@ class SeerahRepository(
                 val next = SeerahRules.nextLesson(library, byChild[child.id].orEmpty().map { it.toRule() })
                 child.id to (
                     next?.let { t("Seerah: {0}, lesson {1}", library.unit(it.unit).title, it.order) }
-                        ?: t("Seerah: all {0} lessons heard", library.lessons.size)
+                        ?: t("Seerah: all {0} lessons read", library.lessons.size)
                     )
             }
         }
@@ -149,9 +149,9 @@ data class SeerahJourney(
     val kidStory: KidTask?
         get() {
             val heardToday = progress.filter { it.heardOn == date }.maxByOrNull { it.lessonId }
-            if (heardToday != null) return KidTask(t("Story: {0}", library.lesson(heardToday.lessonId).title), t("Heard tonight, MashaAllah"), doneToday = true)
+            if (heardToday != null) return KidTask(t("Story: {0}", library.lesson(heardToday.lessonId).title), t("Read today, MashaAllah"), doneToday = true)
             val next = nextLesson ?: return null
-            return KidTask(t("Story: {0}", next.title), t("Listen tonight with Baba or Mama"), doneToday = false)
+            return KidTask(t("Story: {0}", next.title), t("Read tonight with Baba or Mama"), doneToday = false)
         }
 
     /** The lesson kid mode opens: the one heard today, else the next. */

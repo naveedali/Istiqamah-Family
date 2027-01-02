@@ -56,7 +56,7 @@ enum class StarValue(
     QURAN_SESSION(msg("Quran"), msg("Practice or reading for the day"), { it.quranSession }, { r, v -> r.copy(quranSession = v) }),
     HIFZ_MEMORISED(msg("Quran"), msg("New ayahs memorised"), { it.hifzMemorised }, { r, v -> r.copy(hifzMemorised = v) }),
     REVISION(msg("Quran"), msg("Revision done when due"), { it.revisionOnTime }, { r, v -> r.copy(revisionOnTime = v) }),
-    SEERAH_HEARD(msg("Seerah"), msg("Story heard"), { it.seerahHeard }, { r, v -> r.copy(seerahHeard = v) }),
+    SEERAH_HEARD(msg("Seerah"), msg("Reading a story"), { it.seerahHeard }, { r, v -> r.copy(seerahHeard = v) }),
     SEERAH_ANSWERED(msg("Seerah"), msg("Questions answered"), { it.seerahAnswered }, { r, v -> r.copy(seerahAnswered = v) }),
     SEERAH_ACTIVITY(msg("Seerah"), msg("Family activity done"), { it.seerahActivity }, { r, v -> r.copy(seerahActivity = v) }),
     QUIZ(msg("Seerah"), msg("Prophet quiz finished"), { it.quizFinished }, { r, v -> r.copy(quizFinished = v) }),
