@@ -9,6 +9,7 @@ import com.istiqamah.family.data.ChildDraft
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.MAX_CHILDREN
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Pin
 import com.istiqamah.family.domain.RewardDraft
 import com.istiqamah.family.domain.RewardRules
@@ -16,14 +17,18 @@ import com.istiqamah.family.i18n.Language
 import com.istiqamah.family.i18n.LanguageRepository
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
+import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.backup.OpenResult
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 
-enum class SetupStep { WELCOME, FRIEND, CITY, PIN, CHILDREN, REWARDS }
+enum class SetupStep { WELCOME, FRIEND, CITY, ASR, PIN, CHILDREN, REWARDS }
 
 /** A suggestion in the optional "First rewards" step: on or off, with an editable price. */
 data class RewardChoice(val draft: RewardDraft, val selected: Boolean = true)
@@ -35,6 +40,9 @@ data class SetupState(
     /** Which of the [FRIEND_PAGES] short pages about motivating children is open. */
     val friendPage: Int = 0,
     val city: City? = null,
+    val asrTime: AsrTime = AsrTime.FOR_NEW_FAMILIES,
+    /** Today's Asr in [city] for each choice. */
+    val asrToday: Map<AsrTime, LocalTime> = emptyMap(),
     val pin: String? = null,
     val pinError: String? = null,
     val awaitingPinConfirm: Boolean = false,
@@ -50,6 +58,7 @@ class SetupViewModel(
     private val repository: FamilyRepository,
     private val backups: BackupRepository,
     private val languages: LanguageRepository,
+    private val prayerTimes: PrayerTimesCalculator,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SetupState())
     val state: StateFlow<SetupState> = _state.asStateFlow()
@@ -68,7 +77,14 @@ class SetupViewModel(
         _state.update { it.copy(error = null) } // It was written in the old language.
     }
 
-    fun chooseCity(city: City) = _state.update { it.copy(city = city, step = SetupStep.PIN) }
+    fun chooseCity(city: City) = _state.update {
+        val today = prayerTimes.asrToday(Clock.System.now(), TimeZone.of(city.timeZoneId), city.latitude, city.longitude, city.method)
+        it.copy(city = city, asrToday = today, step = SetupStep.ASR)
+    }
+
+    fun chooseAsrTime(asrTime: AsrTime) = _state.update { it.copy(asrTime = asrTime) }
+
+    fun confirmAsrTime() = _state.update { it.copy(step = SetupStep.PIN) }
 
     /** A backup file picked on the welcome screen. */
     fun openBackup(result: OpenResult) = _state.update {
@@ -122,8 +138,9 @@ class SetupViewModel(
             SetupStep.WELCOME -> s
             SetupStep.FRIEND -> if (s.friendPage > 0) s.copy(friendPage = s.friendPage - 1) else s.copy(step = SetupStep.WELCOME)
             SetupStep.CITY -> s.copy(step = SetupStep.FRIEND)
+            SetupStep.ASR -> s.copy(step = SetupStep.CITY)
             SetupStep.PIN -> s.copy(
-                step = if (s.backup != null) SetupStep.WELCOME else SetupStep.CITY,
+                step = if (s.backup != null) SetupStep.WELCOME else SetupStep.ASR,
                 pin = null,
                 awaitingPinConfirm = false,
                 pinError = null,
@@ -161,7 +178,7 @@ class SetupViewModel(
         }
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
-            runCatching { repository.completeSetup(pin, city, s.children, chosen) }
+            runCatching { repository.completeSetup(pin, city, s.children, chosen, s.asrTime) }
                 .onFailure { e -> _state.update { it.copy(saving = false, error = e.message ?: t("Couldn't save")) } }
             // On success the root observes the new family row and moves to the dashboard.
         }

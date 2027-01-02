@@ -1,6 +1,7 @@
 package com.istiqamah.family.prayer
 
 import com.batoulapps.adhan2.CalculationMethod
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Prayer
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -85,10 +86,10 @@ class CityDirectoryTest {
         val far = (0 until cities.size).map(cities::cityAt).filter { abs(it.latitude) > 60 }.distinctBy { it.latitude.toInt() }
         assertTrue(far.any { it.latitude > 75 })
         for (city in far) for (month in 1..12) for (day in listOf(1, 11, 21)) {
-            for (method in listOf(city.method, CalculationMethod.MUSLIM_WORLD_LEAGUE)) {
-                val times = calculator.timesFor(LocalDate(2026, month, day), city.latitude, city.longitude, method).times
+            for (method in listOf(city.method, CalculationMethod.MUSLIM_WORLD_LEAGUE)) for (asr in AsrTime.entries) {
+                val times = calculator.timesFor(LocalDate(2026, month, day), city.latitude, city.longitude, method, asr).times
                 val inOrder = Prayer.entries.map(times::getValue)
-                assertEquals(inOrder.sorted(), inOrder, "${city.label} 2026-$month-$day $method")
+                assertEquals(inOrder.sorted(), inOrder, "${city.label} 2026-$month-$day $method $asr")
             }
         }
     }

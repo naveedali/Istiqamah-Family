@@ -11,6 +11,7 @@ import com.istiqamah.family.data.db.RewardEntity
 import com.istiqamah.family.data.db.SalahLogEntity
 import com.istiqamah.family.data.db.StarValuesEntity
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.ChildColours
 import com.istiqamah.family.domain.Lanterns
@@ -90,7 +91,13 @@ class FamilyRepository(
     // ---- Setup -------------------------------------------------------------------------------
 
     /** [rewards] come from the optional "First rewards" step; they are all shared or family goals. */
-    suspend fun completeSetup(pin: String, city: City, children: List<ChildDraft>, rewards: List<RewardDraft> = emptyList()) {
+    suspend fun completeSetup(
+        pin: String,
+        city: City,
+        children: List<ChildDraft>,
+        rewards: List<RewardDraft> = emptyList(),
+        asrTime: AsrTime = AsrTime.FOR_NEW_FAMILIES,
+    ) {
         require(Pin.isValidFormat(pin)) { t("PIN must be {0} digits", Pin.LENGTH) }
         require(children.size in 1..MAX_CHILDREN) { t("Add between 1 and {0} children", MAX_CHILDREN) }
         db.useWriterConnection { tx ->
@@ -104,6 +111,7 @@ class FamilyRepository(
                         timeZoneId = city.timeZoneId,
                         calculationMethod = city.method.name,
                         starCap = defaults.dailyCap,
+                        asrTime = asrTime,
                     ),
                 )
                 children.forEach { insertChild(it) }
@@ -204,6 +212,9 @@ class FamilyRepository(
             calculationMethod = city.method.name,
         )
     }
+
+    /** Prayer times and reminders use it from now on. */
+    suspend fun changeAsrTime(asrTime: AsrTime) = updateFamily { it.copy(asrTime = asrTime) }
 
     /** Applies to stars earned from now on. */
     suspend fun changeStarRules(rules: StarRules) {

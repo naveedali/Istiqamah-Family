@@ -2,6 +2,7 @@ package com.istiqamah.family.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.batoulapps.adhan2.CalculationMethod
 import com.istiqamah.family.data.Backup
 import com.istiqamah.family.data.BackupProblem
 import com.istiqamah.family.data.BackupRepository
@@ -10,25 +11,31 @@ import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.db.ChildEntity
 import com.istiqamah.family.data.db.FamilyEntity
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.StarRules
 import com.istiqamah.family.i18n.Language
 import com.istiqamah.family.i18n.LanguageRepository
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.prayer.City
+import com.istiqamah.family.prayer.PrayerTimesCalculator
 import com.istiqamah.family.ui.backup.OpenResult
 import com.istiqamah.family.ui.backup.SaveResult
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 
 /** Every change here is a parent action: the screens ask for the PIN before calling it. */
 class SettingsViewModel(
     private val repository: FamilyRepository,
     private val backups: BackupRepository,
     private val languages: LanguageRepository,
+    private val prayerTimes: PrayerTimesCalculator,
 ) : ViewModel() {
     val family: StateFlow<FamilyEntity?> = repository.family.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -55,6 +62,15 @@ class SettingsViewModel(
     fun removeChild(childId: Long, onDone: () -> Unit) = change(onDone) { repository.removeChild(childId) }
     fun changePin(pin: String, onDone: () -> Unit) = change(onDone) { repository.changePin(pin) }
     fun changeCity(city: City, onDone: () -> Unit) = change(onDone) { repository.changeCity(city) }
+    fun changeAsrTime(asrTime: AsrTime, onDone: () -> Unit) = change(onDone) { repository.changeAsrTime(asrTime) }
+
+    /** Today's Asr in the family's city for each choice. */
+    fun asrToday(): Map<AsrTime, LocalTime> = family.value?.let {
+        prayerTimes.asrToday(
+            Clock.System.now(), TimeZone.of(it.timeZoneId), it.latitude, it.longitude, CalculationMethod.valueOf(it.calculationMethod),
+        )
+    }.orEmpty()
+
     fun changeStarRules(rules: StarRules, onDone: () -> Unit) = change(onDone) { repository.changeStarRules(rules) }
 
     fun chooseLanguage(language: Language) {

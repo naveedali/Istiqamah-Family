@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.DuaStage
 import com.istiqamah.family.domain.HifzRange
@@ -39,6 +40,8 @@ data class FamilyEntity(
     /** Not read by the app: the language is per phone, in [com.istiqamah.family.i18n.LanguageRepository]. */
     val language: String = "en",
     val starCap: Int,
+    /** Added later: families from before the choice existed keep the earlier time they always had. */
+    @ColumnInfo(defaultValue = "EARLIER") val asrTime: AsrTime = AsrTime.EARLIER,
 ) {
     companion object {
         const val SINGLE_FAMILY_ID = 1L

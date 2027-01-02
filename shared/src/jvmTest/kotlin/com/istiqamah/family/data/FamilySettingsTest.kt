@@ -4,11 +4,13 @@ import androidx.room.Room
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
 import com.istiqamah.family.domain.AgeBand
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.Avatar
 import com.istiqamah.family.domain.DeedDraft
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.QuranMode
+import com.istiqamah.family.domain.ReminderSettings
 import com.istiqamah.family.domain.ReportWeek
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.SeerahStep
@@ -32,6 +34,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /** What a parent can change after setup. */
@@ -144,6 +147,24 @@ class FamilySettingsTest {
         assertFalse(repo.verifyPin("1234"))
         assertFailsWith<IllegalArgumentException> { repo.changePin("12") }
         assertTrue(repo.verifyPin("9876"))
+    }
+
+    @Test fun aNewFamilyStartsWithHanafiAsrAndAParentCanChangeIt() = runTest {
+        val before = assertNotNull(repo.family.first())
+        assertEquals(AsrTime.HANAFI, before.asrTime)
+        repo.changeAsrTime(AsrTime.EARLIER)
+        assertEquals(before.copy(asrTime = AsrTime.EARLIER), repo.family.first())
+        repo.changeCity(Cities.all.first { it.name == "Cairo" })
+        assertEquals(AsrTime.EARLIER, repo.family.first()?.asrTime, "moving keeps the family's choice")
+    }
+
+    @Test fun asrRemindersFollowTheChoice() = runTest {
+        val family = assertNotNull(repo.family.first())
+        val scheduler = ReminderScheduler(db, ReminderSettingsRepository(InMemorySettingsStore()), NoReminderPlatform(), clock = clock)
+        val children = db.childDao().getAll()
+        fun asr(choice: AsrTime) = scheduler.plan(family.copy(asrTime = choice), children, ReminderSettings(enabled = true), 2.days)
+            .first { it.prayer == Prayer.ASR && it.date == LocalDate(2026, 12, 21) }.at
+        assertTrue(asr(AsrTime.HANAFI) > asr(AsrTime.EARLIER))
     }
 
     @Test fun movingCityChangesPrayerTimesOnly() = runTest {

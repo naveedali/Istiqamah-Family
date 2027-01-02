@@ -108,6 +108,7 @@ class DashboardViewModel(
                 latitude = it.latitude,
                 longitude = it.longitude,
                 method = CalculationMethod.valueOf(it.calculationMethod),
+                asrTime = it.asrTime,
             )
         }
         DashboardState(

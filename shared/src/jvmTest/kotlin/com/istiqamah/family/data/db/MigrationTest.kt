@@ -12,6 +12,7 @@ import com.istiqamah.family.data.SalahLearningRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahFixtures
 import com.istiqamah.family.data.SeerahRepository
+import com.istiqamah.family.domain.AsrTime
 import com.istiqamah.family.domain.DeedDraft
 import com.istiqamah.family.domain.QuranMode
 import com.istiqamah.family.domain.SalahStepStage
@@ -55,6 +56,8 @@ class MigrationTest {
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
         helper.runMigrationsAndValidate(7).close()
+        helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -87,6 +90,8 @@ class MigrationTest {
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
         helper.runMigrationsAndValidate(7).close()
+        helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -115,6 +120,8 @@ class MigrationTest {
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
         helper.runMigrationsAndValidate(7).close()
+        helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -139,6 +146,8 @@ class MigrationTest {
         helper.runMigrationsAndValidate(5).close()
         helper.runMigrationsAndValidate(6).close()
         helper.runMigrationsAndValidate(7).close()
+        helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -166,6 +175,8 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(6).close()
         helper.runMigrationsAndValidate(7).close()
+        helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
@@ -193,11 +204,14 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(7).close()
+        helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {
             assertEquals(3, db.starLedgerDao().balance(1))
             assertEquals(StarRules(dailyCap = 25), FamilyRepository(db).starRules.first())
+            assertEquals(AsrTime.EARLIER, db.familyDao().get()?.asrTime, "existing families keep the Asr time they had")
             assertEquals(0, db.childDao().pastTargets(1).size)
         } finally {
             db.close()
@@ -218,6 +232,7 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(8).close()
+        helper.runMigrationsAndValidate(9).close()
 
         val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
         try {

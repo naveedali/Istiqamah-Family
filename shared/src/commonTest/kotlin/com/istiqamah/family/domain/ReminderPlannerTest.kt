@@ -100,7 +100,7 @@ class ReminderPlannerTest {
         val r = ReminderPlanner.plan(
             now, now.toLocalDateTime(london).date, 2.days, ReminderSettings(),
             listOf(ReminderChild("Yusuf", true, all)),
-        ) { date -> calc.timesFor(date, 51.5074, -0.1278, CalculationMethod.MUSLIM_WORLD_LEAGUE).times }
+        ) { date -> calc.timesFor(date, 51.5074, -0.1278, CalculationMethod.MUSLIM_WORLD_LEAGUE, AsrTime.HANAFI).times }
         val dhuhrs = r.filter { it.prayer == Prayer.DHUHR }
         assertEquals(listOf(LocalDate(2027, 3, 27), LocalDate(2027, 3, 28)), dhuhrs.map { it.date })
         val (sat, sun) = dhuhrs.map { it.at.toLocalDateTime(london) }
