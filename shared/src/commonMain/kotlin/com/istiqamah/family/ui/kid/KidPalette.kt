@@ -19,6 +19,7 @@ object KidPalette {
     val Pray = KidTint(Color(0xFFE8F4FA), Color(0xFFBBDDEE))
     val Quran = KidTint(Color(0xFFEAF6EC), Color(0xFFBFE2C6))
     val Story = KidTint(Color(0xFFF1EDFB), Color(0xFFD3C8F1))
+    val Quiz = KidTint(Color(0xFFFFF7DC), Color(0xFFF6DD8E))
     val Duas = KidTint(Color(0xFFFFF0E8), Color(0xFFFBCFB8))
     val Garden = KidTint(Color(0xFFFDEEF2), Color(0xFFF6C6D3))
 

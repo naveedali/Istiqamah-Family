@@ -39,16 +39,24 @@ and marking a prayer missed suggests kind words, once a day. `TipPlanner` (`doma
 notifications: three a week by default, changed in Reminders. Tips never name a child, because a child may be holding
 the phone. Which lessons were read is kept in the settings store and in backups.
 
+## Prophet quizzes
+
+26 quizzes of five questions (`composeResources/files/quizzes/`, drafts until a teacher sets `reviewed`): 18 about the
+other prophets named in the Quran, and one for each Seerah unit. Children play them in kid mode, where a wrong answer
+only means trying again; parents see the answers and sources, from the Seerah screen. A question is a `CHOICE` (the
+right answer comes first in the file), `TRUE_FALSE`, or `ORDER` (listed in the right order); the app mixes them up.
+Finishing a quiz earns stars once. A quiz's `id` is saved with the child's progress, so never change it.
+
 ## Languages
 
 English and Urdu. The app follows the phone's language until a parent picks one on the first screen or in Settings.
 
 - Screen text is written in English in the code, inside `t("…")`, `plural(…)` or `msg("…")` (`i18n/Text.kt`). The
   Urdu for each one is in `i18n/UrduText.kt`; surah, city and country names are in `i18n/UrduNames.kt`.
-- Duas, prayer steps and Seerah stories have one file per language: `composeResources/files/{duas,salah,seerah,coaching}/`.
+- Duas, prayer steps and Seerah stories have one file per language: `composeResources/files/{duas,salah,seerah,coaching,quizzes}/`.
 - `TranslationsTest` fails when a text has no Urdu, when a placeholder is lost, or when the Urdu content no longer
   has the same lessons, steps and Arabic as the English.
-- To add a language, add it to `Language` in `i18n/AppLanguage.kt` with its text table, names and four content files.
+- To add a language, add it to `Language` in `i18n/AppLanguage.kt` with its text table, names and five content files.
 
 ## Stack
 

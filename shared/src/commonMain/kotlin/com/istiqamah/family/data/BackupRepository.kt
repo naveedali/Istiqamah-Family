@@ -60,6 +60,7 @@ class BackupRepository(
             goodDeedLogs = tables.goodDeedLogs(),
             duaProgress = tables.duaProgress(),
             salahSteps = tables.salahSteps(),
+            quizProgress = tables.quizProgress(),
             seen = children.map { seen.snapshot(it.id) },
             reminders = BackupReminders(reminders.settings.value),
             support = BackupSupport(support.hasTipped.value, support.neverAsk),
@@ -100,6 +101,7 @@ class BackupRepository(
                 tables.insertGoodDeedLogs(backup.goodDeedLogs)
                 tables.insertDuaProgress(backup.duaProgress)
                 tables.insertSalahSteps(backup.salahSteps)
+                tables.insertQuizProgress(backup.quizProgress)
                 db.familyDao().upsert(backup.family.toEntity(pinHash))
             }
         } catch (e: androidx.sqlite.SQLiteException) {

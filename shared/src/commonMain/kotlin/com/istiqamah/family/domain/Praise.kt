@@ -44,6 +44,15 @@ object Praise {
 
     fun deedLineFor(seed: Int): String = pick(deedLines, seed)
 
+    private val quizLines = listOf(
+        msg("MashaAllah, you finished the quiz!"),
+        msg("You know so much about the prophets!"),
+        msg("Beautiful thinking, well done!"),
+        msg("Allah loves it when you learn."),
+    )
+
+    fun quizLineFor(seed: Int): String = pick(quizLines, seed)
+
     fun storyLineFor(seed: Int): String = pick(storyLines, seed)
 
     fun quranLineFor(seed: Int): String = pick(quranLines, seed)
