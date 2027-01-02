@@ -256,6 +256,7 @@ internal val urduText: Map<String, String> = mapOf(
     "With my family or at the masjid 🕌" to "گھر والوں کے ساتھ یا مسجد میں 🕌",
     "A little late ⏰" to "تھوڑی دیر سے ⏰",
     "Not yet" to "ابھی نہیں",
+    "It isn't time for {0} yet. You can mark it from {1}." to "ابھی {0} کا وقت نہیں ہوا۔ آپ اسے {1} سے درج کر سکتے ہیں۔",
     "Learn to pray" to "نماز سیکھیں",
     "Wudu, adhan and prayer, step by step" to "وضو، اذان اور نماز، ایک ایک قدم",
     "Today's learning" to "آج کا سبق",

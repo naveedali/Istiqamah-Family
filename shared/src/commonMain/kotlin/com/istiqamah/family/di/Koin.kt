@@ -54,7 +54,7 @@ expect val platformModule: Module
 val sharedModule = module {
     // Created at start so reminders fired without the app open are in the right language.
     single(createdAtStart = true) { LanguageRepository(get()) }
-    single { FamilyRepository(get()) }
+    single { FamilyRepository(get(), prayerTimes = get()) }
     single { QuranRepository(get()) }
     single { GoodDeedRepository(get()) }
     single { DuaContent() }

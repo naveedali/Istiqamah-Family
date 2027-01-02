@@ -62,6 +62,7 @@ import com.istiqamah.family.ui.components.Symbol
 import com.istiqamah.family.ui.components.starsLabel
 import com.istiqamah.family.ui.deeds.KidDeeds
 import com.istiqamah.family.ui.format.daysShort
+import com.istiqamah.family.ui.format.notStartedText
 import com.istiqamah.family.ui.garden.BadgeCelebration
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.theme.IfColors
@@ -86,6 +87,7 @@ fun KidTodayScreen(
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
+    val notStarted by viewModel.notStarted.collectAsStateWithLifecycle()
     val celebration by viewModel.celebration.collectAsStateWithLifecycle()
     val learning by viewModel.learning.collectAsStateWithLifecycle()
     val story by viewModel.story.collectAsStateWithLifecycle()
@@ -118,6 +120,7 @@ fun KidTodayScreen(
                             PrayerTile(
                                 prayer = prayer,
                                 data = data,
+                                started = prayer !in notStarted,
                                 modifier = Modifier.weight(1f).then(sprinkles.anchor(prayer)),
                                 // One celebration at a time.
                                 onClick = { if (celebration == null && data.logs[prayer] == null) choosingFor = prayer },
@@ -196,6 +199,7 @@ fun KidTodayScreen(
     if (celebration == null) BadgeCelebration(childId)
 
     choosingFor?.let { prayer ->
+        val opensAt = notStarted[prayer]
         val log = { status: SalahStatus ->
             completed = prayer
             viewModel.log(prayer, status)
@@ -206,13 +210,17 @@ fun KidTodayScreen(
             containerColor = IfColors.Cream,
             title = { Text(t("{0} prayer", prayer.displayName), style = MaterialTheme.typography.titleLarge) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KidChoice(t("I prayed 🤲")) { log(SalahStatus.PRAYED) }
-                    KidChoice(t("With my family or at the masjid 🕌")) { log(SalahStatus.PRAYED_WITH_FAMILY) }
-                    KidChoice(t("A little late ⏰")) { log(SalahStatus.PRAYED_LATE) }
+                if (opensAt != null) {
+                    Text(notStartedText(prayer, opensAt), style = MaterialTheme.typography.bodyLarge, color = IfColors.Ink)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        KidChoice(t("I prayed 🤲")) { log(SalahStatus.PRAYED) }
+                        KidChoice(t("With my family or at the masjid 🕌")) { log(SalahStatus.PRAYED_WITH_FAMILY) }
+                        KidChoice(t("A little late ⏰")) { log(SalahStatus.PRAYED_LATE) }
+                    }
                 }
             },
-            confirmButton = { TextButton(onClick = { choosingFor = null }) { Text(t("Not yet"), color = IfColors.Emerald) } },
+            confirmButton = { TextButton(onClick = { choosingFor = null }) { Text(if (opensAt != null) t("Close") else t("Not yet"), color = IfColors.Emerald) } },
         )
     }
 
@@ -303,7 +311,7 @@ private fun IntentionCard() {
 }
 
 @Composable
-private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onClick: () -> Unit) {
+private fun PrayerTile(prayer: Prayer, data: ChildToday, started: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val log = data.logs[prayer]
     val isTarget = prayer in data.child.targetPrayers
     val done = log != null && log.status.counts && log.approved
@@ -316,7 +324,7 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
         else -> sky.ring
     }
     Column(
-        modifier.alpha(if (isTarget || log != null) 1f else 0.6f).clip(shape)
+        modifier.alpha(if (log != null || (isTarget && started)) 1f else 0.6f).clip(shape)
             .background(if (done) SolidColor(IfColors.Emerald) else Brush.verticalGradient(listOf(sky.ring, sky.paper)))
             .border(if (done || waiting) 2.dp else 1.5.dp, border, shape).clickable(onClick = onClick)
             .padding(vertical = 10.dp),
@@ -329,6 +337,7 @@ private fun PrayerTile(prayer: Prayer, data: ChildToday, modifier: Modifier, onC
                 done -> "✓"
                 waiting -> "…"
                 log?.status == SalahStatus.MISSED -> "·"
+                !started -> "⏳"
                 else -> "+"
             },
             color = if (done) IfColors.Gold else IfColors.Emerald,

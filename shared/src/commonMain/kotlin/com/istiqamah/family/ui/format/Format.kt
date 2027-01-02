@@ -1,5 +1,6 @@
 package com.istiqamah.family.ui.format
 
+import com.istiqamah.family.domain.Prayer
 import com.istiqamah.family.domain.monthName
 import com.istiqamah.family.i18n.AppLanguage
 import com.istiqamah.family.i18n.Language
@@ -38,3 +39,7 @@ private fun urduDayPart(hour: Int): String = when (hour) {
 
 /** "20 Dec 2026". */
 fun formatDate(date: LocalDate): String = "${date.day} ${monthName(date)} ${date.year}"
+
+/** Shown instead of the choices when a prayer's time hasn't started. */
+fun notStartedText(prayer: Prayer, opensAt: LocalTime): String =
+    t("It isn't time for {0} yet. You can mark it from {1}.", prayer.displayName, formatTime(opensAt))

@@ -7,6 +7,7 @@ import com.istiqamah.family.data.DeedsDay
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.LogResult
+import com.istiqamah.family.data.PrayerNotStartedException
 import com.istiqamah.family.data.QuranJourney
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.SeerahJourney
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
 
 class KidTodayViewModel(
     childId: Long,
@@ -32,6 +34,10 @@ class KidTodayViewModel(
 
     val today: StateFlow<ChildToday?> = repository.childToday(childId, repository.today())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Prayers that can't be marked yet, and when they can. */
+    val notStarted: StateFlow<Map<Prayer, LocalTime>> = repository.notStarted
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Today's Quran task. Kid mode only logs practice; plans and memorising stay with parents. */
     val learning: StateFlow<QuranJourney?> = quran.journey(childId, repository.today())
@@ -50,7 +56,11 @@ class KidTodayViewModel(
 
     fun log(prayer: Prayer, status: SalahStatus) {
         viewModelScope.launch {
-            _celebration.value = repository.logSalah(id, prayer, status, LoggedBy.CHILD)
+            try {
+                _celebration.value = repository.logSalah(id, prayer, status, LoggedBy.CHILD)
+            } catch (_: PrayerNotStartedException) {
+                // Midnight passed while the choices were open: it is a new day, with nothing to mark yet.
+            }
         }
     }
 

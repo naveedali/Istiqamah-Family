@@ -29,6 +29,9 @@ values (`StarValue`). New star values and prayer targets only count from the day
 Asr can start at the later Hanafi time or the earlier time of the other schools (`AsrTime`). Setup preselects
 Hanafi; families and backups from before the choice existed keep the earlier time.
 
+A prayer can only be marked once its time has started in the family's city, by a parent or a child
+(`FamilyRepository.logSalah`). If Isha starts after midnight, as in a far-north summer, it opens with Maghrib.
+
 A backup is one JSON file holding every table (`Backup.kt`), saved and opened with the phone's own file screens.
 It never contains the PIN. It carries the database version, and an app older than the file refuses it. When you
 add a table, add it to `Backup`, `BackupDao` and `BackupRepository`; when you add a column, give it a default

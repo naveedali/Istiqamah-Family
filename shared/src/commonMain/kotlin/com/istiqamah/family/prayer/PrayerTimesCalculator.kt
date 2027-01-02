@@ -12,6 +12,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
@@ -97,6 +98,26 @@ class PrayerTimesCalculator {
         return AsrTime.entries.associateWith {
             timesFor(today, latitude, longitude, method, it).times.getValue(Prayer.ASR).toLocalDateTime(timeZone).time
         }
+    }
+
+    /**
+     * When each prayer of [date] can first be marked: at its start. In the far north Isha can start after
+     * midnight, when that day's page is already gone, so a prayer that starts after the day is over opens
+     * with the last one that starts before. [phoneZone] decides when the day is over.
+     */
+    fun markableFrom(
+        date: LocalDate,
+        phoneZone: TimeZone,
+        latitude: Double,
+        longitude: Double,
+        method: CalculationMethod,
+        asrTime: AsrTime,
+    ): Map<Prayer, Instant> {
+        val dayStarts = date.atStartOfDayIn(phoneZone)
+        val dayEnds = date.plus(DatePeriod(days = 1)).atStartOfDayIn(phoneZone)
+        val starts = timesFor(date, latitude, longitude, method, asrTime).times
+        val lastOpening = starts.values.filter { it < dayEnds }.maxOrNull() ?: dayStarts
+        return starts.mapValues { (_, start) -> minOf(start, lastOpening) }
     }
 
     private val AsrTime.madhab: Madhab
