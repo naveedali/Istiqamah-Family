@@ -89,6 +89,7 @@ class BackupRepositoryTest {
         }
         db.duaDao().upsert(com.istiqamah.family.data.db.DuaProgressEntity(ali, "eating", DuaStage.LEARNING))
         db.salahLearningDao().upsert(com.istiqamah.family.data.db.SalahStepProgressEntity(ali, "wudu-face", SalahStepStage.LEARNT, LocalDate(2026, 12, 1)))
+        db.quizDao().upsert(com.istiqamah.family.data.db.QuizProgressEntity(ali, "yunus", LocalDate(2026, 12, 2), best = 4))
         val rewards = RewardsRepository(db, family, clock, utc)
         val shared = rewards.addReward(RewardDraft("Park", "🌳", 40, RewardScope.SHARED))
         rewards.addReward(RewardDraft("Book", "📖", 30, RewardScope.CHILD, childId = maryam))

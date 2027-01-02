@@ -52,6 +52,7 @@ class ReportRepository(
         val deeds = db.goodDeedDao().logsBetween(from, to).groupingBy { it.childId }.eachCount()
         val duas = db.duaDao().allProgress().filter { it.memorisedOn?.let(week::contains) == true }.groupingBy { it.childId }.eachCount()
         val salahSteps = db.salahLearningDao().allProgress().filter { it.learntOn?.let(week::contains) == true }.groupingBy { it.childId }.eachCount()
+        val quizzes = db.quizDao().doneBetween(from, to).groupingBy { it.childId }.eachCount()
         val pastTargets = db.backupDao().pastTargets().groupBy { it.childId }
         val daysSoFar = week.daysSoFar(today)
         val lookFrom = minOf(to, today)
@@ -80,6 +81,7 @@ class ReportRepository(
                 heard = childSeerah.count { it.heardOn?.let(week::contains) == true },
                 answered = childSeerah.count { it.answeredOn?.let(week::contains) == true },
                 activities = childSeerah.count { it.activityOn?.let(week::contains) == true },
+                quizzes = quizzes[child.id] ?: 0,
             )
             val stars = StarsWeek(
                 earned = entries.filter { it.stars > 0 }.sumOf { it.stars },
@@ -147,7 +149,7 @@ data class QuranWeek(
     val overdueNow: Int,
 )
 
-data class SeerahWeek(val heard: Int, val answered: Int, val activities: Int)
+data class SeerahWeek(val heard: Int, val answered: Int, val activities: Int, val quizzes: Int)
 data class GoodDeedsWeek(val done: Int, val duasMemorised: Int)
 data class StarsWeek(val earned: Int, val spent: Int, val balance: Int)
 

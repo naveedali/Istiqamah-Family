@@ -328,6 +328,21 @@ interface SalahLearningDao {
 }
 
 @Dao
+interface QuizDao {
+    @Query("SELECT * FROM quiz_progress WHERE childId = :childId")
+    fun observeProgress(childId: Long): Flow<List<QuizProgressEntity>>
+
+    @Query("SELECT * FROM quiz_progress WHERE doneOn BETWEEN :from AND :to")
+    suspend fun doneBetween(from: LocalDate, to: LocalDate): List<QuizProgressEntity>
+
+    @Query("SELECT * FROM quiz_progress WHERE childId = :childId AND quizId = :quizId")
+    suspend fun progress(childId: Long, quizId: String): QuizProgressEntity?
+
+    @Upsert
+    suspend fun upsert(progress: QuizProgressEntity)
+}
+
+@Dao
 interface StarValuesDao {
     @Query("SELECT * FROM star_values WHERE id = 1")
     fun observe(): Flow<StarValuesEntity?>
@@ -384,6 +399,9 @@ interface BackupDao {
     @Query("SELECT * FROM salah_step_progress")
     suspend fun salahSteps(): List<SalahStepProgressEntity>
 
+    @Query("SELECT * FROM quiz_progress")
+    suspend fun quizProgress(): List<QuizProgressEntity>
+
     @Insert
     suspend fun insertChildren(rows: List<ChildEntity>)
 
@@ -425,6 +443,9 @@ interface BackupDao {
 
     @Insert
     suspend fun insertSalahSteps(rows: List<SalahStepProgressEntity>)
+
+    @Insert
+    suspend fun insertQuizProgress(rows: List<QuizProgressEntity>)
 
     /** Takes everything recorded for the children with it. */
     @Query("DELETE FROM child")

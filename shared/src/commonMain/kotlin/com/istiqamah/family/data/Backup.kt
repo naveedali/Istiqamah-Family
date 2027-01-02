@@ -8,6 +8,7 @@ import com.istiqamah.family.data.db.FamilyEntity
 import com.istiqamah.family.data.db.GoodDeedEntity
 import com.istiqamah.family.data.db.GoodDeedLogEntity
 import com.istiqamah.family.data.db.PastTargetEntity
+import com.istiqamah.family.data.db.QuizProgressEntity
 import com.istiqamah.family.data.db.QuranPlanEntity
 import com.istiqamah.family.data.db.QuranRangeEntity
 import com.istiqamah.family.data.db.QuranSessionEntity
@@ -64,6 +65,7 @@ data class Backup(
     val goodDeedLogs: List<GoodDeedLogEntity> = emptyList(),
     val duaProgress: List<DuaProgressEntity> = emptyList(),
     val salahSteps: List<SalahStepProgressEntity> = emptyList(),
+    val quizProgress: List<QuizProgressEntity> = emptyList(),
     val seen: List<BackupSeen> = emptyList(),
     val reminders: BackupReminders? = null,
     val support: BackupSupport? = null,

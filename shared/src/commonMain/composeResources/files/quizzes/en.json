@@ -1,0 +1,1657 @@
+{
+  "quizzes": [
+    {
+      "id": "adam",
+      "emoji": "🌳",
+      "title": "Prophet Adam",
+      "intro": [
+        "Allah made the first human being, Prophet Adam, peace be upon him, from clay. He taught him the names of all things and told the angels to bow to him. They all bowed, except proud Iblis.",
+        "Adam and his wife Hawwa lived in the Garden. Allah told them to stay away from one tree, but Iblis tricked them and they ate from it. They were sorry straight away and asked Allah to forgive them, and He did."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did Allah make Prophet Adam from?",
+          "options": [
+            "Clay",
+            "Light",
+            "Fire"
+          ],
+          "why": "Allah made Adam from clay, and then gave him life.",
+          "source": "Surah Al-Hijr 15:26-29"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Allah teach Prophet Adam?",
+          "options": [
+            "The names of all things",
+            "How to build a ship",
+            "How to make armour"
+          ],
+          "why": "Allah taught him the names of all things. Learning is a gift from Allah.",
+          "source": "Surah Al-Baqarah 2:31"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Iblis would not bow because he was too proud.",
+          "isTrue": true,
+          "why": "He said, “I am better than him.” Allah does not love pride.",
+          "source": "Surah Al-A’raf 7:11-13"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Adam and Hawwa do after their mistake?",
+          "options": [
+            "They asked Allah to forgive them",
+            "They hid it from Allah",
+            "They blamed each other"
+          ],
+          "why": "They said, “Our Lord, we have wronged ourselves.” Allah loves it when we say sorry.",
+          "source": "Surah Al-A’raf 7:23"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "Adam learned the names of all things",
+            "The angels bowed",
+            "Adam and Hawwa ate from the tree",
+            "Allah forgave them"
+          ],
+          "why": "Everyone makes mistakes. The best people turn back to Allah.",
+          "source": "Surah Al-Baqarah 2:31-37"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "nuh",
+      "emoji": "🚢",
+      "title": "Prophet Nuh",
+      "intro": [
+        "Prophet Nuh, peace be upon him, called his people to Allah for 950 years, by night and by day. Only a few listened. Then Allah told him to build a great ship, the ark. People walked past and laughed at him.",
+        "When the time came, Nuh took the believers on board, with a pair of every kind of animal. Water poured from the sky and burst from the ground. Allah kept the ark safe, and at last it came to rest on a mountain called Al-Judi."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did Allah tell Prophet Nuh to build?",
+          "options": [
+            "A great ship",
+            "A high wall",
+            "A deep well"
+          ],
+          "why": "He built the ark just as Allah told him.",
+          "source": "Surah Hud 11:37"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Prophet Nuh stopped calling his people after a few days.",
+          "isTrue": false,
+          "why": "He stayed with them for 950 years and called them night and day. That is real patience!",
+          "source": "Surah Al-Ankabut 29:14"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which animals went on the ark?",
+          "options": [
+            "A pair of every kind",
+            "Only birds",
+            "Only camels"
+          ],
+          "why": "Allah told him to take two of every kind.",
+          "source": "Surah Hud 11:40"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Where did the ark come to rest?",
+          "options": [
+            "On Mount Judi",
+            "On Mount Safa",
+            "In the cave of Hira"
+          ],
+          "why": "The water went down, and the ark rested on Al-Judi.",
+          "source": "Surah Hud 11:44"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "Nuh called his people to Allah",
+            "He built the ark",
+            "The believers and animals went on board",
+            "The flood came"
+          ],
+          "why": "Nuh trusted Allah even when people laughed.",
+          "source": "Surah Hud 11:36-44"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "hud",
+      "emoji": "💨",
+      "title": "Prophet Hud",
+      "intro": [
+        "The people of Aad were tall and strong, and they made grand buildings on high places. They said, “Who is stronger than us?” They forgot that Allah, who made them, is stronger.",
+        "Allah sent them Prophet Hud, peace be upon him, who was one of their own people. He asked them to worship Allah alone and to thank Him, but most would not listen. Then a fierce wind came for seven nights and eight days. Allah saved Hud and the believers."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Who were Prophet Hud’s people?",
+          "options": [
+            "Aad",
+            "Thamud",
+            "Quraysh"
+          ],
+          "why": "Allah sent to Aad “their brother Hud”.",
+          "source": "Surah Al-A’raf 7:65"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did the people of Aad boast about?",
+          "options": [
+            "Being strong",
+            "Being kind",
+            "Being patient"
+          ],
+          "why": "They asked who was stronger than them. But all strength comes from Allah.",
+          "source": "Surah Fussilat 41:15"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The people of Aad saw a cloud and thought it was bringing rain.",
+          "isTrue": true,
+          "why": "They were pleased, but it was the wind that Hud had warned them about.",
+          "source": "Surah Al-Ahqaf 46:24"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Allah send to the people of Aad?",
+          "options": [
+            "A fierce wind",
+            "A flood",
+            "An army of elephants"
+          ],
+          "why": "The wind blew for seven nights and eight days.",
+          "source": "Surah Al-Haqqah 69:6-7"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who was kept safe?",
+          "options": [
+            "Hud and the believers",
+            "The strongest people",
+            "The richest people"
+          ],
+          "why": "Allah saved them by His mercy. Faith mattered, not big muscles!",
+          "source": "Surah Hud 11:58"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "salih",
+      "emoji": "🐪",
+      "title": "Prophet Salih",
+      "intro": [
+        "The people of Thamud were clever builders who carved homes out of the mountains. Allah sent them Prophet Salih, peace be upon him, to call them to worship Allah alone.",
+        "Allah gave them a special she-camel as a sign. Salih asked them to let her eat freely, and to share the water: one day for her and one day for them. But they harmed her and did not listen. Allah saved Salih and the people who believed with him."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Where did the people of Thamud make their homes?",
+          "options": [
+            "In the mountains",
+            "On boats",
+            "In tents by the sea"
+          ],
+          "why": "They carved houses out of the rock with great skill.",
+          "source": "Surah Ash-Shu’ara 26:149"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which animal was a sign from Allah for them?",
+          "options": [
+            "A she-camel",
+            "A whale",
+            "A hoopoe"
+          ],
+          "why": "Salih said, “This is the she-camel of Allah, a sign for you.”",
+          "source": "Surah Al-A’raf 7:73"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How did they have to share the water?",
+          "options": [
+            "A day for her, a day for them",
+            "All of it for the people",
+            "They had to sell it"
+          ],
+          "why": "Taking turns is fair to people and to animals.",
+          "source": "Surah Ash-Shu’ara 26:155"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The people of Thamud looked after the she-camel well.",
+          "isTrue": false,
+          "why": "They harmed her, even though Salih had warned them. We must be kind to animals.",
+          "source": "Surah Ash-Shu’ara 26:156-157"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Prophet Salih ask his people to do?",
+          "options": [
+            "Worship Allah and ask His forgiveness",
+            "Carve bigger houses",
+            "Move to Egypt"
+          ],
+          "why": "He told them that Allah is near and answers those who call Him.",
+          "source": "Surah Hud 11:61"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "ibrahim",
+      "emoji": "🕋",
+      "title": "Prophet Ibrahim",
+      "intro": [
+        "When Prophet Ibrahim, peace be upon him, was young, his people prayed to idols. He asked them, “Can they hear you? Can they help you?” One day he broke the idols and left only the biggest one, to make the people think.",
+        "They were so angry that they threw him into a great fire. But Allah said, “O fire, be cool and safe for Ibrahim!” and he was not hurt. Later he built the Kaaba with his son Ismail. Allah chose Ibrahim as a close friend."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Why did Prophet Ibrahim leave the biggest idol standing?",
+          "options": [
+            "To make the people think",
+            "Because he liked it",
+            "Because it was too heavy"
+          ],
+          "why": "He told them to ask it what had happened. Then they saw that idols cannot even speak.",
+          "source": "Surah Al-Anbiya 21:58-65"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What happened when they threw him into the fire?",
+          "options": [
+            "Allah made it cool and safe",
+            "Rain put it out",
+            "His friends put it out"
+          ],
+          "why": "Even fire obeys Allah.",
+          "source": "Surah Al-Anbiya 21:69"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who built the Kaaba with Prophet Ibrahim?",
+          "options": [
+            "His son Ismail",
+            "Prophet Nuh",
+            "Prophet Musa"
+          ],
+          "why": "As they built, they said, “Our Lord, accept this from us.”",
+          "source": "Surah Al-Baqarah 2:127"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Allah chose Prophet Ibrahim as a close friend.",
+          "isTrue": true,
+          "why": "That is why he is called Khalilullah, the friend of Allah.",
+          "source": "Surah An-Nisa 4:125"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "Ibrahim broke the idols",
+            "The people threw him into a fire",
+            "Allah kept him safe",
+            "He built the Kaaba with Ismail"
+          ],
+          "why": "Ibrahim stood up for the truth, and Allah looked after him.",
+          "source": "Surah Al-Anbiya 21:58-69; Surah Al-Baqarah 2:127"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "lut",
+      "emoji": "🌃",
+      "title": "Prophet Lut",
+      "intro": [
+        "Prophet Lut, peace be upon him, believed in the message of Prophet Ibrahim. Allah sent him to a town where people did many wrong things. They even stopped travellers on the road and did bad things openly when they met together.",
+        "Lut asked them again and again to be mindful of Allah, but they wanted to drive him out. Then angels came to him as guests. They told him to leave at night with his family. Allah saved him and the believers."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Which prophet’s message did Lut believe in?",
+          "options": [
+            "Prophet Ibrahim",
+            "Prophet Yunus",
+            "Prophet Dawud"
+          ],
+          "why": "They lived at the same time, and Lut believed him.",
+          "source": "Surah Al-Ankabut 29:26"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did the people do to travellers?",
+          "options": [
+            "They stopped them on the road",
+            "They gave them food",
+            "They showed them the way"
+          ],
+          "why": "A Muslim makes the road safe for everyone.",
+          "source": "Surah Al-Ankabut 29:29"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who were the guests who came to Prophet Lut?",
+          "options": [
+            "Angels",
+            "Kings",
+            "Traders"
+          ],
+          "why": "They were angels sent by Allah to help him.",
+          "source": "Surah Hud 11:77-81"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "When did the angels tell him to leave?",
+          "options": [
+            "At night",
+            "At midday",
+            "After a year"
+          ],
+          "why": "They left in the night, and help came by morning.",
+          "source": "Surah Hud 11:81"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Prophet Lut kept telling the truth even when nobody in the town liked it.",
+          "isTrue": true,
+          "why": "Doing right is not always popular, but Allah sees it.",
+          "source": "Surah Ash-Shu’ara 26:160-169"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "ismail",
+      "emoji": "💧",
+      "title": "Prophet Ismail",
+      "intro": [
+        "When Prophet Ismail, peace be upon him, was a baby, he and his mother Hajar stayed in a dry valley, because Allah had commanded it. Their water ran out. Hajar hurried between the hills of Safa and Marwah seven times, looking for help. Then Allah made the water of Zamzam flow.",
+        "Later, Allah tested Prophet Ibrahim with something very hard about his son. They both said yes to Allah. It was only a test: Allah sent an animal to sacrifice instead. We remember this on Eid al-Adha."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What was the name of Prophet Ismail’s mother?",
+          "options": [
+            "Hajar",
+            "Maryam",
+            "Aminah"
+          ],
+          "why": "Hajar trusted Allah and said, “Then He will not let us be lost.”",
+          "source": "Sahih al-Bukhari 3364"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How many times did she go between Safa and Marwah?",
+          "options": [
+            "Seven",
+            "Three",
+            "Ten"
+          ],
+          "why": "Pilgrims still walk between Safa and Marwah seven times today.",
+          "source": "Sahih al-Bukhari 3364"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What is the name of the water Allah gave them?",
+          "options": [
+            "Zamzam",
+            "The Nile",
+            "The Red Sea"
+          ],
+          "why": "People still drink Zamzam water in Makkah today.",
+          "source": "Sahih al-Bukhari 3364"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Prophet Ismail always kept his promises.",
+          "isTrue": true,
+          "why": "Allah says he was true to his promise, and that he told his family to pray.",
+          "source": "Surah Maryam 19:54-55"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "On which day do we remember the great test?",
+          "options": [
+            "Eid al-Adha",
+            "Eid al-Fitr",
+            "Every Friday"
+          ],
+          "why": "On Eid al-Adha, Muslims remember how they both obeyed Allah.",
+          "source": "Surah As-Saffat 37:102-107"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "ishaq-yaqub",
+      "emoji": "⛺",
+      "title": "Prophets Ishaq and Yaqub",
+      "intro": [
+        "One day, guests came to Prophet Ibrahim. He hurried to bring them a roasted calf, but they did not eat. They were angels! They brought good news: he and his wife would have a son, Ishaq, and after Ishaq a grandson, Yaqub, peace be upon them.",
+        "Ibrahim’s wife was amazed, because she was very old. But nothing is hard for Allah. Ishaq and Yaqub both became prophets. When Yaqub was about to pass away, he asked his sons, “What will you worship after me?” They said, “We will worship Allah alone.”"
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Who brought the good news about Ishaq?",
+          "options": [
+            "Angels",
+            "A bird",
+            "A neighbour"
+          ],
+          "why": "The guests were angels, so they did not eat.",
+          "source": "Surah Hud 11:69-71"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Prophet Ibrahim do when the guests came?",
+          "options": [
+            "He quickly brought them food",
+            "He asked them to leave",
+            "He asked them for a gift"
+          ],
+          "why": "Being generous to guests is the way of the prophets.",
+          "source": "Surah Adh-Dhariyat 51:24-27"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Ibrahim’s wife was surprised, because she was very old.",
+          "isTrue": true,
+          "why": "The angels said, “Are you amazed at what Allah decides?”",
+          "source": "Surah Hud 11:72-73"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Prophet Yaqub ask his sons?",
+          "options": [
+            "What will you worship after me?",
+            "Who will take my house?",
+            "Who is the strongest?"
+          ],
+          "why": "He cared most about their faith.",
+          "source": "Surah Al-Baqarah 2:133"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put this family of prophets in order, from the oldest.",
+          "options": [
+            "Ibrahim",
+            "Ishaq, his son",
+            "Yaqub, his grandson",
+            "Yusuf, Yaqub’s son"
+          ],
+          "why": "Four prophets in one family: father, son, grandson and great-grandson!",
+          "source": "Surah Yusuf 12:38"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "yusuf",
+      "emoji": "🌾",
+      "title": "Prophet Yusuf",
+      "intro": [
+        "As a boy, Prophet Yusuf, peace be upon him, dreamed that eleven stars, the sun and the moon were bowing to him. His father Yaqub loved him dearly, and his brothers grew jealous. They left him down a deep well, and travellers took him to Egypt.",
+        "Yusuf was even put in prison, although he had done nothing wrong. But he stayed patient. Allah had taught him what dreams mean, and he explained the king’s dream and saved Egypt from hunger. When his brothers came for food, he forgave them."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did Yusuf see in his dream?",
+          "options": [
+            "Eleven stars, the sun and the moon",
+            "A ship on the sea",
+            "A garden of dates"
+          ],
+          "why": "His father told him to keep the dream a secret from his brothers.",
+          "source": "Surah Yusuf 12:4-5"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Where did his brothers leave him?",
+          "options": [
+            "In a well",
+            "In a cave",
+            "On a mountain"
+          ],
+          "why": "Even in the well, Allah was with him.",
+          "source": "Surah Yusuf 12:15"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "The king dreamed of seven thin cows eating seven fat ones. What did Yusuf say to do?",
+          "options": [
+            "Save grain for the hard years",
+            "Buy more cows",
+            "Leave Egypt"
+          ],
+          "why": "Seven good years were coming, and then seven dry ones. Planning ahead saved everyone.",
+          "source": "Surah Yusuf 12:43-49"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Yusuf say to his brothers in the end?",
+          "options": [
+            "There is no blame on you today",
+            "Go away and never come back",
+            "You must go to prison"
+          ],
+          "why": "He forgave them and asked Allah to forgive them too.",
+          "source": "Surah Yusuf 12:92"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "Yusuf had a dream",
+            "He was left in the well",
+            "He was put in prison",
+            "He looked after Egypt’s grain"
+          ],
+          "why": "Allah can turn hard days into something good.",
+          "source": "Surah Yusuf 12:4-56"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "ayyub",
+      "emoji": "🌿",
+      "title": "Prophet Ayyub",
+      "intro": [
+        "Prophet Ayyub, peace be upon him, became very ill, and he lost much of what he loved. It was a long, hard test. But he never stopped loving Allah and remembering Him.",
+        "He called to his Lord, “Hardship has touched me, and You are the Most Merciful of all.” Allah told him to strike the ground with his foot, and cool water came out to wash with and drink. Allah made him well and gave him back his family, and as many more with them."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What is Prophet Ayyub remembered for?",
+          "options": [
+            "His patience",
+            "His big army",
+            "His tall tower"
+          ],
+          "why": "Allah says, “We found him patient. What an excellent servant!”",
+          "source": "Surah Sad 38:44"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did he do when things were hard?",
+          "options": [
+            "He made du’a to Allah",
+            "He became angry with Allah",
+            "He gave up"
+          ],
+          "why": "We can tell Allah about anything that hurts.",
+          "source": "Surah Al-Anbiya 21:83"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How did the cool water come?",
+          "options": [
+            "He struck the ground with his foot",
+            "He dug for a year",
+            "A friend brought it"
+          ],
+          "why": "Allah told him to do it, and there was water to wash with and drink.",
+          "source": "Surah Sad 38:42"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Allah answered his du’a and made him well.",
+          "isTrue": true,
+          "why": "Allah took away his hardship, as a mercy from Him.",
+          "source": "Surah Al-Anbiya 21:84"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What can we learn from Prophet Ayyub?",
+          "options": [
+            "Trust Allah when we are ill or sad",
+            "Never tell anyone we are ill",
+            "Only pray when we are happy"
+          ],
+          "why": "We can rest, take medicine, and ask Allah to make us better.",
+          "source": "Surah Al-Anbiya 21:83-84"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "shuayb",
+      "emoji": "⚖️",
+      "title": "Prophet Shuayb",
+      "intro": [
+        "The people of Madyan were traders, but they cheated. When they sold things, they gave people less than they had paid for. Allah sent them Prophet Shuayb, peace be upon him.",
+        "He told them to worship Allah alone, to give full measure and weight, and not to take what belongs to others. He said, “I only want to put things right as much as I can.” Most of them would not listen, but Allah saved Shuayb and the believers."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Where did Prophet Shuayb’s people live?",
+          "options": [
+            "Madyan",
+            "Madinah",
+            "Egypt"
+          ],
+          "why": "Allah sent to Madyan “their brother Shuayb”.",
+          "source": "Surah Al-A’raf 7:85"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What were the people doing wrong in the market?",
+          "options": [
+            "Giving less than they should",
+            "Giving too much away",
+            "Closing too early"
+          ],
+          "why": "Cheating is wrong, even in small things.",
+          "source": "Surah Hud 11:84-85"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "You sell lemonade and say a cup is full. What would Shuayb tell you?",
+          "options": [
+            "Fill it all the way",
+            "Half full is enough",
+            "Hide that it is half full"
+          ],
+          "why": "Give full measure. Honest people are trusted.",
+          "source": "Surah Ash-Shu’ara 26:181-183"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Prophet Shuayb only wanted to help his people become better.",
+          "isTrue": true,
+          "why": "He said that he could only succeed with Allah’s help.",
+          "source": "Surah Hud 11:88"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who was saved?",
+          "options": [
+            "Shuayb and the believers",
+            "The richest traders",
+            "Nobody"
+          ],
+          "why": "Allah saved them by His mercy.",
+          "source": "Surah Hud 11:94"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "musa-harun",
+      "emoji": "🌊",
+      "title": "Prophets Musa and Harun",
+      "intro": [
+        "When Prophet Musa, peace be upon him, was a baby, a cruel king called Firawn was hurting the baby boys of his people. Allah told Musa’s mother to put him in the river. Firawn’s own family found him, and Allah brought him back to his mother to be fed.",
+        "When Musa was grown, Allah spoke to him near Mount Tur and made him a prophet. Musa asked for his brother Harun to help him. Together they told Firawn to believe in Allah and let their people go. At the sea, Allah opened a path through the water and saved them."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Where did Musa’s mother put her baby?",
+          "options": [
+            "In the river",
+            "In a cave",
+            "In a tree"
+          ],
+          "why": "Allah promised to bring him back to her, and He did.",
+          "source": "Surah Al-Qasas 28:7-13"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who did Musa ask Allah to send as his helper?",
+          "options": [
+            "His brother Harun",
+            "His friend Yusuf",
+            "The king’s soldiers"
+          ],
+          "why": "It is good to ask for help, and to be a helpful brother or sister.",
+          "source": "Surah Ta-Ha 20:29-36"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Musa’s staff turn into?",
+          "options": [
+            "A moving snake",
+            "A bird",
+            "A tree"
+          ],
+          "why": "It was a sign from Allah, to show that Musa was telling the truth.",
+          "source": "Surah Ta-Ha 20:17-23"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "At the sea, Musa said, “My Lord is with me. He will guide me.”",
+          "isTrue": true,
+          "why": "Then Allah told him to strike the sea with his staff, and it opened.",
+          "source": "Surah Ash-Shu’ara 26:61-63"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "Baby Musa was put in the river",
+            "Allah spoke to him near Mount Tur",
+            "Musa and Harun spoke to Firawn",
+            "The sea opened"
+          ],
+          "why": "Allah looked after Musa at every step.",
+          "source": "Surah Ta-Ha 20:38-77"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "dawud",
+      "emoji": "⛰️",
+      "title": "Prophet Dawud",
+      "intro": [
+        "When Prophet Dawud, peace be upon him, was young, he faced a mighty fighter called Jalut. With Allah’s help, Dawud won. Allah made him a king and a prophet, and gave him a holy book, the Zabur.",
+        "When Dawud praised Allah, the mountains and the birds praised Him too. Allah made iron soft for him, so that he could make armour. He worked with his own hands, and he loved to pray and fast."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Who did Dawud defeat with Allah’s help?",
+          "options": [
+            "Jalut",
+            "Abrahah",
+            "Firawn"
+          ],
+          "why": "A small group can win when Allah helps them.",
+          "source": "Surah Al-Baqarah 2:249-251"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which book did Allah give Prophet Dawud?",
+          "options": [
+            "The Zabur",
+            "The Injil",
+            "The Quran"
+          ],
+          "why": "The Zabur was given to Dawud, the Injil to Isa, and the Quran to Muhammad ﷺ.",
+          "source": "Surah An-Nisa 4:163"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What praised Allah together with Dawud?",
+          "options": [
+            "The mountains and the birds",
+            "The fish and the whales",
+            "Only people"
+          ],
+          "why": "Everything in the world praises Allah in its own way.",
+          "source": "Surah Saba 34:10"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Allah made iron soft for Prophet Dawud.",
+          "isTrue": true,
+          "why": "He used it to make coats of armour that kept people safe.",
+          "source": "Surah Saba 34:10-11"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How did Prophet Dawud fast?",
+          "options": [
+            "One day yes, one day no",
+            "Only on his birthday",
+            "He never fasted"
+          ],
+          "why": "The Prophet Muhammad ﷺ said that this is the fasting Allah loves most.",
+          "source": "Sahih al-Bukhari 1131"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "sulayman",
+      "emoji": "🐜",
+      "title": "Prophet Sulayman",
+      "intro": [
+        "Prophet Sulayman, peace be upon him, was the son of Dawud. Allah gave him a great kingdom, and taught him the speech of birds. Once he heard an ant warn the other ants to go into their homes. He smiled and thanked Allah.",
+        "A hoopoe bird told him about a queen in the land of Saba whose people bowed to the sun. Sulayman sent her a letter that began, “In the name of Allah, the Most Gracious, the Most Merciful.” In the end the queen came, and she believed in Allah."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did the ant tell the other ants?",
+          "options": [
+            "Go into your homes",
+            "Follow the army",
+            "Look for sugar"
+          ],
+          "why": "She did not want them to be stepped on by accident.",
+          "source": "Surah An-Naml 27:18"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Sulayman do when he heard the ant?",
+          "options": [
+            "He smiled and thanked Allah",
+            "He laughed at her size",
+            "He did not listen"
+          ],
+          "why": "He was a great king, but he was humble and thankful.",
+          "source": "Surah An-Naml 27:19"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which bird brought news of the Queen of Saba?",
+          "options": [
+            "The hoopoe",
+            "The crow",
+            "The eagle"
+          ],
+          "why": "The hoopoe had seen people bowing to the sun instead of Allah.",
+          "source": "Surah An-Naml 27:20-24"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Sulayman’s letter began with Bismillah.",
+          "isTrue": true,
+          "why": "We say Bismillah too, before we begin something good.",
+          "source": "Surah An-Naml 27:30"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "The hoopoe brought news",
+            "Sulayman sent a letter",
+            "The queen came to see him",
+            "She believed in Allah"
+          ],
+          "why": "A small bird helped a whole people to find the truth!",
+          "source": "Surah An-Naml 27:20-44"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "yunus",
+      "emoji": "🐋",
+      "title": "Prophet Yunus",
+      "intro": [
+        "Prophet Yunus, peace be upon him, was upset that his people would not listen, and he left them before Allah had told him to. He got on a crowded ship. Lots were drawn, and he had to go into the sea. A great fish swallowed him!",
+        "In the darkness he called out, “There is no god but You. Glory be to You! I was one of the wrongdoers.” Allah heard him and brought him safely to the shore, where a leafy plant gave him shade. More than a hundred thousand of his people believed."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What swallowed Prophet Yunus?",
+          "options": [
+            "A great fish",
+            "A crocodile",
+            "A snake"
+          ],
+          "why": "Allah kept him alive inside the fish.",
+          "source": "Surah As-Saffat 37:139-142"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did he do in the darkness?",
+          "options": [
+            "He called out to Allah",
+            "He called out to the sailors",
+            "He went to sleep"
+          ],
+          "why": "Allah can hear us anywhere, even under the sea.",
+          "source": "Surah Al-Anbiya 21:87"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Allah saved Yunus, and He saves believers too.",
+          "isTrue": true,
+          "why": "Allah says, “This is how We save the believers.”",
+          "source": "Surah Al-Anbiya 21:88"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What gave him shade on the shore?",
+          "options": [
+            "A leafy plant",
+            "A tent",
+            "A cave"
+          ],
+          "why": "Allah made a gourd plant grow over him while he was weak.",
+          "source": "Surah As-Saffat 37:145-146"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "Yunus got on a ship",
+            "The fish swallowed him",
+            "He made du’a",
+            "He reached the shore"
+          ],
+          "why": "It is never too late to turn back to Allah.",
+          "source": "Surah As-Saffat 37:139-148"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "zakariya-yahya",
+      "emoji": "🤲",
+      "title": "Prophets Zakariya and Yahya",
+      "intro": [
+        "Prophet Zakariya, peace be upon him, looked after Maryam when she was young. Each time he visited her place of prayer, he found food there. She said, “It is from Allah.” That gave him hope.",
+        "He was very old, with white hair, and had no children. He made du’a quietly, and Allah gave him a son. Allah Himself chose the name Yahya, a name nobody had before. Yahya was wise even as a child, gentle, and kind to his parents."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Who did Prophet Zakariya look after?",
+          "options": [
+            "Maryam",
+            "Hajar",
+            "Khadijah"
+          ],
+          "why": "He cared for her, and she grew up worshipping Allah.",
+          "source": "Surah Al Imran 3:37"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How did Zakariya make his du’a?",
+          "options": [
+            "Quietly",
+            "By shouting",
+            "He asked the king"
+          ],
+          "why": "Allah hears even a whisper.",
+          "source": "Surah Maryam 19:2-4"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who chose the name Yahya?",
+          "options": [
+            "Allah",
+            "His uncle",
+            "The people of the town"
+          ],
+          "why": "Allah said that nobody had been given that name before.",
+          "source": "Surah Maryam 19:7"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Zakariya thought he was too old, but nothing is hard for Allah.",
+          "isTrue": true,
+          "why": "Allah said, “It is easy for Me.” So never stop making du’a.",
+          "source": "Surah Maryam 19:8-9"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How did Yahya treat his parents?",
+          "options": [
+            "He was good to them",
+            "He argued with them",
+            "He forgot them"
+          ],
+          "why": "Allah praised him for being good to his mother and father.",
+          "source": "Surah Maryam 19:12-14"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "isa",
+      "emoji": "🕊️",
+      "title": "Prophet Isa",
+      "intro": [
+        "Maryam was a pure and faithful lady. An angel told her that she would have a son, Isa, without a father, because Allah only says “Be!” and it is. When people asked her about the baby, he spoke from the cradle: “I am the servant of Allah.”",
+        "Prophet Isa, peace be upon him, was given a holy book, the Injil. By Allah’s permission he healed people who were ill and people who could not see. He called everyone to worship Allah, and he gave good news of a messenger to come after him. Allah raised him up to Himself."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Who was the mother of Prophet Isa?",
+          "options": [
+            "Maryam",
+            "Hawwa",
+            "Asiyah"
+          ],
+          "why": "A whole surah of the Quran is named after her.",
+          "source": "Surah Maryam 19:16-21"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did baby Isa say in the cradle?",
+          "options": [
+            "I am the servant of Allah",
+            "I am a king",
+            "I am an angel"
+          ],
+          "why": "It was a miracle from Allah, and it told everyone who he was.",
+          "source": "Surah Maryam 19:29-30"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which book did Allah give Prophet Isa?",
+          "options": [
+            "The Injil",
+            "The Zabur",
+            "The Quran"
+          ],
+          "why": "Allah gave him the Injil, with guidance and light.",
+          "source": "Surah Al-Ma’idah 5:46"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "Isa healed people by his own power, without Allah.",
+          "isTrue": false,
+          "why": "He always said it was by Allah’s permission. All miracles come from Allah.",
+          "source": "Surah Al Imran 3:49"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What good news did Prophet Isa give?",
+          "options": [
+            "A messenger named Ahmad would come",
+            "A great ship would come",
+            "A new king would come"
+          ],
+          "why": "Ahmad is another name of our Prophet Muhammad ﷺ.",
+          "source": "Surah As-Saff 61:6"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "idris-ilyas",
+      "emoji": "🌟",
+      "title": "Prophets Idris, Ilyas, Alyasa and Dhul-Kifl",
+      "intro": [
+        "The Quran tells us only a little about some prophets, but what it says is beautiful. It calls Idris truthful, and names Idris and Dhul-Kifl among the patient. It tells us that Alyasa and Dhul-Kifl were among the best of people, peace be upon them all.",
+        "Prophet Ilyas asked his people why they prayed to an idol called Baal and left Allah, the best of creators. Every prophet brought the same message: worship Allah alone."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What does the Quran call Prophet Idris?",
+          "options": [
+            "A truthful prophet",
+            "A rich king",
+            "A ship builder"
+          ],
+          "why": "Allah says he was a man of truth, and that He raised him to a high place.",
+          "source": "Surah Maryam 19:56-57"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Prophet Ilyas ask his people to leave?",
+          "options": [
+            "An idol called Baal",
+            "Their gardens",
+            "Their town"
+          ],
+          "why": "He asked them to leave Baal and worship Allah, their Lord.",
+          "source": "Surah As-Saffat 37:123-126"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What good quality did Ismail, Idris and Dhul-Kifl share?",
+          "options": [
+            "They were patient",
+            "They were the tallest",
+            "They were the richest"
+          ],
+          "why": "Allah says, “Each was one of the patient.”",
+          "source": "Surah Al-Anbiya 21:85"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The Quran tells us the name of every prophet Allah ever sent.",
+          "isTrue": false,
+          "why": "Allah told us about some of His messengers, and not about others. We believe in them all.",
+          "source": "Surah Ghafir 40:78"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which message did every prophet bring?",
+          "options": [
+            "Worship Allah alone",
+            "Build tall towers",
+            "Collect gold"
+          ],
+          "why": "Every messenger was told that there is no god but Allah.",
+          "source": "Surah Al-Anbiya 21:25"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-1",
+      "emoji": "🐘",
+      "title": "Makkah childhood",
+      "unit": 1,
+      "intro": [
+        "These questions are about stories 1 to 7. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "In which year was the Prophet Muhammad ﷺ born?",
+          "options": [
+            "The Year of the Elephant",
+            "The Year of Sorrow",
+            "The Year of Delegations"
+          ],
+          "why": "In the same year, Allah protected the Kaaba from Abrahah’s army.",
+          "source": "Stories 1, 2"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who looked after baby Muhammad ﷺ in the desert?",
+          "options": [
+            "Halimah",
+            "Khadijah",
+            "Asma"
+          ],
+          "why": "Her home was filled with blessing when he came.",
+          "source": "Story 3"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What does Al-Amin mean?",
+          "options": [
+            "The trustworthy one",
+            "The strong one",
+            "The traveller"
+          ],
+          "why": "People trusted him with their most precious things.",
+          "source": "Story 5"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The Prophet ﷺ looked after sheep when he was young.",
+          "isTrue": true,
+          "why": "Every prophet looked after sheep. It teaches patience and care.",
+          "source": "Story 5"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "How did the Prophet ﷺ stop the argument about the Black Stone?",
+          "options": [
+            "All the tribes lifted it on a cloth",
+            "The strongest man carried it",
+            "They left it outside"
+          ],
+          "why": "Every tribe shared the honour, and nobody had to fight.",
+          "source": "Story 7"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-2",
+      "emoji": "⛰️",
+      "title": "Revelation",
+      "unit": 2,
+      "intro": [
+        "These questions are about stories 8 to 12. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Where was the Prophet ﷺ when Jibreel first came to him?",
+          "options": [
+            "In the cave of Hira",
+            "In the cave of Thawr",
+            "On Mount Uhud"
+          ],
+          "why": "He loved to go there to be alone and worship Allah.",
+          "source": "Story 8"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What was the first word of the Quran to be revealed?",
+          "options": [
+            "Read!",
+            "Pray!",
+            "Give!"
+          ],
+          "why": "Allah began with reading, learning and the pen.",
+          "source": "Story 8"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who was the very first person to believe in him?",
+          "options": [
+            "Khadijah",
+            "Umar",
+            "Bilal"
+          ],
+          "why": "She knew his kindness and comforted him.",
+          "source": "Stories 9, 10"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "At first, the Prophet ﷺ invited people to Islam quietly.",
+          "isTrue": true,
+          "why": "For about three years he spoke to people one by one.",
+          "source": "Story 11"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "The first words of the Quran came",
+            "Khadijah comforted him",
+            "Muslims met in Dar al-Arqam",
+            "He called everyone from Mount Safa"
+          ],
+          "why": "Islam began with a few people and grew with patience.",
+          "source": "Stories 8, 9, 11, 12"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-3",
+      "emoji": "🌱",
+      "title": "Early Muslims",
+      "unit": 3,
+      "intro": [
+        "These questions are about stories 13 to 18. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did Bilal say again and again?",
+          "options": [
+            "“Ahad, Ahad”: One, One",
+            "“Water, water”",
+            "“Stop, stop”"
+          ],
+          "why": "He was saying that Allah is One.",
+          "source": "Story 13"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who was the fair king of Abyssinia?",
+          "options": [
+            "An-Najashi",
+            "Kisra",
+            "Abrahah"
+          ],
+          "why": "He listened to both sides, then kept the Muslims safe.",
+          "source": "Story 15"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which surah did Ja’far recite to the king?",
+          "options": [
+            "Surah Maryam",
+            "Surah Al-Fil",
+            "Surah Yusuf"
+          ],
+          "why": "The king cried when he heard about Maryam and Isa.",
+          "source": "Story 15"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The Muslims grew stronger when Hamzah and Umar accepted Islam.",
+          "isTrue": true,
+          "why": "After Umar became Muslim, they could pray openly at the Kaaba.",
+          "source": "Story 16"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Why was one year called the Year of Sorrow?",
+          "options": [
+            "Khadijah and Abu Talib passed away",
+            "There was no rain",
+            "The Kaaba was damaged"
+          ],
+          "why": "The Prophet ﷺ was very sad, and he kept trusting Allah.",
+          "source": "Story 18"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-4",
+      "emoji": "🍇",
+      "title": "Ta'if",
+      "unit": 4,
+      "intro": [
+        "These questions are about stories 19 to 22. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did the Prophet ﷺ hope for the people of Ta’if?",
+          "options": [
+            "That their children would worship Allah",
+            "That they would lose their gardens",
+            "That they would move away"
+          ],
+          "why": "They had hurt him, but he chose mercy.",
+          "source": "Story 19"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did Addas bring to the Prophet ﷺ?",
+          "options": [
+            "Grapes",
+            "Milk",
+            "Bread"
+          ],
+          "why": "The Prophet ﷺ said Bismillah before he ate, and Addas was amazed.",
+          "source": "Story 20"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Which gift did Allah give on the night of Al-Mi’raj?",
+          "options": [
+            "Salah, the prayer",
+            "A golden crown",
+            "A garden"
+          ],
+          "why": "We pray five times, and Allah gives us the reward of fifty.",
+          "source": "Story 21"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "In Jerusalem, the Prophet ﷺ led the other prophets in prayer.",
+          "isTrue": true,
+          "why": "All the prophets are like brothers with one message.",
+          "source": "Story 21"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did the people of Yathrib promise at Aqabah?",
+          "options": [
+            "To worship Allah and protect the Prophet ﷺ",
+            "To build a ship",
+            "To pay gold"
+          ],
+          "why": "They became known as the Ansar, the helpers.",
+          "source": "Story 22"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-5",
+      "emoji": "🐫",
+      "title": "Hijrah",
+      "unit": 5,
+      "intro": [
+        "These questions are about stories 23 to 26. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "Who travelled with the Prophet ﷺ to Madinah?",
+          "options": [
+            "Abu Bakr",
+            "Hamzah",
+            "Salman"
+          ],
+          "why": "Abu Bakr was so happy that he cried tears of joy.",
+          "source": "Story 23"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did the Prophet ﷺ say in the cave of Thawr?",
+          "options": [
+            "Do not be sad. Allah is with us.",
+            "Let us go back home.",
+            "Call for help."
+          ],
+          "why": "Allah put these words in the Quran.",
+          "source": "Story 24"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What happened to Suraqah’s horse?",
+          "options": [
+            "Its legs sank into the sand",
+            "It ran home",
+            "It fell asleep"
+          ],
+          "why": "Suraqah understood that Allah was protecting the travellers.",
+          "source": "Story 25"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The Islamic calendar begins from the Hijrah.",
+          "isTrue": true,
+          "why": "That is why our years are called Hijri years.",
+          "source": "Story 26"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Put the story in order.",
+          "options": [
+            "They left Makkah at night",
+            "They hid in the cave of Thawr",
+            "Suraqah chased them",
+            "They arrived in Quba"
+          ],
+          "why": "Allah kept them safe at every step.",
+          "source": "Stories 23, 24, 25, 26"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-6",
+      "emoji": "🕌",
+      "title": "Madinah",
+      "unit": 6,
+      "intro": [
+        "These questions are about stories 27 to 31. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What were the pillars of the Prophet’s ﷺ Masjid made from?",
+          "options": [
+            "Palm trunks",
+            "Gold",
+            "Glass"
+          ],
+          "why": "It was simple, but full of light and love.",
+          "source": "Story 27"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What does Ansar mean?",
+          "options": [
+            "The helpers",
+            "The travellers",
+            "The traders"
+          ],
+          "why": "The people of Madinah shared what they had with the Muhajirun.",
+          "source": "Story 28"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who was chosen to call the first adhan?",
+          "options": [
+            "Bilal",
+            "Suraqah",
+            "Anas"
+          ],
+          "why": "He had a strong, beautiful voice.",
+          "source": "Story 29"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The Muslims turned towards the Kaaba in the middle of their prayer.",
+          "isTrue": true,
+          "why": "They obeyed Allah straight away.",
+          "source": "Story 30"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who drank last from the bowl of milk?",
+          "options": [
+            "The Prophet ﷺ",
+            "Abu Hurairah",
+            "A visitor"
+          ],
+          "why": "He made sure that everyone else was looked after first.",
+          "source": "Story 31"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-7",
+      "emoji": "🤝",
+      "title": "Battles and treaties",
+      "unit": 7,
+      "intro": [
+        "These questions are about stories 32 to 36. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "What did the Prophet ﷺ do on the night before Badr?",
+          "options": [
+            "He prayed and made du’a",
+            "He went back to Madinah",
+            "He slept all night"
+          ],
+          "why": "Help comes from Allah, so he asked Him again and again.",
+          "source": "Story 32"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What were the archers at Uhud told to do?",
+          "options": [
+            "Stay in their place",
+            "Collect the things left behind",
+            "Go home early"
+          ],
+          "why": "Many forgot, and it became a hard day. Listening matters.",
+          "source": "Story 33"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Who had the idea of digging a trench?",
+          "options": [
+            "Salman al-Farisi",
+            "Abu Sufyan",
+            "Waraqah"
+          ],
+          "why": "The Prophet ﷺ liked good ideas and dug alongside everyone.",
+          "source": "Story 34"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "When he returned to Makkah, the Prophet ﷺ forgave the people.",
+          "isTrue": true,
+          "why": "He said, “No blame on you today. Go, you are free.”",
+          "source": "Story 36"
+        },
+        {
+          "kind": "ORDER",
+          "ask": "Which came first? Put them in order.",
+          "options": [
+            "Badr",
+            "Uhud",
+            "The Trench",
+            "The Treaty of Hudaybiyah"
+          ],
+          "why": "After the treaty there was peace, and many people learned about Islam.",
+          "source": "Stories 32, 33, 34, 35"
+        }
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "seerah-8",
+      "emoji": "🌙",
+      "title": "Final years",
+      "unit": 8,
+      "intro": [
+        "These questions are about stories 37 to 40. If you haven’t heard them yet, ask Baba or Mama to read them with you first."
+      ],
+      "questions": [
+        {
+          "kind": "CHOICE",
+          "ask": "How did the Prophet ﷺ treat the groups who visited Madinah?",
+          "options": [
+            "He welcomed them warmly",
+            "He sent them away",
+            "He asked them for gifts"
+          ],
+          "why": "He told his teachers, “Make things easy, and give good news.”",
+          "source": "Story 37"
+        },
+        {
+          "kind": "TRUE_FALSE",
+          "ask": "The Prophet ﷺ taught that people of one colour are better than others.",
+          "isTrue": false,
+          "why": "We all come from Adam. Only goodness makes a person better.",
+          "source": "Story 38"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did he leave for us to hold on to?",
+          "options": [
+            "The Book of Allah",
+            "A great palace",
+            "A box of gold"
+          ],
+          "why": "If we hold on to it, we will not lose our way.",
+          "source": "Story 38"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "What did he remind people about in his last days?",
+          "options": [
+            "The prayer, and kindness",
+            "Building bigger houses",
+            "Travelling far away"
+          ],
+          "why": "He said, “The prayer, the prayer, and be good to those in your care.”",
+          "source": "Story 39"
+        },
+        {
+          "kind": "CHOICE",
+          "ask": "Aishah said that his character was…",
+          "options": [
+            "The Quran",
+            "A secret",
+            "Like a king’s"
+          ],
+          "why": "He lived what the Quran teaches, every day.",
+          "source": "Story 40"
+        }
+      ],
+      "reviewed": false
+    }
+  ]
+}

@@ -17,6 +17,7 @@ data class StarRules(
     val seerahHeard: Int = 2,
     val seerahAnswered: Int = 2,
     val seerahActivity: Int = 3,
+    val quizFinished: Int = 3,
     val goodDeed: Int = 1,
     val duaMemorised: Int = 5,
     val salahStepLearnt: Int = 2,
@@ -58,6 +59,7 @@ enum class StarValue(
     SEERAH_HEARD(msg("Seerah"), msg("Story heard"), { it.seerahHeard }, { r, v -> r.copy(seerahHeard = v) }),
     SEERAH_ANSWERED(msg("Seerah"), msg("Questions answered"), { it.seerahAnswered }, { r, v -> r.copy(seerahAnswered = v) }),
     SEERAH_ACTIVITY(msg("Seerah"), msg("Family activity done"), { it.seerahActivity }, { r, v -> r.copy(seerahActivity = v) }),
+    QUIZ(msg("Seerah"), msg("Prophet quiz finished"), { it.quizFinished }, { r, v -> r.copy(quizFinished = v) }),
     GOOD_DEED(msg("Good deeds and duas"), msg("Good deed ticked"), { it.goodDeed }, { r, v -> r.copy(goodDeed = v) }),
     DUA_MEMORISED(msg("Good deeds and duas"), msg("Dua memorised"), { it.duaMemorised }, { r, v -> r.copy(duaMemorised = v) }),
     ;

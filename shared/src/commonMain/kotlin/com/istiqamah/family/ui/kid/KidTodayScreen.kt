@@ -78,6 +78,7 @@ fun KidTodayScreen(
     onOpenDuas: () -> Unit,
     onOpenSalahLearning: () -> Unit,
     onOpenStory: (Int) -> Unit,
+    onOpenQuizzes: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenGarden: () -> Unit,
     viewModel: KidTodayViewModel = koinViewModel(key = "kid-$childId") { parametersOf(childId) },
@@ -130,7 +131,7 @@ fun KidTodayScreen(
                     val storyTask = storyJourney?.kidStory
                     val storyLesson = storyJourney?.kidLessonId
                     val habits = deeds?.takeIf { it.enabled }
-                    if (task != null || storyTask != null || habits != null) {
+                    if (task != null || storyJourney != null || habits != null) {
                         Spacer(Modifier.height(20.dp))
                         Text(t("Today's learning"), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(10.dp))
@@ -150,8 +151,12 @@ fun KidTodayScreen(
                             // A heard story can still be opened to answer its questions or do its activity.
                             LearningRow(storyTask, icon = "🌙", tint = KidPalette.Story, stars = rules.seerahHeard, alwaysOpen = true, onClick = { onOpenStory(storyLesson) })
                         }
-                        if (habits != null) {
+                        if (storyJourney != null) {
                             if (task != null || storyTask != null) Spacer(Modifier.height(8.dp))
+                            LinkRow("🧩", KidPalette.Quiz, t("Prophet quizzes"), t("What do you know about the prophets?"), onOpenQuizzes)
+                        }
+                        if (habits != null) {
+                            if (task != null || storyJourney != null) Spacer(Modifier.height(8.dp))
                             LinkRow("🤲", KidPalette.Duas, t("My duas"), t("Read and learn everyday duas"), onOpenDuas)
                         }
                     }
