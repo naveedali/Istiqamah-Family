@@ -26,13 +26,17 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /** Loads the bundled lessons once per language. A teacher\'s reviewed file can replace en.json or ur.json without code changes. */
-class SeerahContent(private val load: suspend (Language) -> String = { Res.readBytes(path(it)).decodeToString() }) {
+class SeerahContent(
+    /** The stories that can be opened; null for all of them. */
+    private val open: IntRange? = null,
+    private val load: suspend (Language) -> String = { Res.readBytes(path(it)).decodeToString() },
+) {
     private val mutex = Mutex()
     private val cached = mutableMapOf<Language, SeerahLibrary>()
 
     /** Changing the language only changes the words: ids, order and Arabic are the same in every file. */
     suspend fun library(language: Language = AppLanguage.current): SeerahLibrary = mutex.withLock {
-        cached.getOrPut(language) { SeerahLibrary.parse(load(language)) }
+        cached.getOrPut(language) { SeerahLibrary.parse(load(language)).let { if (open == null) it else it.opened(open) } }
     }
 
     /** The library in the app's language, again each time that changes. */
@@ -131,17 +135,19 @@ class SeerahRepository(
 data class SeerahJourney(
     val childName: String,
     val library: SeerahLibrary,
-    val progress: List<LessonProgress>,
+    /** Also holds stories that aren't open now, such as ones from a restored backup. They still count for the garden. */
+    private val allProgress: List<LessonProgress>,
     val date: LocalDate,
 ) {
+    val progress: List<LessonProgress> = library.lessons.map { it.id }.toSet().let { open -> allProgress.filter { it.lessonId in open } }
     private val byLesson = progress.associateBy { it.lessonId }
 
     fun progressFor(lessonId: Int): LessonProgress = byLesson[lessonId] ?: LessonProgress(lessonId)
 
     val nextLesson: SeerahLesson? get() = SeerahRules.nextLesson(library, progress)
     val heardCount: Int get() = progress.count { it.heardOn != null }
-    val completedUnits: Int get() = SeerahRules.completedUnits(library, progress)
-    val unitsCompletedThisMonth: Int get() = SeerahRules.unitsCompletedInMonth(library, progress, date)
+    val completedUnits: Int get() = SeerahRules.completedUnits(library, allProgress)
+    val unitsCompletedThisMonth: Int get() = SeerahRules.unitsCompletedInMonth(library, allProgress, date)
 
     fun heardIn(unit: Int): Int = SeerahRules.heardIn(library, unit, progress)
 

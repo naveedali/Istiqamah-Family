@@ -14,6 +14,7 @@ import java.io.File
 
 /** JVM target exists for fast tests and previews; it keeps the database in the user's home folder. */
 actual val platformModule: Module = module {
+    single { BuildKind(isDebug = true) }
     single<SettingsStore> { FileSettingsStore(File(System.getProperty("user.home"), ".istiqamah-family/settings.properties")) }
     single<ReminderPlatform> { NoReminderPlatform() }
     single<SupportStore> { NoSupportStore() }

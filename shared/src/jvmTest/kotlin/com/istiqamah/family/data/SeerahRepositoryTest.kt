@@ -4,8 +4,10 @@ import androidx.room.Room
 import com.istiqamah.family.data.db.AppDatabase
 import com.istiqamah.family.data.db.configured
 import com.istiqamah.family.domain.Avatar
+import com.istiqamah.family.domain.FocusKind
 import com.istiqamah.family.domain.LoggedBy
 import com.istiqamah.family.domain.Prayer
+import com.istiqamah.family.domain.ReportWeek
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.domain.SeerahStep
 import com.istiqamah.family.domain.Track
@@ -141,6 +143,36 @@ class SeerahRepositoryTest {
         assertEquals("Seerah: Makkah childhood, lesson 1", seerah.summaries().first()[ali])
         (1..4).forEach { seerah.markStep(ali, it, SeerahStep.HEARD) }
         assertEquals("Seerah: all 4 lessons heard", seerah.summaries().first()[ali])
+    }
+
+    @Test fun aReleaseOnlyHasTheOpenStories() = runTest {
+        val ali = ali()
+        (1..4).filter { it != 2 }.forEach { seerah.markStep(ali, it, SeerahStep.HEARD) } // 3 and 4 as if from a backup
+        val open = SeerahContent(open = 1..1) { SeerahFixtures.JSON }
+        val release = SeerahRepository(db, open, clock, { TimeZone.UTC })
+        val journey = assertNotNull(release.journey(ali, release.today()).first())
+        assertEquals(listOf(1), journey.library.units.map { it.number })
+        assertEquals(1, journey.heardCount)
+        assertEquals(null, journey.nextLesson)
+        assertEquals(1, journey.kidLessonId)
+        assertEquals("Story: Lesson 1", journey.kidStory?.title, "a story that isn't open is never offered")
+        assertEquals(1, journey.completedUnits, "unit 2 was finished; unit 1 still has a story to come")
+        assertTrue(release.summaries().first().getValue(ali).startsWith("Seerah: all 1 lessons"))
+        assertFailsWith<NoSuchElementException> { release.markStep(ali, 2, SeerahStep.HEARD) }
+    }
+
+    @Test fun theReportOnlySuggestsAStoryWhenOneIsLeft() = runTest {
+        val ali = ali()
+        seerah.markStep(ali, 1, SeerahStep.HEARD)
+        now += 14.days
+        family.logSalah(ali, Prayer.FAJR, SalahStatus.PRAYED, LoggedBy.PARENT)
+        quran.startRange(ali, 1, 1, 7)
+        suspend fun focus(open: IntRange?) =
+            ReportRepository(db, clock, { TimeZone.UTC }, SeerahContent(open) { SeerahFixtures.JSON })
+                .week(ReportWeek.of(seerah.today())).children.single().focus.kind
+        db.childDao().get(ali)?.let { db.childDao().update(it.copy(tracks = setOf(Track.SEERAH))) }
+        assertEquals(FocusKind.SEERAH, focus(null))
+        assertEquals(FocusKind.PRAISE, focus(1..1))
     }
 
     @Test fun unknownLessonIsRejected() = runTest {

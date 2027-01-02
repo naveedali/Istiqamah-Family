@@ -64,7 +64,7 @@ class GardenRepository(
         ): GardenState {
             val surahsDone = ranges.map { it.surah }.distinct()
                 .mapNotNull { s -> QuranRules.completedOn(s, ranges)?.let { s to it } }.toMap()
-            val unitsDone = library.units
+            val unitsDone = library.whole.units
                 .mapNotNull { u -> SeerahRules.unitCompletedOn(library, u.number, progress)?.let { u.number to it } }.toMap()
             val counted: Map<LocalDate, Set<Prayer>> = logs
                 .filter { it.approved && it.status.counts }
@@ -75,9 +75,10 @@ class GardenRepository(
                 counted = counted,
                 surahsDone = surahsDone,
                 firstStoryHeard = progress.mapNotNull { it.heardOn }.minOrNull(),
-                units = library.units,
+                // A unit with stories still to be opened can't be finished yet, so it isn't shown as a goal.
+                units = library.whole.units.filter { it.number in unitsDone || library.isFullyOpen(it.number) },
                 unitsDone = unitsDone,
-                unitProgress = library.units.associate { u -> u.number to (SeerahRules.heardIn(library, u.number, progress) to library.lessonsIn(u.number).size) },
+                unitProgress = library.whole.units.associate { u -> u.number to (SeerahRules.heardIn(library, u.number, progress) to library.lessonsIn(u.number).size) },
             )
             return GardenState(
                 child = child,

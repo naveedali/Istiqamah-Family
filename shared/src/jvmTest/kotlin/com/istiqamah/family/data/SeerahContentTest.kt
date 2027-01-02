@@ -1,6 +1,8 @@
 package com.istiqamah.family.data
 
 import com.istiqamah.family.domain.SeerahLibrary
+import com.istiqamah.family.domain.SeerahRelease
+import com.istiqamah.family.i18n.Language
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.test.Test
@@ -39,6 +41,14 @@ class SeerahContentTest {
             assertTrue(lesson.source.isNotBlank(), name)
             assertFalse(lesson.reviewed, "$name: only a teacher marks a lesson reviewed")
         }
+    }
+
+    @Test fun releaseBuildsHaveTheFirstStoriesInBothLanguages() = runTest {
+        val content = SeerahContent(SeerahRelease.OPEN_STORIES)
+        Language.entries.forEach { language ->
+            assertEquals(SeerahRelease.OPEN_STORIES.toList(), content.library(language).lessons.map { it.order }, "numbered from 1 with no gaps")
+        }
+        assertEquals(1, SeerahRelease.OPEN_STORIES.first)
     }
 
     @Test fun theAppLoadsTheBundledFile() = runTest {
