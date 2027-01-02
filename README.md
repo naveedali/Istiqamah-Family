@@ -86,3 +86,11 @@ its size, because the original is taller than a line and ran into the lines arou
 
 City data: [GeoNames](https://www.geonames.org), CC BY 4.0 (see `licenses/GeoNames.txt`). `tools/cities/build_cities.py`
 rebuilds the list and explains its format.
+
+## Release to Google Play
+
+1. Once only: run `tools/release/create-upload-key.sh`. It asks you for a password and puts the upload key and
+   `keystore.properties` in `~/.istiqamah-signing`, outside the repository. Back up that folder and the password.
+2. Raise `versionCode` in `androidApp/build.gradle.kts`: Play refuses a number it has already seen.
+3. Run `./gradlew :shared:jvmTest :androidApp:bundleRelease`.
+4. Upload `androidApp/build/outputs/bundle/release/androidApp-release.aab` in Play Console.
