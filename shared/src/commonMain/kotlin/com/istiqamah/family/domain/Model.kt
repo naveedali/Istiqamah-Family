@@ -41,7 +41,7 @@ enum class QuranMode(private val english: String) {
 }
 
 /** Where a ledger entry came from. Spending is the only negative source. */
-enum class StarSource { SALAH, QURAN, HIFZ_MEMORISED, REVISION, SEERAH_HEARD, SEERAH_ANSWERED, SEERAH_ACTIVITY, GOOD_DEED, DUA_MEMORISED, SALAH_STEP, SPEND }
+enum class StarSource { SALAH, QURAN, HIFZ_MEMORISED, REVISION, SEERAH_HEARD, SEERAH_ANSWERED, SEERAH_ACTIVITY, GOOD_DEED, DUA_MEMORISED, SALAH_STEP, QUIZ, SPEND }
 
 /** Drawn avatars only; children's photos are never stored. */
 enum class Avatar(val emoji: String) {

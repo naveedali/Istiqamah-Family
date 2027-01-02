@@ -1,5 +1,6 @@
 package com.istiqamah.family.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -282,6 +283,23 @@ data class DuaProgressEntity(
     val memorisedOn: LocalDate? = null,
 )
 
+/** A quiz the child has finished. [doneOn] is the first time, when the stars came. */
+@Serializable
+@Entity(
+    tableName = "quiz_progress",
+    primaryKeys = ["childId", "quizId"],
+    foreignKeys = [
+        ForeignKey(entity = ChildEntity::class, parentColumns = ["id"], childColumns = ["childId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class QuizProgressEntity(
+    val childId: Long,
+    val quizId: String,
+    val doneOn: LocalDate,
+    /** The most questions answered right first time. */
+    val best: Int,
+)
+
 /** A child's progress on one step of learning to pray. No row means not started. */
 @Serializable
 @Entity(
@@ -333,6 +351,8 @@ data class StarValuesEntity(
     val goodDeed: Int,
     val duaMemorised: Int,
     val salahStepLearnt: Int,
+    /** Added later: the default is for values saved before, in the table and in backups. */
+    @ColumnInfo(defaultValue = "3") val quizFinished: Int = 3,
 ) {
     constructor(rules: StarRules) : this(
         prayed = rules.prayed,
@@ -347,6 +367,7 @@ data class StarValuesEntity(
         goodDeed = rules.goodDeed,
         duaMemorised = rules.duaMemorised,
         salahStepLearnt = rules.salahStepLearnt,
+        quizFinished = rules.quizFinished,
     )
 
     fun toRules(dailyCap: Int) = StarRules(
@@ -362,6 +383,7 @@ data class StarValuesEntity(
         goodDeed = goodDeed,
         duaMemorised = duaMemorised,
         salahStepLearnt = salahStepLearnt,
+        quizFinished = quizFinished,
         dailyCap = dailyCap,
     )
 }

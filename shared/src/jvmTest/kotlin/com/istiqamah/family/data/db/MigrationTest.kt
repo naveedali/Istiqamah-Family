@@ -7,6 +7,7 @@ import androidx.sqlite.execSQL
 import com.istiqamah.family.data.FamilyRepository
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.QuranRepository
+import com.istiqamah.family.data.QuizRepository
 import com.istiqamah.family.data.SalahLearningRepository
 import com.istiqamah.family.data.SeerahContent
 import com.istiqamah.family.data.SeerahFixtures
@@ -198,6 +199,30 @@ class MigrationTest {
             assertEquals(3, db.starLedgerDao().balance(1))
             assertEquals(StarRules(dailyCap = 25), FamilyRepository(db).starRules.first())
             assertEquals(0, db.childDao().pastTargets(1).size)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun version7StarValuesSurviveAndQuizzesStartEmpty() = runTest {
+        val old = StarRules(prayed = 9)
+        helper.createDatabase(7).apply {
+            execSQL(
+                "INSERT INTO child (id, name, avatar, birthYear, ageBand, tracks, targetPrayers, quranMode, colour, selfLogging, sortOrder) " +
+                    "VALUES (1, 'Ali', 'STAR', 2015, 'YOUNG_PRACTISER', 'SEERAH', 'FAJR,DHUHR', 'HIFZ', 0, 0, 0)",
+            )
+            execSQL(
+                "INSERT INTO star_values (id, prayed, prayedWithFamily, prayedLate, quranSession, hifzMemorised, revisionOnTime, " +
+                    "seerahHeard, seerahAnswered, seerahActivity, goodDeed, duaMemorised, salahStepLearnt) VALUES (1, 9, 3, 1, 2, 10, 2, 2, 2, 3, 1, 5, 2)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(8).close()
+
+        val db = Room.databaseBuilder<AppDatabase>(name = dbFile.absolutePath).configured()
+        try {
+            assertEquals(old, FamilyRepository(db).starRules.first(), "the parent's values, and the default for quizzes")
+            assertEquals(3, QuizRepository(db).finish(1, "yunus", 5).starsAwarded)
         } finally {
             db.close()
         }

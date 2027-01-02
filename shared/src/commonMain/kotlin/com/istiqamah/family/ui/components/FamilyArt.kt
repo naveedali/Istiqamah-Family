@@ -18,7 +18,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** Small, scalable illustrations shared by the family overview and activity cards. */
-enum class FamilyPicture { PRAYER, QURAN, STORY, DEEDS, DUAS, GARDEN, LANTERN, REPORT, REWARDS }
+enum class FamilyPicture { PRAYER, QURAN, STORY, QUIZ, DEEDS, DUAS, GARDEN, LANTERN, REPORT, REWARDS }
 
 private val deep = Color(0xFF17483E)
 private val gold = Color(0xFFF2C66D)
@@ -81,6 +81,16 @@ fun PictureIcon(picture: FamilyPicture, modifier: Modifier = Modifier) {
                         cubicTo(22f, 45f, 20f, 23f, 37f, 9f); close()
                     }, lilac)
                     spark(44f, 25f, 11f, gold); spark(50f, 43f, 5f, lilac)
+                }
+                FamilyPicture.QUIZ -> {
+                    // A puzzle piece with two knobs and a notch.
+                    drawPath(pathOf {
+                        moveTo(12f, 20f); lineTo(24f, 20f); cubicTo(17f, 6f, 41f, 6f, 34f, 20f)
+                        lineTo(46f, 20f); lineTo(46f, 32f); cubicTo(60f, 25f, 60f, 49f, 46f, 42f)
+                        lineTo(46f, 54f); lineTo(12f, 54f); lineTo(12f, 42f)
+                        cubicTo(24f, 48f, 24f, 26f, 12f, 32f); close()
+                    }, blue)
+                    spark(33f, 37f, 7f, cream)
                 }
                 FamilyPicture.DEEDS -> {
                     drawPath(pathOf {

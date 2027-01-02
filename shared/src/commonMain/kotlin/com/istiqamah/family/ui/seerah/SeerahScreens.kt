@@ -78,6 +78,7 @@ fun SeerahLibraryScreen(
     childId: Long,
     onBack: () -> Unit,
     onOpenLesson: (Int) -> Unit,
+    onOpenQuizzes: () -> Unit,
     onOpenGarden: () -> Unit,
     viewModel: SeerahViewModel = koinViewModel(key = "seerah-$childId") { parametersOf(childId) },
 ) {
@@ -103,6 +104,21 @@ fun SeerahLibraryScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = IfColors.Gold,
                 )
+            }
+        }
+        item {
+            Row(
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(IfColors.GoldSoft)
+                    .clickable(onClick = onOpenQuizzes).padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Symbol("🧩")
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t("Prophet quizzes"), style = MaterialTheme.typography.titleSmall)
+                    Text(t("See the questions, the answers and how {0} is doing", data.childName), style = MaterialTheme.typography.bodySmall, color = IfColors.Muted)
+                }
+                Symbol("›", style = MaterialTheme.typography.titleLarge, color = IfColors.Emerald)
             }
         }
         data.library.units.forEach { unit ->

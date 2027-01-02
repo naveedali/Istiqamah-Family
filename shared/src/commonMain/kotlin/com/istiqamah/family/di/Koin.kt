@@ -10,6 +10,8 @@ import com.istiqamah.family.data.GardenRepository
 import com.istiqamah.family.data.GardenSeenStore
 import com.istiqamah.family.data.GoodDeedRepository
 import com.istiqamah.family.data.KidModeLock
+import com.istiqamah.family.data.QuizContent
+import com.istiqamah.family.data.QuizRepository
 import com.istiqamah.family.data.QuranRepository
 import com.istiqamah.family.data.ReminderScheduler
 import com.istiqamah.family.data.ReminderSettingsRepository
@@ -35,6 +37,7 @@ import com.istiqamah.family.ui.reminders.ReminderSettingsViewModel
 import com.istiqamah.family.ui.report.ReportViewModel
 import com.istiqamah.family.ui.rewards.RewardsViewModel
 import com.istiqamah.family.ui.salah.SalahLearningViewModel
+import com.istiqamah.family.ui.quiz.QuizViewModel
 import com.istiqamah.family.ui.seerah.SeerahViewModel
 import com.istiqamah.family.ui.settings.SettingsViewModel
 import com.istiqamah.family.ui.setup.SetupViewModel
@@ -60,6 +63,8 @@ val sharedModule = module {
     single { SalahLearningRepository(get(), get()) }
     single { SeerahContent() }
     single { SeerahRepository(get(), get()) }
+    single { QuizContent() }
+    single { QuizRepository(get(), get()) }
     single { RewardsRepository(get(), get()) }
     single { PrayerTimesCalculator() }
     single { KidModeLock(get()) }
@@ -78,6 +83,7 @@ val sharedModule = module {
     viewModel { DashboardViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params -> KidTodayViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> SeerahViewModel(params.get(), get()) }
+    viewModel { params -> QuizViewModel(params.get(), get()) }
     viewModel { params -> QuranViewModel(params.get(), get(), get()) }
     viewModel { params -> GoodDeedsViewModel(params.get(), get()) }
     viewModel { params -> DuasViewModel(params.get(), get()) }
