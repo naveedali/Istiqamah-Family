@@ -28,7 +28,7 @@ object Praise {
     fun lineFor(seed: Int): String = pick(lines, seed)
 
     private val storyLines = listOf(
-        msg("MashaAllah, you listened so well!"),
+        msg("MashaAllah, you read so well!"),
         msg("What a lovely story to learn together."),
         msg("The Prophet ﷺ would love how you learn about him."),
         msg("Beautiful thinking, well done!"),

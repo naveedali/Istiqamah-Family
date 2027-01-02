@@ -331,7 +331,7 @@ private fun quranLines(week: ChildWeek): List<String> {
 private fun seerahLine(week: ChildWeek): String {
     val s = week.seerah
     val quizzes = if (s.quizzes == 0) "" else " · " + plural(s.quizzes, "{0} prophet quiz", "{0} prophet quizzes")
-    return plural(s.activities, "{1} heard · {2} answered · {0} activity", "{1} heard · {2} answered · {0} activities", s.heard, s.answered) + quizzes
+    return plural(s.activities, "{1} read · {2} answered · {0} activity", "{1} read · {2} answered · {0} activities", s.heard, s.answered) + quizzes
 }
 
 private fun goodDeedsLine(week: ChildWeek): String {

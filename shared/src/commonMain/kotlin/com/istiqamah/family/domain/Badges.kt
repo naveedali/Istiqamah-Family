@@ -59,8 +59,8 @@ object Badges {
     )
 
     fun firstStory(input: BadgeInput) = Badge(
-        "first_story", "🌙", t("First Seerah story heard"), input.firstStoryHeard,
-        t("Listen to your first story of the Prophet ﷺ"),
+        "first_story", "🌙", t("First Seerah story read"), input.firstStoryHeard,
+        t("Read your first story of the Prophet ﷺ"),
     )
 
     /**
@@ -99,7 +99,7 @@ object Badges {
         val (heard, size) = input.unitProgress[unit.number] ?: (0 to 0)
         return Badge(
             "unit_${unit.number}", "🌳", t("Seerah unit {0}: {1}", unit.number, unit.title), input.unitsDone[unit.number],
-            t("{0} of {1} stories heard", heard, size),
+            t("{0} of {1} stories read", heard, size),
         )
     }
 

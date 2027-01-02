@@ -140,7 +140,7 @@ class SeerahRepositoryTest {
         val ali = ali()
         assertEquals("Seerah: Makkah childhood, lesson 1", seerah.summaries().first()[ali])
         (1..4).forEach { seerah.markStep(ali, it, SeerahStep.HEARD) }
-        assertEquals("Seerah: all 4 lessons heard", seerah.summaries().first()[ali])
+        assertEquals("Seerah: all 4 lessons read", seerah.summaries().first()[ali])
     }
 
     @Test fun unknownLessonIsRejected() = runTest {

@@ -130,7 +130,7 @@ class BadgesTest {
         val b = Badges.all(input(unitsDone = mapOf(2 to d(1, 3, 2027))))
         assertEquals(d(1, 3, 2027), b.first { it.id == "unit_2" }.earnedOn)
         assertNull(b.first { it.id == "unit_1" }.earnedOn)
-        assertEquals("2 of 5 stories heard", b.first { it.id == "unit_1" }.progress)
+        assertEquals("2 of 5 stories read", b.first { it.id == "unit_1" }.progress)
         assertEquals(8, b.count { it.id.startsWith("unit_") })
     }
 
