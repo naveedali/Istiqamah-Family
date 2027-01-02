@@ -52,6 +52,7 @@ import com.istiqamah.family.domain.RewardScope
 import com.istiqamah.family.domain.SalahStatus
 import com.istiqamah.family.i18n.ltr
 import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.EqualGrid
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.components.SectionTitle
@@ -204,13 +205,13 @@ private fun PendingCard(item: PendingItem, onApprove: () -> Unit, onDecline: () 
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EqualGrid(columns = 2, spacing = 10.dp) {
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(IfColors.Emerald).clickable(onClick = onApprove).padding(12.dp),
+                    Modifier.clip(RoundedCornerShape(12.dp)).background(IfColors.Emerald).clickable(onClick = onApprove).padding(12.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(t("Approve"), color = IfColors.Card, style = MaterialTheme.typography.labelLarge) }
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, IfColors.Line, RoundedCornerShape(12.dp))
+                    Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, IfColors.Line, RoundedCornerShape(12.dp))
                         .clickable(onClick = onDecline).padding(12.dp),
                     contentAlignment = Alignment.Center,
                 ) {

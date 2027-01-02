@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +41,7 @@ import com.istiqamah.family.domain.ReminderSettings
 import com.istiqamah.family.domain.TipFrequency
 import com.istiqamah.family.domain.TipTime
 import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.EqualGrid
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.pin.PinDialog
 import com.istiqamah.family.ui.quran.TopBar
@@ -95,13 +97,12 @@ fun ReminderSettingsScreen(
             IfCard {
                 Column(Modifier.alpha(if (settings.enabled) 1f else 0.4f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t("When"), style = MaterialTheme.typography.labelLarge, color = IfColors.Emerald)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EqualGrid(columns = ReminderSettings.DELAYS.size) {
                         ReminderSettings.DELAYS.forEach { minutes ->
                             DelayChip(
                                 label = if (minutes == 0) t("At the adhan") else t("{0} min after", minutes),
                                 selected = settings.delayMinutes == minutes,
                                 enabled = settings.enabled,
-                                modifier = Modifier.weight(1f),
                             ) { change(settings.copy(delayMinutes = minutes)) }
                         }
                     }
@@ -115,17 +116,15 @@ fun ReminderSettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = IfColors.Muted,
                     )
-                    TipFrequency.entries.chunked(2).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            pair.forEach { f ->
-                                DelayChip(f.label, settings.tips == f, enabled = true, Modifier.weight(1f)) { change(settings.copy(tips = f)) }
-                            }
+                    EqualGrid(columns = 2) {
+                        TipFrequency.entries.forEach { f ->
+                            DelayChip(f.label, settings.tips == f, enabled = true) { change(settings.copy(tips = f)) }
                         }
                     }
                     val tipsOn = settings.tips != TipFrequency.OFF
-                    Row(Modifier.alpha(if (tipsOn) 1f else 0.4f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EqualGrid(columns = TipTime.entries.size, Modifier.alpha(if (tipsOn) 1f else 0.4f)) {
                         TipTime.entries.forEach { time ->
-                            DelayChip(time.label, settings.tipTime == time, enabled = tipsOn, Modifier.weight(1f)) { change(settings.copy(tipTime = time)) }
+                            DelayChip(time.label, settings.tipTime == time, enabled = tipsOn) { change(settings.copy(tipTime = time)) }
                         }
                     }
                 }
@@ -190,10 +189,9 @@ private fun ToggleRow(label: String, checked: Boolean, enabled: Boolean = true, 
 }
 
 @Composable
-private fun DelayChip(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Text(
-        label,
-        modifier
+private fun DelayChip(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) IfColors.GoldSoft else IfColors.Card)
             .border(1.5.dp, if (selected) IfColors.Gold else IfColors.Line, RoundedCornerShape(12.dp))
@@ -203,8 +201,6 @@ private fun DelayChip(label: String, selected: Boolean, enabled: Boolean, modifi
                 this.selected = selected
             }
             .padding(vertical = 12.dp, horizontal = 6.dp),
-        textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.labelLarge,
-        color = IfColors.Ink,
-    )
+        contentAlignment = Alignment.Center,
+    ) { Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge, color = IfColors.Ink) }
 }

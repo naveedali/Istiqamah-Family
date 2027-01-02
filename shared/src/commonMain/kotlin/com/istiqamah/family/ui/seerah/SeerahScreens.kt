@@ -53,6 +53,7 @@ import com.istiqamah.family.domain.SeerahStep
 import com.istiqamah.family.i18n.ltr
 import com.istiqamah.family.i18n.plural
 import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.EqualGrid
 import com.istiqamah.family.ui.components.IfCard
 import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.SectionTitle
@@ -353,9 +354,9 @@ fun NightScene(seed: Int, modifier: Modifier = Modifier) {
 private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (SeerahStep) -> Unit, stepModifier: (SeerahStep) -> Modifier) {
     val next = progress.nextStep
     val rules = LocalStarRules.current
-    Row(
+    EqualGrid(
+        columns = SeerahStep.entries.size,
         Modifier.fillMaxWidth().background(IfColors.Card).navigationBarsPadding().padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SeerahStep.entries.forEach { step ->
             val done = progress.isDone(step)
@@ -367,7 +368,7 @@ private fun StepBar(progress: LessonProgress, activityLabel: String, onStep: (Se
             val stars = SeerahRules.starsFor(step, rules)
             val shape = RoundedCornerShape(14.dp)
             Box(
-                Modifier.weight(1f).then(stepModifier(step)).clip(shape)
+                stepModifier(step).clip(shape)
                     .background(if (done) IfColors.Emerald else IfColors.Card)
                     .border(1.5.dp, if (done) IfColors.Emerald else if (step == next) IfColors.Gold else IfColors.Line, shape)
                     .clickable { onStep(step) }

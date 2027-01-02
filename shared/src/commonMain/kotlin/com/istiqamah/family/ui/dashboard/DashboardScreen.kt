@@ -60,6 +60,7 @@ import com.istiqamah.family.i18n.plural
 import com.istiqamah.family.i18n.t
 import com.istiqamah.family.ui.coaching.CoachingCard
 import com.istiqamah.family.ui.coaching.MissedPrayerDialog
+import com.istiqamah.family.ui.components.EqualGrid
 import com.istiqamah.family.ui.components.FamilyPicture
 import com.istiqamah.family.ui.components.PictureIcon
 import com.istiqamah.family.ui.components.PrayerLandscape
@@ -264,9 +265,9 @@ private fun Header(state: DashboardState, onRewards: () -> Unit, onReport: () ->
             }
             Spacer(Modifier.height(14.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HeaderLink(FamilyPicture.REPORT, t("Report ›"), Modifier.weight(1f), onReport)
-            HeaderLink(FamilyPicture.REWARDS, t("Rewards ›"), Modifier.weight(1f), onRewards)
+        EqualGrid(columns = 2, spacing = 10.dp) {
+            HeaderLink(FamilyPicture.REPORT, t("Report ›"), onReport)
+            HeaderLink(FamilyPicture.REWARDS, t("Rewards ›"), onRewards)
         }
     }
 }
@@ -281,9 +282,9 @@ private fun HeaderAction(icon: String, label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HeaderLink(picture: FamilyPicture, label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun HeaderLink(picture: FamilyPicture, label: String, onClick: () -> Unit) {
     Row(
-        modifier.clip(RoundedCornerShape(16.dp)).background(IfColors.Card.copy(alpha = 0.12f))
+        Modifier.clip(RoundedCornerShape(16.dp)).background(IfColors.Card.copy(alpha = 0.12f))
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -392,13 +393,12 @@ private fun ChildCard(
                 ) { StarCount(summary.balance) }
             }
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            EqualGrid(columns = Prayer.entries.size, spacing = 6.dp) {
                 Prayer.entries.forEach { prayer ->
                     PrayerChip(
                         prayer = prayer,
                         log = summary.logs[prayer],
                         isTarget = prayer in child.targetPrayers,
-                        modifier = Modifier.weight(1f),
                         onClick = { onPrayerTap(prayer) },
                     )
                 }
@@ -430,13 +430,8 @@ private fun ChildCard(
                     add(ActivityTile(FamilyPicture.DUAS, t("Duas ›"), t("Duas memorised: {0}", duasMemorised), Color(0xFFFFF1D9), onDuas))
                 }
             }
-            tiles.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    pair.forEach { tile -> ActivityCard(tile, Modifier.weight(1f)) }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(8.dp))
-            }
+            EqualGrid(columns = 2) { tiles.forEach { tile -> ActivityCard(tile) } }
+            Spacer(Modifier.height(8.dp))
             if (Track.GOOD_DEEDS !in child.tracks) {
                 TextButton(onClick = onGoodDeeds) { Text(t("+ Add good deeds and duas"), color = IfColors.Muted) }
             }
@@ -463,9 +458,9 @@ private data class ActivityTile(
 )
 
 @Composable
-private fun ActivityCard(tile: ActivityTile, modifier: Modifier) {
+private fun ActivityCard(tile: ActivityTile) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(tile.background)
+        Modifier.clip(RoundedCornerShape(16.dp)).background(tile.background)
             .clickable(onClick = tile.open).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -489,7 +484,7 @@ private fun remaining(summary: ChildSummary): String {
 }
 
 @Composable
-private fun PrayerChip(prayer: Prayer, log: SalahLogEntity?, isTarget: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun PrayerChip(prayer: Prayer, log: SalahLogEntity?, isTarget: Boolean, onClick: () -> Unit) {
     val (bg, fg) = when {
         log == null -> (if (isTarget) IfColors.Chip else IfColors.Chip.copy(alpha = 0.5f)) to IfColors.Ink.copy(alpha = if (isTarget) 1f else 0.45f)
         !log.approved -> IfColors.GoldSoft to IfColors.Emerald
@@ -498,7 +493,7 @@ private fun PrayerChip(prayer: Prayer, log: SalahLogEntity?, isTarget: Boolean, 
         else -> IfColors.Emerald to IfColors.Card
     }
     Box(
-        modifier.clip(RoundedCornerShape(10.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 8.dp),
+        Modifier.clip(RoundedCornerShape(10.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(prayer.displayName, color = fg, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)

@@ -42,6 +42,7 @@ import com.istiqamah.family.domain.SalahSection
 import com.istiqamah.family.domain.SalahStep
 import com.istiqamah.family.domain.SalahStepStage
 import com.istiqamah.family.i18n.t
+import com.istiqamah.family.ui.components.EqualGrid
 import com.istiqamah.family.ui.components.LocalStarRules
 import com.istiqamah.family.ui.components.Pill
 import com.istiqamah.family.ui.components.Symbol
@@ -131,9 +132,9 @@ internal fun SalahLearningContent(
             )
         }
         item {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            EqualGrid(columns = data.sections.size, Modifier.padding(horizontal = 16.dp)) {
                 data.sections.forEachIndexed { i, s ->
-                    SectionTab(s, learnt = data.learntIn(s), isSelected = i == index, modifier = Modifier.weight(1f)) {
+                    SectionTab(s, learnt = data.learntIn(s), isSelected = i == index) {
                         index = i
                         open = null
                     }
@@ -175,16 +176,17 @@ internal fun SalahLearningContent(
 }
 
 @Composable
-private fun SectionTab(section: SalahSection, learnt: Int, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun SectionTab(section: SalahSection, learnt: Int, isSelected: Boolean, onClick: () -> Unit) {
     val ink = if (isSelected) IfColors.Card else IfColors.Ink
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(if (isSelected) IfColors.Emerald else IfColors.Chip)
+        Modifier.clip(RoundedCornerShape(16.dp)).background(if (isSelected) IfColors.Emerald else IfColors.Chip)
             .clickable(onClick = onClick)
             .semantics {
                 role = Role.Tab
                 selected = isSelected
             }
             .padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(section.emoji, style = MaterialTheme.typography.titleMedium)
