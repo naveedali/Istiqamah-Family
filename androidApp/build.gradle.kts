@@ -22,7 +22,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.istiqamah.family"
+        // Permanent once uploaded to Play. Differs from the namespace, which only names the code packages.
+        applicationId = "com.istiqamah360.family"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
